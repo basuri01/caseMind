@@ -1,0 +1,55 @@
+from types import SimpleNamespace
+
+from agents.common import EntityGroup, EntityResolution
+from agents.entity import Candidate, deterministic_keys, group_candidates, phone_key, plate_key
+
+
+def cand(cid, etype, name, ids=(), appearance=False, name_en=None):
+    return Candidate(cid=cid, finding=SimpleNamespace(id=f"f{cid}", extra={}, citations=[]), entity_type=etype,
+                     name=name, name_en=name_en or name, identifiers=list(ids), appearance_only=appearance,
+                     filename="x", location="p1 L1", snippet="")
+
+
+def test_phone_and_plate_normalisation():
+    assert phone_key("+91 98765 43210") == phone_key("098765-43210") == "9876543210"
+    assert phone_key("12345") is None
+    assert plate_key("Registration No.: UP16 AB 4521") == plate_key("up-16-ab-4521") == "UP16AB4521"
+    assert plate_key("black motorcycle") is None
+
+
+def test_deterministic_merges_without_model():
+    cs = [cand("C1", "phone", "+91 98765 43210"), cand("C2", "phone", "98765 43210"),
+          cand("C3", "vehicle", "Hero Splendor", ["UP16 AB 4521"]), cand("C4", "vehicle", "bike UP16AB4521"),
+          cand("C5", "person", "Rahul Verma"), cand("C6", "person", "rahul  verma"),
+          cand("C7", "person", "Amit Sharma")]
+    groups = {frozenset(c.cid for c in m) for m, _ in group_candidates(cs, None)}
+    assert {frozenset({"C1", "C2"}), frozenset({"C3", "C4"}), frozenset({"C5", "C6"}), frozenset({"C7"})} == groups
+
+
+def test_model_cannot_merge_appearance_only_with_named_person():
+    cs = [cand("C1", "person", "Rahul Verma"), cand("C2", "person", "man in red jacket", appearance=True),
+          cand("C3", "person", "person in red jacket", appearance=True)]
+    res = EntityResolution(groups=[EntityGroup(canonical_name="Rahul Verma", entity_type="person",
+                                               member_ids=["C1", "C2", "C3"], aliases=[], description="",
+                                               confidence=0.5)], relations=[])
+    out = group_candidates(cs, res)
+    groups = {frozenset(c.cid for c in m): g for m, g in out}
+    assert set(groups) == {frozenset({"C1"}), frozenset({"C2", "C3"})}
+    # The split groups must not take the model's name ("Rahul Verma") for the appearance-only person.
+    assert groups[frozenset({"C2", "C3"})] is None
+
+
+def test_unknown_ids_ignored_and_unmatched_become_singletons():
+    cs = [cand("C1", "place", "Sharma General Store"), cand("C2", "place", "शर्मा जनरल स्टोर"),
+          cand("C3", "object", "lock")]
+    res = EntityResolution(groups=[EntityGroup(canonical_name="Sharma General Store", entity_type="place",
+                                               member_ids=["C1", "C2", "C99"], aliases=[], description="d",
+                                               confidence=0.9)], relations=[])
+    out = group_candidates(cs, res)
+    groups = {frozenset(c.cid for c in m): g for m, g in out}
+    assert groups[frozenset({"C1", "C2"})].canonical_name == "Sharma General Store"
+    assert groups[frozenset({"C3"})] is None
+
+
+def test_named_person_keys_skip_appearance_only():
+    assert deterministic_keys(cand("C1", "person", "man in red jacket", appearance=True)) == set()

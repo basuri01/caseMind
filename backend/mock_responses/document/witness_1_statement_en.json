@@ -1,0 +1,175 @@
+{
+ "document_type": "Witness statement",
+ "language": "English",
+ "summary": "Witness Amit Sharma, standing on his balcony above the shops, says that at around 9:10 PM on 10/12/2026 he saw a man in a red jacket and black helmet near the black motorcycle outside Sharma General Store, who then rode it away towards the main crossing. He mentions that the petrol pump camera may have recorded the man.",
+ "events": [
+  {
+   "description": "Witness saw a man in a red jacket near the black motorcycle parked outside Sharma General Store",
+   "raw_time": "around 9:10 PM",
+   "date_text": "10/12/2026",
+   "place": "Outside Sharma General Store, Market Road",
+   "participants": [
+    "Amit Sharma",
+    "man in a red jacket"
+   ],
+   "kind": "observation",
+   "confidence": 0.9,
+   "citation": {
+    "page": 1,
+    "line_start": 12,
+    "line_end": 13,
+    "quoted_snippet": "At around 9:10 PM I saw a man in a red jacket near the black motorcycle",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "The man in the red jacket bent down near the motorcycle's handle for a short time",
+   "raw_time": "around 9:10 PM",
+   "date_text": "10/12/2026",
+   "place": "Outside Sharma General Store",
+   "participants": [
+    "man in a red jacket"
+   ],
+   "kind": "observation",
+   "confidence": 0.85,
+   "citation": {
+    "page": 1,
+    "line_start": 14,
+    "line_end": 14,
+    "quoted_snippet": "He bent down near the handle for a short time.",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "The man started the motorcycle and rode it away towards the main crossing, in the direction of the petrol pump",
+   "raw_time": "around 9:10 PM",
+   "date_text": "10/12/2026",
+   "place": "Market Road towards the main crossing",
+   "participants": [
+    "man in a red jacket"
+   ],
+   "kind": "observation",
+   "confidence": 0.85,
+   "citation": {
+    "page": 1,
+    "line_start": 14,
+    "line_end": 15,
+    "quoted_snippet": "Then he started the bike and rode it away towards the main crossing",
+    "snippet_en": ""
+   }
+  }
+ ],
+ "entities": [
+  {
+   "entity_type": "person",
+   "name": "Amit Sharma",
+   "name_en": "Amit Sharma",
+   "description": "Witness living in Flat 7B above the shops on Market Road",
+   "role": "witness",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 5,
+    "line_end": 5,
+    "quoted_snippet": "Name of witness: Amit Sharma",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "phone",
+   "name": "+91 91234 56780",
+   "name_en": "+91 91234 56780",
+   "description": "Witness's mobile number",
+   "role": "witness's phone",
+   "identifiers": [
+    "+91 91234 56780"
+   ],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 8,
+    "line_end": 8,
+    "quoted_snippet": "Mobile: +91 91234 56780",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "person",
+   "name": "man in a red jacket",
+   "name_en": "man in a red jacket",
+   "description": "Medium height, red jacket, black helmet; face not seen",
+   "role": "person seen with the motorcycle",
+   "identifiers": [],
+   "appearance_only": true,
+   "citation": {
+    "page": 1,
+    "line_start": 17,
+    "line_end": 17,
+    "quoted_snippet": "wearing a red jacket and a black helmet",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "vehicle",
+   "name": "black motorcycle",
+   "name_en": "black motorcycle",
+   "description": "Black motorcycle parked outside Sharma General Store",
+   "role": "motorcycle seen being ridden away",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 13,
+    "line_end": 13,
+    "quoted_snippet": "near the black motorcycle parked outside Sharma General Store",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "place",
+   "name": "Sharma General Store, Market Road",
+   "name_en": "Sharma General Store, Market Road",
+   "description": "Where the motorcycle was parked",
+   "role": "place of occurrence",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 13,
+    "line_end": 13,
+    "quoted_snippet": "parked outside Sharma General Store",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "object",
+   "name": "petrol pump camera",
+   "name_en": "petrol pump camera",
+   "description": "Camera at the petrol pump at the corner of Market Road, facing the road",
+   "role": "possible CCTV source",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 21,
+    "line_end": 21,
+    "quoted_snippet": "The petrol pump camera at the corner of Market Road faces the road",
+    "snippet_en": ""
+   }
+  }
+ ],
+ "evidence_references": [
+  {
+   "description": "Footage from the petrol pump camera at the corner of Market Road",
+   "evidence_kind": "cctv",
+   "citation": {
+    "page": 1,
+    "line_start": 21,
+    "line_end": 22,
+    "quoted_snippet": "The petrol pump camera at the corner of Market Road faces the road, so it may have recorded him going past.",
+    "snippet_en": ""
+   }
+  }
+ ]
+}

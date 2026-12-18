@@ -1,0 +1,215 @@
+{
+ "document_type": "Spot inspection / forensic observation report",
+ "language": "English",
+ "summary": "Mobile Crime Team inspected the spot outside Sharma General Store on 11/12/2026. Broken steering lock fragments with fresh tool marks and a piece of red synthetic fabric were collected as Exhibits A and B; footage from a CCTV camera at Gupta Electronics opposite has been requested.",
+ "events": [
+  {
+   "description": "Mobile Crime Team inspected the spot outside Sharma General Store",
+   "raw_time": "09:40 to 10:30",
+   "date_text": "11/12/2026",
+   "place": "Outside Sharma General Store, Market Road, Sector 18",
+   "participants": [
+    "Mobile Crime Team"
+   ],
+   "kind": "observation",
+   "confidence": 0.95,
+   "citation": {
+    "page": 1,
+    "line_start": 6,
+    "line_end": 6,
+    "quoted_snippet": "Date and time of inspection: 11/12/2026, 09:40 to 10:30",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "Fragments of a broken steering lock found on the road about 1.5 metres from the shop shutter",
+   "raw_time": "",
+   "date_text": "11/12/2026",
+   "place": "Outside Sharma General Store",
+   "participants": [],
+   "kind": "observation",
+   "confidence": 0.95,
+   "citation": {
+    "page": 1,
+    "line_start": 10,
+    "line_end": 10,
+    "quoted_snippet": "Fragments of a broken steering lock were found on the road surface",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "Lock fragments show fresh tool marks consistent with forced breaking",
+   "raw_time": "",
+   "date_text": "",
+   "place": "",
+   "participants": [],
+   "kind": "observation",
+   "confidence": 0.9,
+   "citation": {
+    "page": 1,
+    "line_start": 12,
+    "line_end": 12,
+    "quoted_snippet": "The lock fragments show fresh tool marks consistent with forced breaking.",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "No usable fingerprints found on the lock fragments",
+   "raw_time": "",
+   "date_text": "",
+   "place": "",
+   "participants": [],
+   "kind": "observation",
+   "confidence": 0.9,
+   "citation": {
+    "page": 1,
+    "line_start": 14,
+    "line_end": 14,
+    "quoted_snippet": "No usable fingerprints were found on the lock fragments.",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "Piece of red synthetic fabric found caught on the shop's shutter railing; connection not established",
+   "raw_time": "",
+   "date_text": "11/12/2026",
+   "place": "Sharma General Store shutter railing",
+   "participants": [],
+   "kind": "observation",
+   "confidence": 0.9,
+   "citation": {
+    "page": 1,
+    "line_start": 15,
+    "line_end": 15,
+    "quoted_snippet": "A small piece of red synthetic fabric was found caught on the edge of the",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "Footage requested from a CCTV camera at Gupta Electronics opposite the store",
+   "raw_time": "",
+   "date_text": "",
+   "place": "Gupta Electronics, opposite Sharma General Store",
+   "participants": [],
+   "kind": "observation",
+   "confidence": 0.9,
+   "citation": {
+    "page": 1,
+    "line_start": 19,
+    "line_end": 20,
+    "quoted_snippet": "the electronics shop opposite (Gupta Electronics) faces the road; its footage has been requested.",
+    "snippet_en": ""
+   }
+  }
+ ],
+ "entities": [
+  {
+   "entity_type": "object",
+   "name": "Broken steering lock fragments (Exhibit A)",
+   "name_en": "Broken steering lock fragments (Exhibit A)",
+   "description": "Fresh tool marks, no usable fingerprints",
+   "role": "exhibit",
+   "identifiers": [
+    "Exhibit A"
+   ],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 13,
+    "line_end": 13,
+    "quoted_snippet": "The fragments were collected, sealed and marked as Exhibit A.",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "object",
+   "name": "Red synthetic fabric piece (Exhibit B)",
+   "name_en": "Red synthetic fabric piece (Exhibit B)",
+   "description": "Found on shutter railing about 1 metre above ground",
+   "role": "exhibit",
+   "identifiers": [
+    "Exhibit B"
+   ],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 17,
+    "line_end": 17,
+    "quoted_snippet": "and marked as Exhibit B.",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "place",
+   "name": "Sharma General Store, Market Road",
+   "name_en": "Sharma General Store, Market Road",
+   "description": "Inspection location",
+   "role": "place of occurrence",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 7,
+    "line_end": 7,
+    "quoted_snippet": "Location: Outside Sharma General Store, Market Road, Sector 18, Noida",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "organization",
+   "name": "Gupta Electronics",
+   "name_en": "Gupta Electronics",
+   "description": "Electronics shop opposite the store with a road-facing CCTV camera",
+   "role": "possible CCTV source",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 19,
+    "line_end": 19,
+    "quoted_snippet": "the electronics shop opposite (Gupta Electronics) faces the road; its",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "organization",
+   "name": "Mobile Crime Team, Gautam Buddh Nagar",
+   "name_en": "Mobile Crime Team, Gautam Buddh Nagar",
+   "description": "Team that inspected the spot",
+   "role": "inspecting team",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 5,
+    "line_end": 5,
+    "quoted_snippet": "Inspection by: Mobile Crime Team, Gautam Buddh Nagar",
+    "snippet_en": ""
+   }
+  }
+ ],
+ "evidence_references": [
+  {
+   "description": "CCTV footage from the Gupta Electronics camera facing the road",
+   "evidence_kind": "cctv",
+   "citation": {
+    "page": 1,
+    "line_start": 18,
+    "line_end": 20,
+    "quoted_snippet": "A CCTV camera installed at the electronics shop opposite (Gupta Electronics) faces the road; its footage has been requested.",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "Forensic Science Laboratory report on Exhibits A and B",
+   "evidence_kind": "document",
+   "citation": {
+    "page": 1,
+    "line_start": 22,
+    "line_end": 22,
+    "quoted_snippet": "Exhibits A and B were sent to the Forensic Science Laboratory for examination.",
+    "snippet_en": ""
+   }
+  }
+ ]
+}

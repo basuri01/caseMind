@@ -247,3 +247,15 @@ def test_failed_calls_are_not_cached(tmp_path):
         c.generate_structured(agent="document", schema=Out, prompt="p")
     assert c.generate_structured(agent="document", schema=Out, prompt="p").answer == "ok"
     assert len(models.calls) == 4
+
+
+def test_transient_error_cause_is_logged_and_reported(caplog):
+    import logging
+
+    statuses = []
+    err = errors.ServerError(503, {"error": {"code": 503, "status": "UNAVAILABLE", "message": "model overloaded"}})
+    c, _, _ = _client([err, json.dumps({"answer": "ok", "score": 1})])
+    with caplog.at_level(logging.WARNING, logger="casemind.gemini"):
+        c.generate_structured(agent="t", schema=Out, prompt="p", on_status=lambda s, m: statuses.append(m))
+    assert "HTTP 503 UNAVAILABLE" in statuses[0]
+    assert any("model overloaded" in r.getMessage() for r in caplog.records)

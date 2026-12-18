@@ -9,8 +9,10 @@ cited report. Every finding links to its source, and the officer approves or rej
 > CaseMind is a co-pilot, not an AI detective: it never identifies people by face and never decides guilt.
 
 ## Status
-Being built in phases. Done so far: **Phase 1**: backend core (data model, evidence upload with SHA-256 hashing,
-integrity check, audit log, Gemini wrapper with mock mode and retries), sample case, tests.
+Being built in phases. Done so far:
+- **Phase 1**: backend core (data model, evidence upload with SHA-256 hashing, integrity check, audit log,
+  Gemini wrapper with mock mode and retries), sample case, tests.
+- **Phase 2**: document, image and entity agents; pipeline orchestrator with per-file/per-stage status.
 See `CLAUDE.md` for the phase plan and current state.
 
 ## Requirements
@@ -39,6 +41,15 @@ Quick checks:
 curl http://localhost:8000/system/status                        # models, cache, requests made today per model
 curl -X POST http://localhost:8000/system/gemini-check              # 1 real request to GEMINI_MODEL (or mock)
 curl -X POST "http://localhost:8000/system/gemini-check?tier=heavy" # 1 real request to GEMINI_MODEL_HEAVY
+```
+
+## Run the pipeline
+```bash
+curl -X POST "http://localhost:8000/cases/<case_id>/pipeline/run"              # uses the Gemini cache
+curl -X POST "http://localhost:8000/cases/<case_id>/pipeline/run?force=true"   # bypass the cache
+curl "http://localhost:8000/cases/<case_id>/pipeline/status"
+curl "http://localhost:8000/cases/<case_id>/findings"
+curl "http://localhost:8000/cases/<case_id>/entities"
 ```
 
 ## Tests

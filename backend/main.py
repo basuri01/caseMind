@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 
 from config import settings
 from db import init_db
-from routers import cases, evidence, findings, system
+from routers import cases, evidence, findings, pipeline, system
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("casemind")
@@ -56,3 +56,4 @@ app.include_router(system.router)
 app.include_router(cases.router)
 app.include_router(evidence.router)
 app.include_router(findings.router)
+app.include_router(pipeline.router)

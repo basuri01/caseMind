@@ -265,7 +265,7 @@ class GeminiClient:
         config = types.GenerateContentConfig(
             system_instruction=system_instruction,
             response_mime_type="application/json",
-            response_json_schema=schema.model_json_schema(),
+            response_json_schema=inline_json_schema(schema),
         )
         retries = 0
         while True:
@@ -304,9 +304,10 @@ class GeminiClient:
                 msg = (
                     f"rate limited, retrying in {delay:.0f}s (attempt {retries}/{self.cfg.gemini_max_retries})"
                     if rate_limited
-                    else f"temporary API error, retrying in {delay:.0f}s (attempt {retries}/{self.cfg.gemini_max_retries})"
+                    else f"temporary API error ({_short_cause(e)}), retrying in {delay:.0f}s "
+                    f"(attempt {retries}/{self.cfg.gemini_max_retries})"
                 )
-                log.warning("%s: %s", agent, msg)
+                log.warning("%s: %s | cause: %s", agent, msg, _describe_api_error(agent, e)[:500])
                 if on_status:
                     on_status("rate_limited" if rate_limited else "retrying", msg)
                 self._sleep(delay)
@@ -391,6 +392,27 @@ class GeminiClient:
 
 
 # ---------------- helpers ----------------
+def inline_json_schema(schema: type[BaseModel]) -> dict:
+    """Pydantic JSON Schema with every $ref expanded and $defs removed (portable across models)."""
+    raw = schema.model_json_schema()
+    defs = raw.pop("$defs", {})
+
+    def expand(node: Any, depth: int = 0) -> Any:
+        if depth > 50:
+            raise ValueError(f"Schema for {schema.__name__} is too deeply nested or recursive")
+        if isinstance(node, dict):
+            if "$ref" in node:
+                name = node["$ref"].split("/")[-1]
+                merged = {**defs[name], **{k: v for k, v in node.items() if k != "$ref"}}
+                return expand(merged, depth + 1)
+            return {k: expand(v, depth + 1) for k, v in node.items()}
+        if isinstance(node, list):
+            return [expand(v, depth + 1) for v in node]
+        return node
+
+    return expand(raw)
+
+
 def _sha256_path(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -413,6 +435,13 @@ def _finish_reason(resp: Any) -> str | None:
         return str(getattr(fr, "name", fr))
     except Exception:
         return None
+
+
+def _short_cause(e: Exception) -> str:
+    code, status = getattr(e, "code", None), getattr(e, "status", None)
+    if code:
+        return f"HTTP {code}{' ' + status if status else ''}"
+    return type(e).__name__
 
 
 def _is_network_error(e: Exception) -> bool:

@@ -1,0 +1,23 @@
+{
+ "summary": "[MOCK] Close-up photo of a road surface outside a shop with broken metal lock fragments.",
+ "visible_timestamp": "",
+ "observations": [
+  {
+   "description": "[MOCK] Broken metal lock fragments lying on the road surface near a shop shutter",
+   "region": "centre",
+   "visible_text": "",
+   "kind": "observation",
+   "confidence": 0.7
+  }
+ ],
+ "entities": [
+  {
+   "entity_type": "object",
+   "name": "broken lock fragments",
+   "description": "[MOCK] Metal fragments of what looks like a steering lock",
+   "identifiers": [],
+   "region": "centre",
+   "visible_text": ""
+  }
+ ]
+}

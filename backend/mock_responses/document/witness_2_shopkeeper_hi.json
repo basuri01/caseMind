@@ -1,0 +1,128 @@
+{
+ "document_type": "Witness statement",
+ "language": "Hindi",
+ "summary": "Shopkeeper Ramesh Kumar Sharma, owner of Sharma General Store, says he closed his shop at 9:30 PM on 10/12/2026 and that a black motorcycle was still parked in front of the shop at that time. He went straight home and did not see anyone take the motorcycle; there is no camera outside his shop.",
+ "events": [
+  {
+   "description": "Shopkeeper closed his shop",
+   "raw_time": "रात 9:30 बजे",
+   "date_text": "10/12/2026",
+   "place": "Sharma General Store, Market Road",
+   "participants": [
+    "Ramesh Kumar Sharma"
+   ],
+   "kind": "observation",
+   "confidence": 0.95,
+   "citation": {
+    "page": 1,
+    "line_start": 11,
+    "line_end": 11,
+    "quoted_snippet": "मैंने अपनी दुकान रात 9:30 बजे बंद की।",
+    "snippet_en": "I closed my shop at 9:30 at night."
+   }
+  },
+  {
+   "description": "A black motorcycle was still parked in front of the shop when the shopkeeper was pulling down the shutter",
+   "raw_time": "रात 9:30 बजे",
+   "date_text": "10/12/2026",
+   "place": "In front of Sharma General Store",
+   "participants": [
+    "Ramesh Kumar Sharma"
+   ],
+   "kind": "observation",
+   "confidence": 0.9,
+   "citation": {
+    "page": 1,
+    "line_start": 11,
+    "line_end": 12,
+    "quoted_snippet": "तब दुकान के सामने एक काली मोटरसाइकिल खड़ी थी।",
+    "snippet_en": "then a black motorcycle was parked in front of the shop."
+   }
+  },
+  {
+   "description": "Shopkeeper went straight home after closing and did not see anyone take the motorcycle",
+   "raw_time": "",
+   "date_text": "10/12/2026",
+   "place": "",
+   "participants": [
+    "Ramesh Kumar Sharma"
+   ],
+   "kind": "observation",
+   "confidence": 0.9,
+   "citation": {
+    "page": 1,
+    "line_start": 15,
+    "line_end": 16,
+    "quoted_snippet": "मैंने किसी को मोटरसाइकिल ले जाते हुए नहीं देखा।",
+    "snippet_en": "I did not see anyone taking the motorcycle."
+   }
+  }
+ ],
+ "entities": [
+  {
+   "entity_type": "person",
+   "name": "रमेश कुमार शर्मा",
+   "name_en": "Ramesh Kumar Sharma",
+   "description": "Owner of Sharma General Store, age 52",
+   "role": "witness (shopkeeper)",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 5,
+    "line_end": 5,
+    "quoted_snippet": "गवाह का नाम: रमेश कुमार शर्मा",
+    "snippet_en": "Name of witness: Ramesh Kumar Sharma"
+   }
+  },
+  {
+   "entity_type": "person",
+   "name": "उप निरीक्षक पूजा रावत",
+   "name_en": "SI Pooja Rawat",
+   "description": "Officer who recorded the statement",
+   "role": "investigating officer",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 8,
+    "line_end": 8,
+    "quoted_snippet": "उप निरीक्षक पूजा रावत",
+    "snippet_en": "Sub-Inspector Pooja Rawat"
+   }
+  },
+  {
+   "entity_type": "place",
+   "name": "शर्मा जनरल स्टोर, मार्केट रोड",
+   "name_en": "Sharma General Store, Market Road",
+   "description": "Shopkeeper's store, Sector 18, Noida",
+   "role": "place of occurrence",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 7,
+    "line_end": 7,
+    "quoted_snippet": "शर्मा जनरल स्टोर, मार्केट रोड, सेक्टर 18, नोएडा",
+    "snippet_en": "Sharma General Store, Market Road, Sector 18, Noida"
+   }
+  },
+  {
+   "entity_type": "vehicle",
+   "name": "काली मोटरसाइकिल",
+   "name_en": "black motorcycle",
+   "description": "Black motorcycle parked in front of the shop at 9:30 PM",
+   "role": "motorcycle seen parked",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 12,
+    "line_end": 12,
+    "quoted_snippet": "एक काली मोटरसाइकिल",
+    "snippet_en": "a black motorcycle"
+   }
+  }
+ ],
+ "evidence_references": []
+}

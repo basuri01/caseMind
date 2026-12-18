@@ -1,0 +1,226 @@
+{
+ "groups": [
+  {
+   "canonical_name": "Rahul Verma",
+   "entity_type": "person",
+   "member_ids": [
+    "C1"
+   ],
+   "aliases": [],
+   "description": "Complainant; owner of the motorcycle",
+   "confidence": 0.95
+  },
+  {
+   "canonical_name": "+91 98765 43210",
+   "entity_type": "phone",
+   "member_ids": [
+    "C2"
+   ],
+   "aliases": [],
+   "description": "Complainant's mobile",
+   "confidence": 0.95
+  },
+  {
+   "canonical_name": "Black Hero Splendor Plus UP16 AB 4521",
+   "entity_type": "vehicle",
+   "member_ids": [
+    "C3",
+    "C14",
+    "C20"
+   ],
+   "aliases": [
+    "black motorcycle",
+    "काली मोटरसाइकिल"
+   ],
+   "description": "Stolen motorcycle; the black motorcycle the witnesses describe at the same spot",
+   "confidence": 0.8
+  },
+  {
+   "canonical_name": "Sharma General Store, Market Road, Sector 18",
+   "entity_type": "place",
+   "member_ids": [
+    "C4",
+    "C8",
+    "C15",
+    "C19"
+   ],
+   "aliases": [
+    "शर्मा जनरल स्टोर"
+   ],
+   "description": "Place of occurrence",
+   "confidence": 0.95
+  },
+  {
+   "canonical_name": "SI Pooja Rawat",
+   "entity_type": "person",
+   "member_ids": [
+    "C5",
+    "C18"
+   ],
+   "aliases": [
+    "उप निरीक्षक पूजा रावत"
+   ],
+   "description": "Investigating officer, PS Sector 20",
+   "confidence": 0.95
+  },
+  {
+   "canonical_name": "Broken steering lock fragments (Exhibit A)",
+   "entity_type": "object",
+   "member_ids": [
+    "C6"
+   ],
+   "aliases": [],
+   "description": "Collected at the spot",
+   "confidence": 0.95
+  },
+  {
+   "canonical_name": "Red synthetic fabric piece (Exhibit B)",
+   "entity_type": "object",
+   "member_ids": [
+    "C7"
+   ],
+   "aliases": [],
+   "description": "Found on the shutter railing",
+   "confidence": 0.95
+  },
+  {
+   "canonical_name": "Gupta Electronics",
+   "entity_type": "organization",
+   "member_ids": [
+    "C9"
+   ],
+   "aliases": [],
+   "description": "Shop opposite with a road-facing CCTV camera",
+   "confidence": 0.95
+  },
+  {
+   "canonical_name": "Mobile Crime Team, Gautam Buddh Nagar",
+   "entity_type": "organization",
+   "member_ids": [
+    "C10"
+   ],
+   "aliases": [],
+   "description": "Inspected the spot",
+   "confidence": 0.95
+  },
+  {
+   "canonical_name": "Amit Sharma",
+   "entity_type": "person",
+   "member_ids": [
+    "C11"
+   ],
+   "aliases": [],
+   "description": "Witness living above the shops",
+   "confidence": 0.95
+  },
+  {
+   "canonical_name": "+91 91234 56780",
+   "entity_type": "phone",
+   "member_ids": [
+    "C12"
+   ],
+   "aliases": [],
+   "description": "Witness's mobile",
+   "confidence": 0.95
+  },
+  {
+   "canonical_name": "Man in red jacket and black helmet",
+   "entity_type": "person",
+   "member_ids": [
+    "C13"
+   ],
+   "aliases": [],
+   "description": "Unidentified person described by witness 1 by appearance only",
+   "confidence": 0.9
+  },
+  {
+   "canonical_name": "Petrol pump camera",
+   "entity_type": "object",
+   "member_ids": [
+    "C16"
+   ],
+   "aliases": [],
+   "description": "Camera at the corner of Market Road",
+   "confidence": 0.9
+  },
+  {
+   "canonical_name": "Ramesh Kumar Sharma",
+   "entity_type": "person",
+   "member_ids": [
+    "C17"
+   ],
+   "aliases": [
+    "रमेश कुमार शर्मा"
+   ],
+   "description": "Shopkeeper, owner of Sharma General Store",
+   "confidence": 0.95
+  }
+ ],
+ "relations": [
+  {
+   "from_id": "C1",
+   "to_id": "C3",
+   "relation": "owner of",
+   "basis_ids": [
+    "C1",
+    "C3"
+   ]
+  },
+  {
+   "from_id": "C2",
+   "to_id": "C1",
+   "relation": "phone number of",
+   "basis_ids": [
+    "C2"
+   ]
+  },
+  {
+   "from_id": "C12",
+   "to_id": "C11",
+   "relation": "phone number of",
+   "basis_ids": [
+    "C12"
+   ]
+  },
+  {
+   "from_id": "C17",
+   "to_id": "C19",
+   "relation": "owner of",
+   "basis_ids": [
+    "C17"
+   ]
+  },
+  {
+   "from_id": "C3",
+   "to_id": "C4",
+   "relation": "parked at",
+   "basis_ids": [
+    "C3"
+   ]
+  },
+  {
+   "from_id": "C13",
+   "to_id": "C14",
+   "relation": "seen riding away (per witness 1)",
+   "basis_ids": [
+    "C13"
+   ]
+  },
+  {
+   "from_id": "C6",
+   "to_id": "C8",
+   "relation": "found at",
+   "basis_ids": [
+    "C6"
+   ]
+  },
+  {
+   "from_id": "C7",
+   "to_id": "C8",
+   "relation": "found at",
+   "basis_ids": [
+    "C7"
+   ]
+  }
+ ]
+}

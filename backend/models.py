@@ -16,7 +16,7 @@ def new_id() -> str:
 
 # --- Enumerations (stored as plain strings for DB portability) ---
 EVIDENCE_TYPES = ("document", "image", "audio", "video")
-PROCESSING_STATUSES = ("uploaded", "queued", "processing", "rate_limited", "done", "failed")
+PROCESSING_STATUSES = ("uploaded", "queued", "processing", "rate_limited", "done", "failed", "skipped")
 FINDING_TYPES = ("event", "entity", "contradiction", "gap")
 FINDING_KINDS = ("observation", "inference")
 VERIFICATION_STATUSES = ("pending", "verified", "unverified", "failed")

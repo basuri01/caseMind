@@ -1,0 +1,194 @@
+{
+ "document_type": "FIR",
+ "language": "English",
+ "summary": "FIR 0412/2026 at PS Sector 20, Noida, registered on a complaint by Rahul Verma that his black Hero Splendor motorcycle UP16 AB 4521, parked outside Sharma General Store on Market Road at about 9:00 PM on 10/12/2026, was missing when he returned at about 10:15 PM.",
+ "events": [
+  {
+   "description": "Complainant parked his black Hero Splendor motorcycle outside Sharma General Store, Market Road",
+   "raw_time": "about 9:00 PM",
+   "date_text": "10/12/2026",
+   "place": "Outside Sharma General Store, Market Road, Sector 18",
+   "participants": [
+    "Rahul Verma"
+   ],
+   "kind": "observation",
+   "confidence": 0.95,
+   "citation": {
+    "page": 1,
+    "line_start": 18,
+    "line_end": 18,
+    "quoted_snippet": "on 10/12/2026 at about 9:00 PM I parked my black",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "Complainant says he locked the steering lock before leaving the motorcycle",
+   "raw_time": "",
+   "date_text": "10/12/2026",
+   "place": "Market Road, Sector 18",
+   "participants": [
+    "Rahul Verma"
+   ],
+   "kind": "observation",
+   "confidence": 0.9,
+   "citation": {
+    "page": 1,
+    "line_start": 20,
+    "line_end": 20,
+    "quoted_snippet": "I locked the steering lock before leaving.",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "Complainant returned and found the motorcycle missing",
+   "raw_time": "about 10:15 PM",
+   "date_text": "10/12/2026",
+   "place": "Market Road, Sector 18",
+   "participants": [
+    "Rahul Verma"
+   ],
+   "kind": "observation",
+   "confidence": 0.95,
+   "citation": {
+    "page": 1,
+    "line_start": 21,
+    "line_end": 22,
+    "quoted_snippet": "When I returned at about 10:15 PM the motorcycle was not there.",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "Complainant called the police helpline from his mobile",
+   "raw_time": "about 10:20 PM",
+   "date_text": "10/12/2026",
+   "place": "",
+   "participants": [
+    "Rahul Verma"
+   ],
+   "kind": "observation",
+   "confidence": 0.9,
+   "citation": {
+    "page": 1,
+    "line_start": 23,
+    "line_end": 23,
+    "quoted_snippet": "I called the police helpline from my mobile at about 10:20 PM.",
+    "snippet_en": ""
+   }
+  },
+  {
+   "description": "FIR registered at PS Sector 20",
+   "raw_time": "22:35",
+   "date_text": "10/12/2026",
+   "place": "PS Sector 20, Noida",
+   "participants": [],
+   "kind": "observation",
+   "confidence": 0.95,
+   "citation": {
+    "page": 1,
+    "line_start": 4,
+    "line_end": 4,
+    "quoted_snippet": "Date and time of FIR: 10/12/2026, 22:35",
+    "snippet_en": ""
+   }
+  }
+ ],
+ "entities": [
+  {
+   "entity_type": "person",
+   "name": "Rahul Verma",
+   "name_en": "Rahul Verma",
+   "description": "Complainant, owner of the motorcycle",
+   "role": "complainant",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 9,
+    "line_end": 9,
+    "quoted_snippet": "Name: Rahul Verma",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "phone",
+   "name": "+91 98765 43210",
+   "name_en": "+91 98765 43210",
+   "description": "Complainant's mobile number",
+   "role": "complainant's phone",
+   "identifiers": [
+    "+91 98765 43210"
+   ],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 11,
+    "line_end": 11,
+    "quoted_snippet": "Mobile: +91 98765 43210",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "vehicle",
+   "name": "Hero Splendor Plus UP16 AB 4521",
+   "name_en": "Hero Splendor Plus UP16 AB 4521",
+   "description": "Black motorcycle reported stolen",
+   "role": "stolen vehicle",
+   "identifiers": [
+    "UP16 AB 4521"
+   ],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 14,
+    "line_end": 14,
+    "quoted_snippet": "Registration No.: UP16 AB 4521",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "place",
+   "name": "Sharma General Store, Market Road",
+   "name_en": "Sharma General Store, Market Road",
+   "description": "Place of occurrence, Sector 18, Noida",
+   "role": "place of occurrence",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 7,
+    "line_end": 7,
+    "quoted_snippet": "Outside Sharma General Store, Market Road, Sector 18, Noida",
+    "snippet_en": ""
+   }
+  },
+  {
+   "entity_type": "person",
+   "name": "SI Pooja Rawat",
+   "name_en": "SI Pooja Rawat",
+   "description": "Investigating officer, PS Sector 20",
+   "role": "investigating officer",
+   "identifiers": [],
+   "appearance_only": false,
+   "citation": {
+    "page": 1,
+    "line_start": 26,
+    "line_end": 26,
+    "quoted_snippet": "SI Pooja Rawat, PS Sector 20.",
+    "snippet_en": ""
+   }
+  }
+ ],
+ "evidence_references": [
+  {
+   "description": "Complainant's call to the police helpline (call record)",
+   "evidence_kind": "audio",
+   "citation": {
+    "page": 1,
+    "line_start": 23,
+    "line_end": 23,
+    "quoted_snippet": "I called the police helpline from my mobile at about 10:20 PM.",
+    "snippet_en": ""
+   }
+  }
+ ]
+}

@@ -18,8 +18,10 @@ class Out(BaseModel):
 
 def _cfg(**kw):
     base = Settings()
-    return replace(base, mock_gemini=False, gemini_api_key="test-key", gemini_model="test-model",
-                   gemini_max_retries=3, gemini_validation_retries=3, **kw)
+    opts = dict(mock_gemini=False, gemini_api_key="test-key", gemini_model="test-model", gemini_model_heavy_raw="",
+                gemini_max_retries=3, gemini_validation_retries=3, gemini_cache=False)
+    opts.update(kw)
+    return replace(base, **opts)
 
 
 class FakeModels:
@@ -29,16 +31,19 @@ class FakeModels:
 
     def generate_content(self, *, model, contents, config):
         self.calls.append(contents)
+        self.models_used = getattr(self, "models_used", []) + [model]
         item = self.script.pop(0)
         if isinstance(item, Exception):
             raise item
         return SimpleNamespace(text=item, candidates=[])
 
 
-def _client(script, **cfg):
+def _client(script, usage=None, **cfg):
     models = FakeModels(script)
     sleeps = []
-    c = GeminiClient(_cfg(**cfg), sdk_client=SimpleNamespace(models=models), sleep=sleeps.append)
+    usage = usage if usage is not None else []
+    c = GeminiClient(_cfg(**cfg), sdk_client=SimpleNamespace(models=models), sleep=sleeps.append,
+                     usage_recorder=lambda m, o: usage.append((m, o)))
     return c, models, sleeps
 
 
@@ -141,3 +146,104 @@ def test_mock_mode_missing_or_invalid_is_loud(tmp_path):
     (tmp_path / "bad" / "_default.json").write_text('{"answer": 1}', encoding="utf-8")
     with pytest.raises(GeminiError):
         c.generate_structured(agent="bad", schema=Out, prompt="p")
+
+
+# ---------------- model tiers ----------------
+def test_model_tiers_and_fallback():
+    c, _, _ = _client([], gemini_model="lite", gemini_model_heavy_raw="flash")
+    assert c.model_for("document") == "lite" and c.model_for("entity") == "lite"
+    assert c.model_for("verification") == "lite" and c.model_for("ask") == "lite"
+    for heavy in ("audio", "video", "correlation", "report"):
+        assert c.model_for(heavy) == "flash"
+    assert c.model_for("document", tier="heavy") == "flash"
+    assert c.model_for("video", tier="standard") == "lite"
+    c2, _, _ = _client([], gemini_model="lite", gemini_model_heavy_raw="")
+    assert c2.model_for("video") == "lite"
+
+
+def test_heavy_agent_call_uses_heavy_model():
+    c, models, _ = _client([json.dumps({"answer": "x", "score": 1})], gemini_model="lite",
+                           gemini_model_heavy_raw="flash")
+    c.generate_structured(agent="video", schema=Out, prompt="p")
+    assert models.models_used == ["flash"]
+
+
+# ---------------- usage counting ----------------
+def test_usage_recorded_per_attempt():
+    usage = []
+    c, _, _ = _client([_rate_limit_error("1s"), json.dumps({"answer": "ok", "score": 1})], usage=usage)
+    c.generate_structured(agent="document", schema=Out, prompt="p")
+    assert usage == [("test-model", "rate_limited"), ("test-model", "ok")]
+
+
+def test_usage_not_recorded_in_mock_mode(tmp_path):
+    (tmp_path / "doc").mkdir()
+    (tmp_path / "doc" / "_default.json").write_text(json.dumps({"answer": "m", "score": 0}), encoding="utf-8")
+    usage = []
+    c = GeminiClient(replace(_cfg(), mock_gemini=True), mock_dir=tmp_path,
+                     usage_recorder=lambda m, o: usage.append((m, o)))
+    c.generate_structured(agent="doc", schema=Out, prompt="p")
+    assert usage == []
+
+
+# ---------------- disk cache ----------------
+def _cached_client(tmp_path, script, usage=None, **kw):
+    return _client(script, usage=usage, gemini_cache=True, storage_dir=tmp_path, **kw)
+
+
+def _file(tmp_path, name, data):
+    from gemini_client import FileInput
+
+    p = tmp_path / name
+    p.write_bytes(data)
+    import hashlib
+
+    return FileInput(path=p, mime_type="text/plain", sha256=hashlib.sha256(data).hexdigest())
+
+
+def test_cache_hit_makes_no_api_call_and_logs(tmp_path, caplog):
+    import logging
+
+    f = _file(tmp_path, "fir.txt", b"FIR text")
+    usage = []
+    c, models, _ = _cached_client(tmp_path, [json.dumps({"answer": "first", "score": 1})], usage=usage)
+    r1 = c.generate_structured(agent="document", schema=Out, prompt="p", files=[f], prompt_version="v1")
+    with caplog.at_level(logging.INFO, logger="casemind.gemini"):
+        r2 = c.generate_structured(agent="document", schema=Out, prompt="p", files=[f], prompt_version="v1")
+    assert r1 == r2 and len(models.calls) == 1 and len(usage) == 1
+    assert any("cache HIT" in rec.message for rec in caplog.records)
+
+
+def test_force_bypasses_cache_and_refreshes_it(tmp_path):
+    f = _file(tmp_path, "fir.txt", b"FIR text")
+    c, models, _ = _cached_client(tmp_path, [json.dumps({"answer": "old", "score": 1}),
+                                             json.dumps({"answer": "new", "score": 1})])
+    c.generate_structured(agent="document", schema=Out, prompt="p", files=[f])
+    r = c.generate_structured(agent="document", schema=Out, prompt="p", files=[f], force=True)
+    assert r.answer == "new" and len(models.calls) == 2
+    # The forced result replaced the cached one.
+    assert c.generate_structured(agent="document", schema=Out, prompt="p", files=[f]).answer == "new"
+    assert len(models.calls) == 2
+
+
+def test_cache_key_changes_with_file_model_and_prompt_version(tmp_path):
+    f1 = _file(tmp_path, "a.txt", b"one")
+    f2 = _file(tmp_path, "b.txt", b"two")
+    c, _, _ = _cached_client(tmp_path, [])
+    base = dict(agent="document", model="m1", prompt_version="v1", files=[f1], prompt="p", system_instruction=None,
+                schema=Out)
+    k = c.cache_key(**base)
+    assert k == c.cache_key(**base)
+    assert k != c.cache_key(**{**base, "files": [f2]})
+    assert k != c.cache_key(**{**base, "model": "m2"})
+    assert k != c.cache_key(**{**base, "prompt_version": "v2"})
+    assert k != c.cache_key(**{**base, "agent": "image"})
+    assert k != c.cache_key(**{**base, "prompt": "different derived input"})
+
+
+def test_failed_calls_are_not_cached(tmp_path):
+    c, models, _ = _cached_client(tmp_path, ["{}", "{}", "{}", json.dumps({"answer": "ok", "score": 1})])
+    with pytest.raises(GeminiError):
+        c.generate_structured(agent="document", schema=Out, prompt="p")
+    assert c.generate_structured(agent="document", schema=Out, prompt="p").answer == "ok"
+    assert len(models.calls) == 4

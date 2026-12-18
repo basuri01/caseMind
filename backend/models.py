@@ -169,3 +169,17 @@ class PipelineStage(Base):
     started_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
+class GeminiUsage(Base):
+    """Real (non-mock, non-cached) Gemini generate_content requests per model per quota day."""
+
+    __tablename__ = "gemini_usage"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    day: Mapped[date] = mapped_column(Date, index=True)  # quota day (Pacific time, when free-tier quotas reset)
+    model: Mapped[str] = mapped_column(String(100), index=True)
+    requests: Mapped[int] = mapped_column(Integer, default=0)  # every HTTP attempt, incl. failed/retried ones
+    rate_limited: Mapped[int] = mapped_column(Integer, default=0)  # of which answered 429
+    errors: Mapped[int] = mapped_column(Integer, default=0)  # of which other errors
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)

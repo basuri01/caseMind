@@ -15,6 +15,7 @@ SDK facts used here were checked against google-genai 3.11.1 source:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import random
@@ -35,6 +36,9 @@ log = logging.getLogger("casemind.gemini")
 T = TypeVar("T", bound=BaseModel)
 
 MOCK_DIR = BACKEND_DIR / "mock_responses"
+
+# Agents that use GEMINI_MODEL_HEAVY (falls back to GEMINI_MODEL). Everything else uses GEMINI_MODEL.
+HEAVY_AGENTS = frozenset({"audio", "video", "correlation", "report"})
 
 # status callback: (status, message) where status in {"rate_limited", "retrying", "uploading", "waiting_file"}
 StatusCallback = Callable[[str, str], None]
@@ -116,18 +120,43 @@ class GeminiClient:
         sdk_client: Any | None = None,
         sleep: Callable[[float], None] = time.sleep,
         mock_dir: Path | None = None,
+        usage_recorder: Callable[[str, str], None] | None = None,
     ):
         self.cfg = cfg or default_settings
         self._sdk = sdk_client
         self._sleep = sleep
         self._mock_dir = mock_dir or MOCK_DIR
         self._upload_cache: dict[str, Any] = {}
+        if usage_recorder is None:
+            from usage import record_request as usage_recorder
+        self._record_usage = usage_recorder
         self._lock = threading.Lock()
 
     # ---------------- public API ----------------
     @property
     def mock(self) -> bool:
         return self.cfg.mock_gemini
+
+    def model_for(self, agent: str, tier: str | None = None) -> str:
+        """tier overrides the agent's default ('standard' or 'heavy')."""
+        heavy = tier == "heavy" if tier else agent in HEAVY_AGENTS
+        return self.cfg.gemini_model_heavy if heavy else self.cfg.gemini_model
+
+    def cache_key(
+        self, *, agent: str, model: str, prompt_version: str, files: Sequence[FileInput], prompt: str,
+        system_instruction: str | None, schema: type[BaseModel],
+    ) -> str:
+        """File SHA-256s + agent + model + prompt version (+ prompt text and schema, so derived inputs count)."""
+        payload = {
+            "agent": agent,
+            "model": model,
+            "prompt_version": prompt_version,
+            "files": [f.sha256 or _sha256_path(f.path) for f in files],
+            "prompt": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "system": hashlib.sha256((system_instruction or "").encode("utf-8")).hexdigest(),
+            "schema": hashlib.sha256(json.dumps(schema.model_json_schema(), sort_keys=True).encode()).hexdigest(),
+        }
+        return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
     def generate_structured(
         self,
@@ -139,11 +168,50 @@ class GeminiClient:
         files: Sequence[FileInput] = (),
         mock_key: str | None = None,
         on_status: StatusCallback | None = None,
+        prompt_version: str = "v1",
+        force: bool = False,
+        tier: str | None = None,
     ) -> T:
+        """force=True skips the cache read (the fresh result is still written to the cache)."""
         if self.mock:
             return self._mock_response(agent, schema, mock_key)
         self._require_config()
+        model = self.model_for(agent, tier)
 
+        cache_path: Path | None = None
+        if self.cfg.gemini_cache:
+            key = self.cache_key(agent=agent, model=model, prompt_version=prompt_version, files=files,
+                                 prompt=prompt, system_instruction=system_instruction, schema=schema)
+            cache_path = self.cfg.cache_dir / agent / f"{key}.json"
+            if not force and cache_path.exists():
+                try:
+                    cached = json.loads(cache_path.read_text(encoding="utf-8"))
+                    result = schema.model_validate(cached["response"])
+                    log.info("Gemini cache HIT agent=%s model=%s prompt_version=%s key=%s",
+                             agent, model, prompt_version, key[:12])
+                    return result
+                except (ValidationError, KeyError, json.JSONDecodeError) as e:
+                    log.warning("Gemini cache entry %s unreadable (%s); calling the API", cache_path.name, e)
+            log.info("Gemini cache %s agent=%s model=%s key=%s",
+                     "BYPASS (force)" if force else "MISS", agent, model, key[:12])
+
+        result = self._generate_uncached(
+            agent=agent, model=model, schema=schema, prompt=prompt,
+            system_instruction=system_instruction, files=files, on_status=on_status,
+        )
+        if cache_path is not None:
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = cache_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps({
+                "agent": agent, "model": model, "prompt_version": prompt_version,
+                "files": [f.display_name or f.path.name for f in files],
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "response": result.model_dump(mode="json"),
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
+            tmp.replace(cache_path)
+        return result
+
+    def _generate_uncached(self, *, agent, model, schema, prompt, system_instruction, files, on_status):
         parts = self._build_file_parts(files, on_status)
         feedback = ""
         last_error: str = ""
@@ -154,6 +222,7 @@ class GeminiClient:
                 system_instruction=system_instruction,
                 on_status=on_status,
                 agent=agent,
+                model=model,
             )
             try:
                 return schema.model_validate_json(strip_json_fences(text))
@@ -181,6 +250,7 @@ class GeminiClient:
             )
         if not self.cfg.gemini_model:
             raise GeminiError("GEMINI_MODEL is not set in .env.", kind="config")
+        # GEMINI_MODEL_HEAVY falls back to GEMINI_MODEL, so nothing more to check.
 
     def _client(self):
         if self._sdk is None:
@@ -189,7 +259,7 @@ class GeminiClient:
             self._sdk = genai.Client(api_key=self.cfg.gemini_api_key)
         return self._sdk
 
-    def _call_with_backoff(self, *, contents, schema, system_instruction, on_status, agent) -> str:
+    def _call_with_backoff(self, *, contents, schema, system_instruction, on_status, agent, model) -> str:
         from google.genai import types
 
         config = types.GenerateContentConfig(
@@ -200,9 +270,12 @@ class GeminiClient:
         retries = 0
         while True:
             try:
-                resp = self._client().models.generate_content(
-                    model=self.cfg.gemini_model, contents=contents, config=config
-                )
+                try:
+                    resp = self._client().models.generate_content(model=model, contents=contents, config=config)
+                except Exception as e:
+                    self._record_usage(model, "rate_limited" if is_rate_limit(e) else "error")
+                    raise
+                self._record_usage(model, "ok")
                 text = getattr(resp, "text", None)
                 if not text:
                     reason = _finish_reason(resp)
@@ -318,6 +391,14 @@ class GeminiClient:
 
 
 # ---------------- helpers ----------------
+def _sha256_path(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def _state_name(file_obj: Any) -> str:
     state = getattr(file_obj, "state", None)
     if state is None:

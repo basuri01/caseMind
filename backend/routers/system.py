@@ -1,23 +1,34 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from config import settings
 from gemini_client import GeminiError, get_client
-from schemas import SystemStatus
+from schemas import ModelUsage, SystemStatus
+from usage import quota_day, usage_for_day
 
 router = APIRouter(prefix="/system", tags=["system"])
 
 
 @router.get("/status", response_model=SystemStatus)
 def status():
+    cache_dir = settings.cache_dir
+    entries = sum(1 for _ in cache_dir.rglob("*.json")) if cache_dir.exists() else 0
+    day = quota_day()
     return SystemStatus(
         mock_gemini=settings.mock_gemini,
-        gemini_model_configured=bool(settings.gemini_model),
+        gemini_model=settings.gemini_model or None,
+        gemini_model_heavy=settings.gemini_model_heavy or None,
         gemini_api_key_configured=bool(settings.gemini_api_key),
+        gemini_cache_enabled=settings.gemini_cache,
+        gemini_cache_entries=entries,
         orchestrator=settings.orchestrator,
         gemini_concurrency=settings.gemini_concurrency,
+        quota_day=day,
+        usage_today=[ModelUsage(**u) for u in usage_for_day(day)],
     )
 
 
@@ -27,14 +38,18 @@ class _Ping(BaseModel):
 
 
 @router.post("/gemini-check")
-def gemini_check():
-    """Make one tiny structured Gemini call to confirm the key/model work (or that mocks load)."""
+def gemini_check(tier: Literal["standard", "heavy"] = "standard"):
+    """One tiny structured Gemini call (cache bypassed) to confirm the key and model work.
+
+    tier=standard checks GEMINI_MODEL, tier=heavy checks GEMINI_MODEL_HEAVY.
+    """
+    client = get_client()
+    model = client.model_for("healthcheck", tier)
     try:
-        r = get_client().generate_structured(
-            agent="healthcheck",
-            schema=_Ping,
-            prompt='Reply with JSON {"ok": true, "message": "pong"}.',
+        r = client.generate_structured(
+            agent="healthcheck", schema=_Ping, prompt='Reply with JSON {"ok": true, "message": "pong"}.',
+            force=True, tier=tier,
         )
     except GeminiError as e:
-        raise HTTPException(status_code=502, detail={"kind": e.kind, "message": e.message}) from e
-    return {"mock": settings.mock_gemini, "model": settings.gemini_model or None, "response": r.model_dump()}
+        raise HTTPException(status_code=502, detail={"kind": e.kind, "message": e.message, "model": model}) from e
+    return {"mock": settings.mock_gemini, "tier": tier, "model": model or None, "response": r.model_dump()}

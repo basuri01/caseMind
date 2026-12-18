@@ -36,8 +36,9 @@ API docs: http://localhost:8000/docs
 
 Quick checks:
 ```bash
-curl http://localhost:8000/system/status            # mock mode, model/key configured?
-curl -X POST http://localhost:8000/system/gemini-check   # one tiny Gemini call (or mock)
+curl http://localhost:8000/system/status                        # models, cache, requests made today per model
+curl -X POST http://localhost:8000/system/gemini-check              # 1 real request to GEMINI_MODEL (or mock)
+curl -X POST "http://localhost:8000/system/gemini-check?tier=heavy" # 1 real request to GEMINI_MODEL_HEAVY
 ```
 
 ## Tests
@@ -71,3 +72,10 @@ Built-in gap: "the petrol pump camera" is mentioned but no such footage is uploa
 
 ## Configuration
 All settings come from `.env` (see `.env.example`). The API key lives only there.
+
+- `GEMINI_MODEL` is used by the document, image, entity, verification and Ask agents.
+  `GEMINI_MODEL_HEAVY` is used by the audio, video, correlation and report agents; when empty it falls back to
+  `GEMINI_MODEL`.
+- Gemini responses are cached on disk (`backend/storage/gemini_cache/`), keyed by file SHA-256 + agent + model +
+  prompt version, so re-running unchanged files costs no requests. Set `GEMINI_CACHE=false` to disable.
+- `GET /system/status` shows how many real Gemini requests each model has made today (Pacific-time quota day).

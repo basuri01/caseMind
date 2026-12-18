@@ -130,9 +130,21 @@ class AuditOut(ORM):
     details: dict
 
 
+class ModelUsage(BaseModel):
+    model: str
+    requests: int  # every real HTTP request to generate_content today, incl. retried/failed ones
+    rate_limited: int
+    errors: int
+
+
 class SystemStatus(BaseModel):
     mock_gemini: bool
-    gemini_model_configured: bool
+    gemini_model: str | None  # used by document, image, entity, verification, ask
+    gemini_model_heavy: str | None  # used by audio, video, correlation, report
     gemini_api_key_configured: bool
+    gemini_cache_enabled: bool
+    gemini_cache_entries: int
     orchestrator: str
     gemini_concurrency: int
+    quota_day: date  # Pacific time; free-tier daily quotas reset at midnight PT
+    usage_today: list[ModelUsage]

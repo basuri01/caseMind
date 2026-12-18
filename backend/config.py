@@ -40,6 +40,10 @@ def _float(name: str, default: float) -> float:
 class Settings:
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", "").strip())
     gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "").strip())
+    # Heavier model for audio, video, correlation and report agents; empty -> falls back to GEMINI_MODEL.
+    gemini_model_heavy_raw: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL_HEAVY", "").strip())
+    # On-disk response cache (keyed by file hashes + agent + model + prompt version + prompt)
+    gemini_cache: bool = field(default_factory=lambda: _bool("GEMINI_CACHE", True))
     mock_gemini: bool = field(default_factory=lambda: _bool("MOCK_GEMINI", False))
     database_url: str = field(
         default_factory=lambda: _str("DATABASE_URL", f"sqlite:///{(BACKEND_DIR / 'casemind.db').as_posix()}")
@@ -62,6 +66,14 @@ class Settings:
             o.strip() for o in _str("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()
         ]
     )
+
+    @property
+    def gemini_model_heavy(self) -> str:
+        return self.gemini_model_heavy_raw or self.gemini_model
+
+    @property
+    def cache_dir(self) -> Path:
+        return self.storage_dir / "gemini_cache"
 
     @property
     def originals_dir(self) -> Path:

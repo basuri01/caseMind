@@ -1,0 +1,30 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# app data (evidence + database never go into git)
+backend/storage/
+*.db
+*.db-shm
+*.db-wal
+snapshots/*
+!snapshots/.gitkeep
+
+# node / next
+node_modules/
+.next/
+out/
+frontend/next-env.d.ts
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

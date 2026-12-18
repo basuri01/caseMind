@@ -1,0 +1,2 @@
+# Evidence files must stay byte-exact (their SHA-256 matters)
+sample_case/** -text

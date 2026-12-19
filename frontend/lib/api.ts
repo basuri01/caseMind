@@ -302,12 +302,14 @@ export async function runPipeline(
 
 export async function getPipelineStatus(
   caseId: string,
+  signal?: AbortSignal,
 ): Promise<PipelineStatus> {
   if (USE_FIXTURES) {
     return withFixtures(() => fixturesApi.getPipelineStatus(caseId));
   }
   return request<PipelineStatus>(
     `/cases/${encodeURIComponent(caseId)}/pipeline/status`,
+    { signal },
   );
 }
 

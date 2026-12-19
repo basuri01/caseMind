@@ -25,6 +25,8 @@ import caseCreateJson from "../../docs/api/examples/case_create.json";
 import caseAuditJson from "../../docs/api/examples/case_audit.json";
 import correlationJson from "../../docs/api/examples/correlation.json";
 import entitiesJson from "../../docs/api/examples/entities.json";
+import error400WrongFileTypeJson from "../../docs/api/examples/error_400_wrong_file_type.json";
+import error409PipelineRunningJson from "../../docs/api/examples/error_409_pipeline_running.json";
 import fileTextJson from "../../docs/api/examples/file_text.json";
 import fileTranscriptJson from "../../docs/api/examples/file_transcript.json";
 import filesListJson from "../../docs/api/examples/files_list.json";
@@ -34,6 +36,7 @@ import graphJson from "../../docs/api/examples/graph.json";
 import healthJson from "../../docs/api/examples/health.json";
 import pipelineRunJson from "../../docs/api/examples/pipeline_run.json";
 import pipelineStatusJson from "../../docs/api/examples/pipeline_status.json";
+import pipelineStatusRunningJson from "../../docs/api/examples/pipeline_status_running.json";
 import systemStatusJson from "../../docs/api/examples/system_status.json";
 import timelineJson from "../../docs/api/examples/timeline.json";
 import timelineWithProceduralJson from "../../docs/api/examples/timeline_with_procedural.json";
@@ -55,8 +58,10 @@ function makeHexId(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+const SAMPLE_CASE_ID = "00000000000000000000000000000007";
+
 // In-memory session store seeded from docs/api/examples/ so fixtures mode
-// supports interactive creation & officer decisions without mutating disk files.
+// supports interactive creation, clock offsets, simulated polling, and decisions.
 let fixtureCases: CaseOut[] = clone(casesListJson as CaseOut[]);
 const fixtureFindingsMap = new Map<string, FindingOut>(
   clone(findingsListJson as FindingOut[]).map((f) => [f.id, f]),
@@ -66,7 +71,12 @@ if (!fixtureFindingsMap.has(seededFinding.id)) {
   fixtureFindingsMap.set(seededFinding.id, seededFinding);
 }
 
-const fixtureFiles: EvidenceFileOut[] = clone(filesListJson as EvidenceFileOut[]);
+const fixtureFilesByCase = new Map<string, EvidenceFileOut[]>([
+  [SAMPLE_CASE_ID, clone(filesListJson as EvidenceFileOut[])],
+]);
+
+// Tracks active simulated pipeline runs in fixtures mode (caseId -> remaining running polls)
+const fixtureRunPollsRemaining = new Map<string, number>();
 
 export function makeFixtureNotFound(message: string) {
   return {
@@ -75,6 +85,10 @@ export function makeFixtureNotFound(message: string) {
     message,
     details: null,
   };
+}
+
+function getCaseFiles(caseId: string): EvidenceFileOut[] {
+  return fixtureFilesByCase.get(caseId) ?? [];
 }
 
 export const fixturesApi = {
@@ -134,6 +148,7 @@ export const fixturesApi = {
       pipeline_status: "not_run",
     };
     fixtureCases = [created, ...fixtureCases];
+    fixtureFilesByCase.set(created.id, []);
     return clone(created);
   },
 
@@ -170,14 +185,13 @@ export const fixturesApi = {
   },
 
   async listFiles(caseId: string): Promise<EvidenceFileOut[]> {
-    const c = await this.getCase(caseId);
-    if (c.file_count === 0) return [];
-    return clone(fixtureFiles);
+    await this.getCase(caseId);
+    return clone(getCaseFiles(caseId));
   },
 
   async getFile(caseId: string, fileId: string): Promise<EvidenceFileOut> {
     await this.getCase(caseId);
-    const file = fixtureFiles.find((f) => f.id === fileId);
+    const file = getCaseFiles(caseId).find((f) => f.id === fileId);
     if (!file) {
       throw makeFixtureNotFound(`File ${fileId} not found`);
     }
@@ -185,23 +199,42 @@ export const fixturesApi = {
   },
 
   async getFileText(caseId: string, fileId: string): Promise<NumberedTextOut> {
-    await this.getCase(caseId);
-    const text = clone(fileTextJson as NumberedTextOut);
-    if (text.file_id !== fileId) {
-      const file = fixtureFiles.find((f) => f.id === fileId);
-      if (!file) throw makeFixtureNotFound(`File ${fileId} not found`);
+    const file = await this.getFile(caseId, fileId);
+    if (file.type !== "document") {
+      throw {
+        status: 400,
+        code: "wrong_file_type",
+        message: "Extracted numbered text is only available for document files",
+        details: null,
+      };
     }
-    return text;
+    const text = clone(fileTextJson as NumberedTextOut);
+    if (file.id === text.file_id) {
+      return text;
+    }
+    throw {
+      status: 404,
+      code: "not_available",
+      message: `Fixtures mode includes extracted text only for ${text.filename}. Connect the live backend (:8000) to inspect text for ${file.filename}.`,
+      details: null,
+    };
   },
 
   async getFileTranscript(caseId: string, fileId: string): Promise<TranscriptOut> {
-    await this.getCase(caseId);
-    const transcript = clone(fileTranscriptJson as TranscriptOut);
-    if (transcript.file_id !== fileId) {
-      const file = fixtureFiles.find((f) => f.id === fileId);
-      if (!file) throw makeFixtureNotFound(`File ${fileId} not found`);
+    const file = await this.getFile(caseId, fileId);
+    if (file.type !== "audio") {
+      throw clone(error400WrongFileTypeJson.error);
     }
-    return transcript;
+    const transcript = clone(fileTranscriptJson as TranscriptOut);
+    if (file.id === transcript.file_id) {
+      return transcript;
+    }
+    throw {
+      status: 404,
+      code: "not_available",
+      message: `Fixtures mode includes transcript data only for ${transcript.filename}. Connect the live backend (:8000) for ${file.filename}.`,
+      details: null,
+    };
   },
 
   async setClockOffset(
@@ -210,32 +243,151 @@ export const fixturesApi = {
     clockOffsetSeconds: number,
   ): Promise<EvidenceFileOut> {
     await this.getCase(caseId);
-    const idx = fixtureFiles.findIndex((f) => f.id === fileId);
+    if (
+      !Number.isInteger(clockOffsetSeconds) ||
+      clockOffsetSeconds < -604800 ||
+      clockOffsetSeconds > 604800
+    ) {
+      throw {
+        status: 422,
+        code: "validation_error",
+        message: "body.clock_offset_seconds: Must be an integer between -604800 and 604800",
+        details: [
+          {
+            location: "body.clock_offset_seconds",
+            message: "Must be an integer between -604800 and 604800",
+            type: "value_error",
+          },
+        ],
+      };
+    }
+    const files = getCaseFiles(caseId);
+    const idx = files.findIndex((f) => f.id === fileId);
     if (idx === -1) {
       throw makeFixtureNotFound(`File ${fileId} not found`);
     }
-    fixtureFiles[idx] = {
-      ...fixtureFiles[idx],
+    files[idx] = {
+      ...files[idx],
       clock_offset_seconds: clockOffsetSeconds,
     };
-    return clone(fixtureFiles[idx]);
+    fixtureFilesByCase.set(caseId, files);
+    return clone(files[idx]);
   },
 
   async verifyIntegrity(caseId: string): Promise<IntegrityReport> {
     await this.getCase(caseId);
-    return clone(verifyIntegrityJson as IntegrityReport);
+    if (caseId === SAMPLE_CASE_ID) {
+      return clone(verifyIntegrityJson as IntegrityReport);
+    }
+    const files = getCaseFiles(caseId);
+    return {
+      case_id: caseId,
+      checked_at: new Date().toISOString(),
+      all_ok: true,
+      files: files.map((f) => ({
+        file_id: f.id,
+        filename: f.filename,
+        expected_sha256: f.sha256_hash,
+        actual_sha256: f.sha256_hash,
+        status: "ok",
+      })),
+    };
   },
 
   async runPipeline(caseId: string, force = false): Promise<RunStarted> {
-    await this.getCase(caseId);
+    const caseIdx = fixtureCases.findIndex((c) => c.id === caseId);
+    if (caseIdx === -1) {
+      throw makeFixtureNotFound(`Case ${caseId} not found`);
+    }
+    const remaining = fixtureRunPollsRemaining.get(caseId) ?? 0;
+    if (remaining > 0) {
+      throw clone(error409PipelineRunningJson.error);
+    }
+
+    fixtureRunPollsRemaining.set(caseId, 2);
+    fixtureCases[caseIdx] = {
+      ...fixtureCases[caseIdx],
+      pipeline_status: "running",
+    };
+
     const run = clone(pipelineRunJson as RunStarted);
     return { ...run, case_id: caseId, force };
   },
 
   async getPipelineStatus(caseId: string): Promise<PipelineStatus> {
-    const c = await this.getCase(caseId);
-    const status = clone(pipelineStatusJson as PipelineStatus);
-    if (c.pipeline_status === "not_run") {
+    const caseIdx = fixtureCases.findIndex((c) => c.id === caseId);
+    if (caseIdx === -1) {
+      throw makeFixtureNotFound(`Case ${caseId} not found`);
+    }
+    const c = fixtureCases[caseIdx];
+    const remaining = fixtureRunPollsRemaining.get(caseId) ?? 0;
+
+    if (remaining > 0) {
+      fixtureRunPollsRemaining.set(caseId, remaining - 1);
+      const runningTemplate = clone(pipelineStatusRunningJson as PipelineStatus);
+      const caseFiles = getCaseFiles(caseId);
+
+      // Keep example rate-limited/queued showcase when sample files match, otherwise adapt cleanly
+      if (caseId === SAMPLE_CASE_ID) {
+        const filesWithLiveOffsets = caseFiles.map((f, index) => {
+          if (index === 0) {
+            return { ...f, processing_status: "queued" as const, status_message: null };
+          }
+          if (index === 5) {
+            return {
+              ...f,
+              processing_status: "rate_limited" as const,
+              status_message:
+                "rate limited, retrying in 12 s (attempt 2 of 6, HTTP 429 RESOURCE_EXHAUSTED)",
+            };
+          }
+          return { ...f, processing_status: "done" as const };
+        });
+
+        const stages = clone(pipelineStatusJson as PipelineStatus).stages.map((st) => {
+          if (st.stage === "extract" && st.file_id === caseFiles[0]?.id) {
+            return { ...st, status: "pending" as const, message: null };
+          }
+          if (st.stage === "extract" && st.file_id === caseFiles[5]?.id) {
+            return {
+              ...st,
+              status: "rate_limited" as const,
+              message:
+                "rate limited, retrying in 12 s (attempt 2 of 6, HTTP 429 RESOURCE_EXHAUSTED)",
+            };
+          }
+          if (st.stage !== "extract") {
+            return { ...st, status: "pending" as const, message: null };
+          }
+          return st;
+        });
+
+        return {
+          case_id: caseId,
+          running: true,
+          status: "running",
+          run_id: runningTemplate.run_id,
+          stages,
+          files: filesWithLiveOffsets,
+        };
+      }
+
+      return {
+        ...runningTemplate,
+        case_id: caseId,
+        files: clone(caseFiles),
+      };
+    }
+
+    if (fixtureRunPollsRemaining.has(caseId)) {
+      fixtureRunPollsRemaining.delete(caseId);
+      fixtureCases[caseIdx] = {
+        ...fixtureCases[caseIdx],
+        pipeline_status: caseId === SAMPLE_CASE_ID ? "done" : "done",
+      };
+    }
+
+    if (c.pipeline_status === "not_run" && getCaseFiles(caseId).length === 0) {
       return {
         case_id: caseId,
         running: false,
@@ -245,7 +397,13 @@ export const fixturesApi = {
         files: [],
       };
     }
-    return status;
+
+    const doneTemplate = clone(pipelineStatusJson as PipelineStatus);
+    return {
+      ...doneTemplate,
+      case_id: caseId,
+      files: clone(getCaseFiles(caseId)),
+    };
   },
 
   async listFindings(

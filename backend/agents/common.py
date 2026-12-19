@@ -14,16 +14,32 @@ Rules you must always follow:
 - Never identify a person from their face or appearance. Describe unnamed people only by visible appearance
   (for example "man in red jacket"). Only use a person's name when the source itself states it.
 - Never state or imply that anyone is guilty or is the offender. Describe actions neutrally.
-- Mark something "observation" when the source states or shows it directly, and "inference" when you are
-  concluding it from other facts. Confidence is your confidence that the finding is correctly read from the
-  source (0 to 1), not how likely the event is to be true.
+- For every finding give its certainty: "direct" when the source states or shows it explicitly and your
+  quote says it; "paraphrase" when the source states it but you reworded or combined parts; "inferred" when
+  the source does not state it and you deduced it. Certainty is about how faithfully you read the source,
+  not about whether the event is true.
 - Sources may be in Hindi, English or a mix. Write descriptions in English. Copy quoted snippets exactly in
   the source's original language and script, never translated.
 """
 
 EntityType = Literal["person", "vehicle", "phone", "place", "object", "organization"]
-Kind = Literal["observation", "inference"]
+Certainty = Literal["direct", "paraphrase", "inferred"]
+Polarity = Literal["affirmative", "negative"]
 EvidenceKind = Literal["cctv", "photo", "audio", "video", "document", "physical", "other"]
+EvidenceStatus = Literal["exists", "does_not_exist", "unclear"]
+
+# Fixed confidence per certainty level (the model never picks a free number).
+CERTAINTY_CONFIDENCE: dict[str, float] = {"direct": 0.95, "paraphrase": 0.75, "inferred": 0.5}
+# Confidence of a finding whose citation failed verification (the quote is not where it says).
+FAILED_CITATION_CONFIDENCE = 0.25
+
+_CERTAINTY_DESC = ("direct = explicitly stated and the quote says it; paraphrase = stated but reworded or "
+                   "combined; inferred = not stated, deduced")
+
+
+def certainty_kind(certainty: str) -> str:
+    """Map certainty to the finding kind shown to the officer."""
+    return "inference" if certainty == "inferred" else "observation"
 
 
 # ---------------- document agent output ----------------
@@ -40,15 +56,17 @@ class TextCitation(BaseModel):
 
 
 class DocEvent(BaseModel):
-    description: str = Field(description="What happened, in neutral English")
+    description: str = Field(description="One distinct action, occurrence or state, in neutral English")
     raw_time: str = Field(description="The time exactly as written in the source (e.g. 'around 9:10 PM', "
                           "'रात 9:30 बजे'), or empty if no time is given")
     date_text: str = Field(description="The date exactly as written, or empty")
     place: str = Field(description="Where it happened, as stated, or empty")
     participants: list[str] = Field(description="People involved, by name if the source names them, otherwise "
                                     "by appearance")
-    kind: Kind
-    confidence: float = Field(ge=0, le=1)
+    polarity: Polarity = Field(description="negative when the source says something did NOT happen, was NOT "
+                               "seen or was NOT found (e.g. 'I did not see anyone take it', 'no usable "
+                               "fingerprints were found'); otherwise affirmative")
+    certainty: Certainty = Field(description=_CERTAINTY_DESC)
     citation: TextCitation
 
 
@@ -60,12 +78,18 @@ class DocEntity(BaseModel):
     role: str = Field(description="Role in the case as stated, e.g. complainant, witness, stolen vehicle; or empty")
     identifiers: list[str] = Field(description="Registration numbers, phone numbers, exhibit numbers, etc.")
     appearance_only: bool = Field(description="True if this is a person known only by appearance, not by name")
+    certainty: Certainty = Field(description=_CERTAINTY_DESC)
     citation: TextCitation
 
 
 class DocEvidenceReference(BaseModel):
     description: str = Field(description="Evidence that the source mentions, e.g. 'petrol pump camera footage'")
     evidence_kind: EvidenceKind
+    status: EvidenceStatus = Field(
+        description="exists = the source says this evidence exists or may exist (e.g. 'the petrol pump camera "
+        "faces the road', 'footage has been requested'); does_not_exist = the source says there is no such "
+        "evidence (e.g. 'there is no camera outside my shop'); unclear = the source is ambiguous"
+    )
     citation: TextCitation
 
 
@@ -83,8 +107,8 @@ class ImageObservation(BaseModel):
     description: str = Field(description="What is visible, in neutral English")
     region: str = Field(description="Where in the image, e.g. 'centre', 'top-left', 'foreground'")
     visible_text: str = Field(description="Any text readable in that region exactly as shown, or empty")
-    kind: Kind
-    confidence: float = Field(ge=0, le=1)
+    certainty: Certainty = Field(description="direct = clearly visible; paraphrase = visible but summarised; "
+                                 "inferred = not directly visible, deduced")
 
 
 class ImageEntity(BaseModel):
@@ -111,13 +135,25 @@ class EntityGroup(BaseModel):
     member_ids: list[str] = Field(description="Candidate ids (C1, C2, ...) that refer to this same entity")
     aliases: list[str]
     description: str
-    confidence: float = Field(ge=0, le=1)
+    certainty: Certainty = Field(description="direct = the sources explicitly show these are the same; "
+                                 "paraphrase = clearly the same but described differently; inferred = deduced")
 
 
 class EntityRelation(BaseModel):
-    from_id: str = Field(description="Candidate id")
-    to_id: str = Field(description="Candidate id")
-    relation: str = Field(description="Short relation, e.g. 'owns', 'phone of', 'seen riding', 'located at'")
+    """Read as one sentence: <subject> <predicate> <object>."""
+
+    subject_id: str = Field(description="Candidate id of the SUBJECT. In '+91 98765 43210 -> phone of -> "
+                            "Rahul Verma' the subject is the phone number.")
+    predicate: str = Field(
+        description="Short predicate read left to right as 'subject predicate object'. Examples: "
+        "'+91 98765 43210' phone of 'Rahul Verma' (phone -> person); 'Rahul Verma' owner of 'UP16 AB 4521' "
+        "(person -> vehicle); 'UP16 AB 4521' parked at 'Sharma General Store' (vehicle -> place); "
+        "'man in red jacket' seen near 'black motorcycle' (person -> vehicle); 'Exhibit A' found at "
+        "'Sharma General Store' (object -> place); 'Ramesh Kumar Sharma' owner of 'Sharma General Store' "
+        "(person -> place)."
+    )
+    object_id: str = Field(description="Candidate id of the OBJECT. In '+91 98765 43210 -> phone of -> "
+                           "Rahul Verma' the object is Rahul Verma.")
     basis_ids: list[str] = Field(description="Candidate ids whose source text supports this relation")
 
 
@@ -134,6 +170,11 @@ def clean_snippet(s: str) -> str:
     """Remove [pX Ly] line markers a model sometimes copies into multi-line quotes. The raw model output is
     kept unchanged in the processed extraction file; only the finding's snippet is cleaned."""
     return _MARKER_RE.sub("", s or "").strip()
+
+
+def gap_eligible(ref: DocEvidenceReference) -> bool:
+    """Only evidence the source says exists can ever become a gap. 'There is no camera' never can."""
+    return ref.status == "exists"
 
 
 def text_location(c: TextCitation) -> str:

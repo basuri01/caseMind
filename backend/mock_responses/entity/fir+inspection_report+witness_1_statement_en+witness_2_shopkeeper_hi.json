@@ -8,7 +8,7 @@
    ],
    "aliases": [],
    "description": "Complainant; owner of the motorcycle",
-   "confidence": 0.95
+   "certainty": "direct"
   },
   {
    "canonical_name": "+91 98765 43210",
@@ -18,7 +18,7 @@
    ],
    "aliases": [],
    "description": "Complainant's mobile",
-   "confidence": 0.95
+   "certainty": "direct"
   },
   {
    "canonical_name": "Black Hero Splendor Plus UP16 AB 4521",
@@ -33,7 +33,7 @@
     "काली मोटरसाइकिल"
    ],
    "description": "Stolen motorcycle; the black motorcycle the witnesses describe at the same spot",
-   "confidence": 0.8
+   "certainty": "paraphrase"
   },
   {
    "canonical_name": "Sharma General Store, Market Road, Sector 18",
@@ -48,7 +48,7 @@
     "शर्मा जनरल स्टोर"
    ],
    "description": "Place of occurrence",
-   "confidence": 0.95
+   "certainty": "direct"
   },
   {
    "canonical_name": "SI Pooja Rawat",
@@ -61,7 +61,7 @@
     "उप निरीक्षक पूजा रावत"
    ],
    "description": "Investigating officer, PS Sector 20",
-   "confidence": 0.95
+   "certainty": "direct"
   },
   {
    "canonical_name": "Broken steering lock fragments (Exhibit A)",
@@ -71,7 +71,7 @@
    ],
    "aliases": [],
    "description": "Collected at the spot",
-   "confidence": 0.95
+   "certainty": "direct"
   },
   {
    "canonical_name": "Red synthetic fabric piece (Exhibit B)",
@@ -81,7 +81,7 @@
    ],
    "aliases": [],
    "description": "Found on the shutter railing",
-   "confidence": 0.95
+   "certainty": "direct"
   },
   {
    "canonical_name": "Gupta Electronics",
@@ -91,7 +91,7 @@
    ],
    "aliases": [],
    "description": "Shop opposite with a road-facing CCTV camera",
-   "confidence": 0.95
+   "certainty": "direct"
   },
   {
    "canonical_name": "Mobile Crime Team, Gautam Buddh Nagar",
@@ -101,7 +101,7 @@
    ],
    "aliases": [],
    "description": "Inspected the spot",
-   "confidence": 0.95
+   "certainty": "direct"
   },
   {
    "canonical_name": "Amit Sharma",
@@ -111,7 +111,7 @@
    ],
    "aliases": [],
    "description": "Witness living above the shops",
-   "confidence": 0.95
+   "certainty": "direct"
   },
   {
    "canonical_name": "+91 91234 56780",
@@ -121,7 +121,7 @@
    ],
    "aliases": [],
    "description": "Witness's mobile",
-   "confidence": 0.95
+   "certainty": "direct"
   },
   {
    "canonical_name": "Man in red jacket and black helmet",
@@ -131,7 +131,7 @@
    ],
    "aliases": [],
    "description": "Unidentified person described by witness 1 by appearance only",
-   "confidence": 0.9
+   "certainty": "direct"
   },
   {
    "canonical_name": "Petrol pump camera",
@@ -141,7 +141,7 @@
    ],
    "aliases": [],
    "description": "Camera at the corner of Market Road",
-   "confidence": 0.9
+   "certainty": "direct"
   },
   {
    "canonical_name": "Ramesh Kumar Sharma",
@@ -153,71 +153,71 @@
     "रमेश कुमार शर्मा"
    ],
    "description": "Shopkeeper, owner of Sharma General Store",
-   "confidence": 0.95
+   "certainty": "direct"
   }
  ],
  "relations": [
   {
-   "from_id": "C1",
-   "to_id": "C3",
-   "relation": "owner of",
+   "subject_id": "C1",
+   "predicate": "owner of",
+   "object_id": "C3",
    "basis_ids": [
     "C1",
     "C3"
    ]
   },
   {
-   "from_id": "C2",
-   "to_id": "C1",
-   "relation": "phone number of",
+   "subject_id": "C2",
+   "predicate": "phone number of",
+   "object_id": "C1",
    "basis_ids": [
     "C2"
    ]
   },
   {
-   "from_id": "C12",
-   "to_id": "C11",
-   "relation": "phone number of",
+   "subject_id": "C12",
+   "predicate": "phone number of",
+   "object_id": "C11",
    "basis_ids": [
     "C12"
    ]
   },
   {
-   "from_id": "C17",
-   "to_id": "C19",
-   "relation": "owner of",
+   "subject_id": "C17",
+   "predicate": "owner of",
+   "object_id": "C19",
    "basis_ids": [
     "C17"
    ]
   },
   {
-   "from_id": "C3",
-   "to_id": "C4",
-   "relation": "parked at",
+   "subject_id": "C3",
+   "predicate": "parked at",
+   "object_id": "C4",
    "basis_ids": [
     "C3"
    ]
   },
   {
-   "from_id": "C13",
-   "to_id": "C14",
-   "relation": "seen riding away (per witness 1)",
+   "subject_id": "C13",
+   "predicate": "seen riding away (per witness 1)",
+   "object_id": "C14",
    "basis_ids": [
     "C13"
    ]
   },
   {
-   "from_id": "C6",
-   "to_id": "C8",
-   "relation": "found at",
+   "subject_id": "C6",
+   "predicate": "found at",
+   "object_id": "C8",
    "basis_ids": [
     "C6"
    ]
   },
   {
-   "from_id": "C7",
-   "to_id": "C8",
-   "relation": "found at",
+   "subject_id": "C7",
+   "predicate": "found at",
+   "object_id": "C8",
    "basis_ids": [
     "C7"
    ]

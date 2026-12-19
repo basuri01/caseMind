@@ -6,8 +6,7 @@
    "description": "[MOCK] Broken metal lock fragments lying on the road surface near a shop shutter",
    "region": "centre",
    "visible_text": "",
-   "kind": "observation",
-   "confidence": 0.7
+   "certainty": "direct"
   }
  ],
  "entities": [

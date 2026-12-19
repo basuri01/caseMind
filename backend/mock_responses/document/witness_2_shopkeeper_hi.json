@@ -11,15 +11,15 @@
    "participants": [
     "Ramesh Kumar Sharma"
    ],
-   "kind": "observation",
-   "confidence": 0.95,
    "citation": {
     "page": 1,
     "line_start": 11,
     "line_end": 11,
     "quoted_snippet": "मैंने अपनी दुकान रात 9:30 बजे बंद की।",
     "snippet_en": "I closed my shop at 9:30 at night."
-   }
+   },
+   "certainty": "direct",
+   "polarity": "affirmative"
   },
   {
    "description": "A black motorcycle was still parked in front of the shop when the shopkeeper was pulling down the shutter",
@@ -29,33 +29,33 @@
    "participants": [
     "Ramesh Kumar Sharma"
    ],
-   "kind": "observation",
-   "confidence": 0.9,
    "citation": {
     "page": 1,
     "line_start": 11,
     "line_end": 12,
     "quoted_snippet": "तब दुकान के सामने एक काली मोटरसाइकिल खड़ी थी।",
     "snippet_en": "then a black motorcycle was parked in front of the shop."
-   }
+   },
+   "certainty": "direct",
+   "polarity": "affirmative"
   },
   {
-   "description": "Shopkeeper went straight home after closing and did not see anyone take the motorcycle",
+   "description": "Shopkeeper did not see anyone take the motorcycle",
    "raw_time": "",
    "date_text": "10/12/2026",
    "place": "",
    "participants": [
     "Ramesh Kumar Sharma"
    ],
-   "kind": "observation",
-   "confidence": 0.9,
    "citation": {
     "page": 1,
     "line_start": 15,
     "line_end": 16,
     "quoted_snippet": "मैंने किसी को मोटरसाइकिल ले जाते हुए नहीं देखा।",
     "snippet_en": "I did not see anyone taking the motorcycle."
-   }
+   },
+   "certainty": "direct",
+   "polarity": "negative"
   }
  ],
  "entities": [
@@ -73,7 +73,8 @@
     "line_end": 5,
     "quoted_snippet": "गवाह का नाम: रमेश कुमार शर्मा",
     "snippet_en": "Name of witness: Ramesh Kumar Sharma"
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "person",
@@ -89,7 +90,8 @@
     "line_end": 8,
     "quoted_snippet": "उप निरीक्षक पूजा रावत",
     "snippet_en": "Sub-Inspector Pooja Rawat"
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "place",
@@ -105,7 +107,8 @@
     "line_end": 7,
     "quoted_snippet": "शर्मा जनरल स्टोर, मार्केट रोड, सेक्टर 18, नोएडा",
     "snippet_en": "Sharma General Store, Market Road, Sector 18, Noida"
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "vehicle",
@@ -121,8 +124,22 @@
     "line_end": 12,
     "quoted_snippet": "एक काली मोटरसाइकिल",
     "snippet_en": "a black motorcycle"
-   }
+   },
+   "certainty": "direct"
   }
  ],
- "evidence_references": []
+ "evidence_references": [
+  {
+   "description": "Camera outside Sharma General Store (the shopkeeper says there is none)",
+   "evidence_kind": "cctv",
+   "status": "does_not_exist",
+   "citation": {
+    "page": 1,
+    "line_start": 16,
+    "line_end": 16,
+    "quoted_snippet": "मेरी दुकान के बाहर कोई कैमरा नहीं लगा है।",
+    "snippet_en": "There is no camera installed outside my shop."
+   }
+  }
+ ]
 }

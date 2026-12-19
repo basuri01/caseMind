@@ -6,12 +6,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agents.common import GUARDRAILS, ImageExtraction, make_finding
+from agents.common import CERTAINTY_CONFIDENCE, GUARDRAILS, ImageExtraction, certainty_kind, make_finding
 from gemini_client import FileInput, GeminiClient, StatusCallback
 from models import EvidenceFile, Finding
 
 AGENT = "image"
-PROMPT_VERSION = "image-v1"
+PROMPT_VERSION = "image-v2"
 
 INSTRUCTIONS = """Describe this evidence photo for an investigating officer.
 - observations: each distinct thing visible that could matter to the case (vehicles, damage, objects, tools,
@@ -44,10 +44,12 @@ def to_findings(case_id: str, file: EvidenceFile, ex: ImageExtraction) -> list[F
     out: list[Finding] = []
     for ob in ex.observations:
         out.append(make_finding(
-            case_id=case_id, file=file, finding_type="event", text=ob.description, kind=ob.kind,
-            confidence=ob.confidence, location=_loc(ob.region), snippet=ob.visible_text, produced_by=AGENT,
+            case_id=case_id, file=file, finding_type="event", text=ob.description,
+            kind=certainty_kind(ob.certainty), confidence=CERTAINTY_CONFIDENCE[ob.certainty],
+            location=_loc(ob.region), snippet=ob.visible_text, produced_by=AGENT,
             raw_time=ex.visible_timestamp or None,
-            extra={"region": ob.region, "visible_timestamp": ex.visible_timestamp, "media": "image"},
+            extra={"region": ob.region, "visible_timestamp": ex.visible_timestamp, "media": "image",
+                   "certainty": ob.certainty, "polarity": "affirmative"},
         ))
     for seq, en in enumerate(ex.entities):
         # Guardrail enforced in code too: any person seen in an image is appearance-only.
@@ -55,7 +57,8 @@ def to_findings(case_id: str, file: EvidenceFile, ex: ImageExtraction) -> list[F
         out.append(make_finding(
             case_id=case_id, file=file, finding_type="entity",
             text=f"{en.entity_type.capitalize()}: {en.name}" + (f" ({en.description})" if en.description else ""),
-            kind="observation", confidence=0.8, location=_loc(en.region), snippet=en.visible_text,
+            kind="observation", confidence=CERTAINTY_CONFIDENCE["direct"], location=_loc(en.region),
+            snippet=en.visible_text,
             produced_by=AGENT,
             extra={"entity_type": en.entity_type, "name": en.name, "name_en": en.name, "role": "",
                    "identifiers": en.identifiers, "appearance_only": appearance_only,

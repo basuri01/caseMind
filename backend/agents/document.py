@@ -7,27 +7,48 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agents.common import GUARDRAILS, DocumentExtraction, clean_snippet, make_finding, text_location
+from agents.common import (
+    CERTAINTY_CONFIDENCE,
+    FAILED_CITATION_CONFIDENCE,
+    GUARDRAILS,
+    DocumentExtraction,
+    TextCitation,
+    certainty_kind,
+    clean_snippet,
+    make_finding,
+    text_location,
+)
+from db import utcnow
+from snippets import check_citation
 from gemini_client import FileInput, GeminiClient, StatusCallback
 from models import EvidenceFile, Finding
 from storage import processed_path
 from textsource import SourceText, extract
 
 AGENT = "document"
-PROMPT_VERSION = "document-v1"
+PROMPT_VERSION = "document-v2"
 
 INSTRUCTIONS = """Read the case document below and extract:
-1. events: every distinct action or occurrence the document reports (parking, seeing someone, a theft being
-   discovered, a call being made, a shop closing, an inspection, items being found, etc.). Keep the time
-   exactly as the document writes it in raw_time.
-2. entities: every person, vehicle, phone number, place, object and organisation mentioned. One entry per
+1. events: one event per distinct action, observation or time. Never combine two actions into one event,
+   even when they are in the same sentence. For example "At 9:10 PM I saw a man near the bike. He bent down
+   near the handle, then started the bike and rode it away" is THREE events: the man seen near the bike, the
+   man bending down near the handle, and the man riding the bike away. Each gets the time that applies to it
+   (raw_time copied exactly as written; if the time is stated once for a sequence, repeat it for each event
+   of that sequence). Keep each quote to the words that support that one event.
+2. Negative statements are events too: when the source says something did NOT happen, was NOT seen or was
+   NOT found ("I did not see anyone take the motorcycle", "no usable fingerprints were found"), extract it as
+   an event with polarity "negative".
+3. entities: every person, vehicle, phone number, place, object and organisation mentioned. One entry per
    mention that adds information; include identifiers such as registration or phone numbers.
-3. evidence_references: any other evidence the document mentions that may or may not have been collected
-   (for example a CCTV camera, call records, an exhibit sent to a lab).
+4. evidence_references: other evidence the document mentions (cameras, footage, call records, exhibits sent
+   to a lab, documents). Set status: "exists" if the source says it exists or may exist; "does_not_exist" if
+   the source says there is no such evidence (for example "there is no camera outside my shop"); "unclear"
+   otherwise.
 
 Citations: the document is shown with markers like [p1 L12] at the start of each line. For every item give
 the page and line range where it is stated, and copy quoted_snippet exactly from those lines (same language,
-same script, same spelling and punctuation; do not include the markers; do not translate; do not fix typos).
+same script, same spelling and punctuation; do not translate; do not fix typos). Never copy the [pX Ly]
+markers into quoted_snippet: when a quote spans two lines, join the text of the lines with a single space.
 """
 
 SCANNED_INSTRUCTIONS = """The attached PDF has no text layer (it is scanned). Extract events, entities and
@@ -66,24 +87,41 @@ def run(
     return result
 
 
-def to_findings(case_id: str, file: EvidenceFile, ex: DocumentExtraction) -> list[Finding]:
+def apply_citation_check(f: Finding, c: TextCitation, src: SourceText) -> None:
+    """Check the quote against the numbered source at the cited lines; a failed quote lowers confidence."""
+    cit = f.citations[0]
+    res = check_citation(cit.quoted_snippet, src, c.page, c.line_start, c.line_end)
+    cit.verification_status = res.status
+    cit.verification_note = f"{res.note} [{res.method}]" if res.method != "none" else res.note
+    cit.verified_at = utcnow()
+    f.verification_status = res.status
+    if res.status == "failed":
+        f.confidence = min(f.confidence, FAILED_CITATION_CONFIDENCE)
+
+
+def to_findings(case_id: str, file: EvidenceFile, ex: DocumentExtraction, src: SourceText) -> list[Finding]:
     out: list[Finding] = []
     for ev in ex.events:
-        out.append(make_finding(
-            case_id=case_id, file=file, finding_type="event", text=ev.description, kind=ev.kind,
-            confidence=ev.confidence, location=text_location(ev.citation), snippet=clean_snippet(ev.citation.quoted_snippet),
-            produced_by=AGENT, raw_time=ev.raw_time,
+        f = make_finding(
+            case_id=case_id, file=file, finding_type="event", text=ev.description, kind=certainty_kind(ev.certainty),
+            confidence=CERTAINTY_CONFIDENCE[ev.certainty], location=text_location(ev.citation),
+            snippet=clean_snippet(ev.citation.quoted_snippet), produced_by=AGENT, raw_time=ev.raw_time,
             extra={"date_text": ev.date_text, "place": ev.place, "participants": ev.participants,
-                   "snippet_en": ev.citation.snippet_en},
-        ))
+                   "polarity": ev.polarity, "certainty": ev.certainty, "snippet_en": ev.citation.snippet_en},
+        )
+        apply_citation_check(f, ev.citation, src)
+        out.append(f)
     for seq, en in enumerate(ex.entities):
         label = en.name_en or en.name
         text = f"{en.entity_type.capitalize()}: {label}" + (f" ({en.description})" if en.description else "")
-        out.append(make_finding(
-            case_id=case_id, file=file, finding_type="entity", text=text, kind="observation", confidence=0.9,
-            location=text_location(en.citation), snippet=clean_snippet(en.citation.quoted_snippet), produced_by=AGENT,
+        f = make_finding(
+            case_id=case_id, file=file, finding_type="entity", text=text, kind=certainty_kind(en.certainty),
+            confidence=CERTAINTY_CONFIDENCE[en.certainty], location=text_location(en.citation),
+            snippet=clean_snippet(en.citation.quoted_snippet), produced_by=AGENT,
             extra={"entity_type": en.entity_type, "name": en.name, "name_en": en.name_en, "role": en.role,
-                   "identifiers": en.identifiers, "appearance_only": en.appearance_only,
+                   "identifiers": en.identifiers, "appearance_only": en.appearance_only, "certainty": en.certainty,
                    "description": en.description, "snippet_en": en.citation.snippet_en, "seq": seq},
-        ))
+        )
+        apply_citation_check(f, en.citation, src)
+        out.append(f)
     return out

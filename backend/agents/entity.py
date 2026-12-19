@@ -9,6 +9,7 @@ whatever the model proposes. That would amount to identifying someone.
 """
 from __future__ import annotations
 
+import logging
 import re
 import unicodedata
 from collections import Counter
@@ -18,8 +19,10 @@ from agents.common import GUARDRAILS, EntityGroup, EntityResolution
 from gemini_client import GeminiClient, StatusCallback
 from models import Entity, EntityLink, Finding, new_id
 
+log = logging.getLogger("casemind.entity")
+
 AGENT = "entity"
-PROMPT_VERSION = "entity-v1"
+PROMPT_VERSION = "entity-v2"
 
 INSTRUCTIONS = """Below are entity mentions extracted from different evidence files of one case. Each has an
 id (C1, C2, ...). Group the mentions that refer to the same real-world entity.
@@ -29,10 +32,43 @@ Rules:
 - A person described only by appearance (appearance_only = yes) must never be grouped with a named person.
   Two appearance-only descriptions may be grouped only if the descriptions clearly match; say so in description.
 - Every id must appear in exactly one group; a mention with no match is a group of one.
-- relations: links between entities that the sources state (e.g. a person owns a vehicle, a phone number
-  belongs to a person, an event happened at a place). Use candidate ids, and list in basis_ids the candidates
-  whose source text supports the relation. Do not infer guilt or involvement in the offence.
+- relations: links between entities that the sources state. Each relation reads as one sentence
+  "<subject> <predicate> <object>", for example:
+    +91 98765 43210 -> phone of -> Rahul Verma        (subject = the phone, object = the person)
+    Rahul Verma -> owner of -> UP16 AB 4521           (subject = the person, object = the vehicle)
+    UP16 AB 4521 -> parked at -> Sharma General Store (subject = the vehicle, object = the place)
+  Use candidate ids for subject_id and object_id, and list in basis_ids the candidates whose source text
+  supports the relation. Do not infer guilt or involvement in the offence.
 """
+
+# Direction rules for common predicates: (predicate prefixes, allowed subject types, allowed object types).
+# A relation whose types only fit the other way round is flipped; one that fits neither way is dropped.
+_ANY = frozenset({"person", "vehicle", "phone", "place", "object", "organization"})
+RELATION_RULES: list[tuple[tuple[str, ...], frozenset, frozenset]] = [
+    (("phone of", "phone number of", "mobile of", "mobile number of", "contact number of"),
+     frozenset({"phone"}), frozenset({"person", "organization"})),
+    (("owner of", "owns", "runs", "proprietor of", "operates"),
+     frozenset({"person", "organization"}), frozenset({"vehicle", "object", "place", "organization", "phone"})),
+    (("owned by", "belongs to", "run by", "operated by"),
+     frozenset({"vehicle", "object", "place", "organization", "phone"}), frozenset({"person", "organization"})),
+    (("parked at", "located at", "located in", "found at", "found near", "lives at", "resides at", "installed at"),
+     _ANY, frozenset({"place", "organization"})),
+    (("seen near", "seen riding", "seen with", "seen at", "rode", "riding", "used"),
+     frozenset({"person"}), _ANY),
+]
+
+
+def check_relation_direction(subject_type: str, predicate: str, object_type: str) -> str:
+    """'keep', 'flip' or 'reject' for a subject -> predicate -> object relation."""
+    p = re.sub(r"\s+", " ", predicate.strip().lower())
+    for prefixes, subj_ok, obj_ok in RELATION_RULES:
+        if any(p == x or p.startswith(x + " ") or p.startswith(x + "(") for x in prefixes):
+            if subject_type in subj_ok and object_type in obj_ok:
+                return "keep"
+            if object_type in subj_ok and subject_type in obj_ok:
+                return "flip"
+            return "reject"
+    return "keep"
 
 _PLATE_RE = re.compile(r"\b[A-Z]{2}\s?-?\d{1,2}\s?-?[A-Z]{1,3}\s?-?\d{3,4}\b", re.IGNORECASE)
 
@@ -79,7 +115,25 @@ def deterministic_keys(c: Candidate) -> set[str]:
             n = normalize_name(t)
             if n:
                 keys.add(f"name:{c.entity_type}:{n}")
+    if c.entity_type == "place":
+        for t in (c.name, c.name_en):
+            if k := place_key(t):
+                keys.add(f"place:{k}")
     return keys
+
+
+_PLACE_PREFIX_RE = re.compile(r"^(outside|near|opposite|in front of|behind|next to|at)\s+", re.IGNORECASE)
+
+
+def place_key(name: str) -> str | None:
+    """'Outside Sharma General Store, Market Road, Sector 18' -> 'sharma general store'.
+
+    Only names with a specific first part are keyed (at least two words), so 'Noida' or 'Market' alone never
+    merge with each other through this rule.
+    """
+    first = _PLACE_PREFIX_RE.sub("", (name or "").strip()).split(",")[0]
+    n = normalize_name(first)
+    return n if len(n.split()) >= 2 else None
 
 
 def build_candidates(findings: list[Finding], filenames: dict[str, str]) -> list[Candidate]:
@@ -237,14 +291,22 @@ def run(
     if resolution:
         seen_rel: set[tuple[str, str, str]] = set()
         for r in resolution.relations:
-            a, b = cid_to_entity.get(r.from_id), cid_to_entity.get(r.to_id)
+            a, b = cid_to_entity.get(r.subject_id), cid_to_entity.get(r.object_id)
             if a is None or b is None or a.id == b.id:
                 continue
-            key = (a.id, b.id, r.relation.strip().lower())
+            verdict = check_relation_direction(a.entity_type, r.predicate, b.entity_type)
+            if verdict == "reject":
+                log.warning("Dropped relation with impossible direction: %s (%s) -%s-> %s (%s)",
+                            a.name, a.entity_type, r.predicate, b.name, b.entity_type)
+                continue
+            if verdict == "flip":
+                log.info("Flipped reversed relation: %s -%s-> %s", a.name, r.predicate, b.name)
+                a, b = b, a
+            key = (a.id, b.id, r.predicate.strip().lower())
             if key in seen_rel:
                 continue
             seen_rel.add(key)
             basis = next((c.finding.id for c in cands if c.cid in r.basis_ids), None)
             links.append(EntityLink(case_id=case_id, entity_id=a.id, target_entity_id=b.id,
-                                    relation=r.relation.strip()[:100], finding_id=basis))
+                                    relation=r.predicate.strip()[:100], finding_id=basis))
     return entities, links, finding_to_entity

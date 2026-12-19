@@ -31,7 +31,7 @@ def test_model_cannot_merge_appearance_only_with_named_person():
           cand("C3", "person", "person in red jacket", appearance=True)]
     res = EntityResolution(groups=[EntityGroup(canonical_name="Rahul Verma", entity_type="person",
                                                member_ids=["C1", "C2", "C3"], aliases=[], description="",
-                                               confidence=0.5)], relations=[])
+                                               certainty="inferred")], relations=[])
     out = group_candidates(cs, res)
     groups = {frozenset(c.cid for c in m): g for m, g in out}
     assert set(groups) == {frozenset({"C1"}), frozenset({"C2", "C3"})}
@@ -44,7 +44,7 @@ def test_unknown_ids_ignored_and_unmatched_become_singletons():
           cand("C3", "object", "lock")]
     res = EntityResolution(groups=[EntityGroup(canonical_name="Sharma General Store", entity_type="place",
                                                member_ids=["C1", "C2", "C99"], aliases=[], description="d",
-                                               confidence=0.9)], relations=[])
+                                               certainty="direct")], relations=[])
     out = group_candidates(cs, res)
     groups = {frozenset(c.cid for c in m): g for m, g in out}
     assert groups[frozenset({"C1", "C2"})].canonical_name == "Sharma General Store"
@@ -53,3 +53,15 @@ def test_unknown_ids_ignored_and_unmatched_become_singletons():
 
 def test_named_person_keys_skip_appearance_only():
     assert deterministic_keys(cand("C1", "person", "man in red jacket", appearance=True)) == set()
+
+
+def test_place_key_merges_prefixed_and_suffixed_variants():
+    from agents.entity import place_key
+
+    assert place_key("Outside Sharma General Store, Market Road, Sector 18, Noida") == "sharma general store"
+    assert place_key("Sharma General Store") == "sharma general store"
+    assert place_key("Noida") is None
+    cs = [cand("C1", "place", "Outside Sharma General Store, Market Road, Sector 18, Noida"),
+          cand("C2", "place", "Sharma General Store"), cand("C3", "place", "Market Road, Sector 18, Noida")]
+    groups = {frozenset(c.cid for c in m) for m, _ in group_candidates(cs, None)}
+    assert groups == {frozenset({"C1", "C2"}), frozenset({"C3"})}

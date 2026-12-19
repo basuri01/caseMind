@@ -11,15 +11,15 @@
    "participants": [
     "Mobile Crime Team"
    ],
-   "kind": "observation",
-   "confidence": 0.95,
    "citation": {
     "page": 1,
     "line_start": 6,
     "line_end": 6,
     "quoted_snippet": "Date and time of inspection: 11/12/2026, 09:40 to 10:30",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct",
+   "polarity": "affirmative"
   },
   {
    "description": "Fragments of a broken steering lock found on the road about 1.5 metres from the shop shutter",
@@ -27,15 +27,15 @@
    "date_text": "11/12/2026",
    "place": "Outside Sharma General Store",
    "participants": [],
-   "kind": "observation",
-   "confidence": 0.95,
    "citation": {
     "page": 1,
     "line_start": 10,
     "line_end": 10,
     "quoted_snippet": "Fragments of a broken steering lock were found on the road surface",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct",
+   "polarity": "affirmative"
   },
   {
    "description": "Lock fragments show fresh tool marks consistent with forced breaking",
@@ -43,15 +43,15 @@
    "date_text": "",
    "place": "",
    "participants": [],
-   "kind": "observation",
-   "confidence": 0.9,
    "citation": {
     "page": 1,
     "line_start": 12,
     "line_end": 12,
     "quoted_snippet": "The lock fragments show fresh tool marks consistent with forced breaking.",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct",
+   "polarity": "affirmative"
   },
   {
    "description": "No usable fingerprints found on the lock fragments",
@@ -59,15 +59,15 @@
    "date_text": "",
    "place": "",
    "participants": [],
-   "kind": "observation",
-   "confidence": 0.9,
    "citation": {
     "page": 1,
     "line_start": 14,
     "line_end": 14,
     "quoted_snippet": "No usable fingerprints were found on the lock fragments.",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct",
+   "polarity": "negative"
   },
   {
    "description": "Piece of red synthetic fabric found caught on the shop's shutter railing; connection not established",
@@ -75,15 +75,15 @@
    "date_text": "11/12/2026",
    "place": "Sharma General Store shutter railing",
    "participants": [],
-   "kind": "observation",
-   "confidence": 0.9,
    "citation": {
     "page": 1,
     "line_start": 15,
     "line_end": 15,
     "quoted_snippet": "A small piece of red synthetic fabric was found caught on the edge of the",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct",
+   "polarity": "affirmative"
   },
   {
    "description": "Footage requested from a CCTV camera at Gupta Electronics opposite the store",
@@ -91,15 +91,15 @@
    "date_text": "",
    "place": "Gupta Electronics, opposite Sharma General Store",
    "participants": [],
-   "kind": "observation",
-   "confidence": 0.9,
    "citation": {
     "page": 1,
     "line_start": 19,
     "line_end": 20,
     "quoted_snippet": "the electronics shop opposite (Gupta Electronics) faces the road; its footage has been requested.",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct",
+   "polarity": "affirmative"
   }
  ],
  "entities": [
@@ -119,7 +119,8 @@
     "line_end": 13,
     "quoted_snippet": "The fragments were collected, sealed and marked as Exhibit A.",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "object",
@@ -137,7 +138,8 @@
     "line_end": 17,
     "quoted_snippet": "and marked as Exhibit B.",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "place",
@@ -153,7 +155,8 @@
     "line_end": 7,
     "quoted_snippet": "Location: Outside Sharma General Store, Market Road, Sector 18, Noida",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "organization",
@@ -169,7 +172,8 @@
     "line_end": 19,
     "quoted_snippet": "the electronics shop opposite (Gupta Electronics) faces the road; its",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "organization",
@@ -185,7 +189,8 @@
     "line_end": 5,
     "quoted_snippet": "Inspection by: Mobile Crime Team, Gautam Buddh Nagar",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct"
   }
  ],
  "evidence_references": [
@@ -198,7 +203,8 @@
     "line_end": 20,
     "quoted_snippet": "A CCTV camera installed at the electronics shop opposite (Gupta Electronics) faces the road; its footage has been requested.",
     "snippet_en": ""
-   }
+   },
+   "status": "exists"
   },
   {
    "description": "Forensic Science Laboratory report on Exhibits A and B",
@@ -209,7 +215,8 @@
     "line_end": 22,
     "quoted_snippet": "Exhibits A and B were sent to the Forensic Science Laboratory for examination.",
     "snippet_en": ""
-   }
+   },
+   "status": "exists"
   }
  ]
 }

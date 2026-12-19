@@ -155,7 +155,8 @@ def _process_file(req: RunRequest, file_id: str, client: GeminiClient) -> None:
         try:
             if agent_name == "document":
                 ex = document.run(f, client, settings.processed_dir, force=req.force, on_status=cb)
-                new_findings = document.to_findings(req.case_id, f, ex)
+                new_findings = document.to_findings(req.case_id, f, ex,
+                                                    document.load_source(f, settings.processed_dir))
             else:
                 ex = image.run(f, client, force=req.force, on_status=cb)
                 new_findings = image.to_findings(req.case_id, f, ex)

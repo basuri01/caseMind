@@ -139,3 +139,20 @@ def test_processed_text_endpoint(client):
     fid = next(f["id"] for f in client.get(f"/cases/{cid}/files").json() if f["filename"] == "witness_2_shopkeeper_hi.txt")
     t = client.get(f"/cases/{cid}/files/{fid}/text").json()
     assert t["pages"][0][10].startswith("मैंने अपनी दुकान रात 9:30 बजे")
+
+
+def test_v2_fields_on_sample_case(client):
+    cid = _case_with_sample(client)
+    _run(client, cid)
+    findings = client.get(f"/cases/{cid}/findings").json()
+    neg = [f["text"] for f in findings if f["extra"].get("polarity") == "negative"]
+    assert "No usable fingerprints found on the lock fragments" in neg
+    assert "Shopkeeper did not see anyone take the motorcycle" in neg
+    # Every mock citation is verbatim in the real sample files, so all verify in code at extraction time.
+    assert all(f["verification_status"] == "verified" for f in findings if f["produced_by"] == "document")
+    assert {f["confidence"] for f in findings if f["produced_by"] == "document"} <= {0.95, 0.75, 0.5}
+    g = client.get(f"/cases/{cid}/entities").json()
+    names = {e["id"]: e for e in g["entities"]}
+    phone_rels = [(names[l["entity_id"]]["entity_type"], l["relation"], names[l["target_entity_id"]]["entity_type"])
+                  for l in g["links"] if l["target_entity_id"] and l["relation"].startswith("phone")]
+    assert phone_rels and all(r == ("phone", "phone number of", "person") for r in phone_rels)

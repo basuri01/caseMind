@@ -12,15 +12,15 @@
     "Amit Sharma",
     "man in a red jacket"
    ],
-   "kind": "observation",
-   "confidence": 0.9,
    "citation": {
     "page": 1,
     "line_start": 12,
     "line_end": 13,
     "quoted_snippet": "At around 9:10 PM I saw a man in a red jacket near the black motorcycle",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct",
+   "polarity": "affirmative"
   },
   {
    "description": "The man in the red jacket bent down near the motorcycle's handle for a short time",
@@ -30,15 +30,15 @@
    "participants": [
     "man in a red jacket"
    ],
-   "kind": "observation",
-   "confidence": 0.85,
    "citation": {
     "page": 1,
     "line_start": 14,
     "line_end": 14,
     "quoted_snippet": "He bent down near the handle for a short time.",
     "snippet_en": ""
-   }
+   },
+   "certainty": "paraphrase",
+   "polarity": "affirmative"
   },
   {
    "description": "The man started the motorcycle and rode it away towards the main crossing, in the direction of the petrol pump",
@@ -48,15 +48,15 @@
    "participants": [
     "man in a red jacket"
    ],
-   "kind": "observation",
-   "confidence": 0.85,
    "citation": {
     "page": 1,
     "line_start": 14,
     "line_end": 15,
     "quoted_snippet": "Then he started the bike and rode it away towards the main crossing",
     "snippet_en": ""
-   }
+   },
+   "certainty": "paraphrase",
+   "polarity": "affirmative"
   }
  ],
  "entities": [
@@ -74,7 +74,8 @@
     "line_end": 5,
     "quoted_snippet": "Name of witness: Amit Sharma",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "phone",
@@ -92,7 +93,8 @@
     "line_end": 8,
     "quoted_snippet": "Mobile: +91 91234 56780",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "person",
@@ -108,7 +110,8 @@
     "line_end": 17,
     "quoted_snippet": "wearing a red jacket and a black helmet",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "vehicle",
@@ -124,7 +127,8 @@
     "line_end": 13,
     "quoted_snippet": "near the black motorcycle parked outside Sharma General Store",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "place",
@@ -140,7 +144,8 @@
     "line_end": 13,
     "quoted_snippet": "parked outside Sharma General Store",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct"
   },
   {
    "entity_type": "object",
@@ -156,7 +161,8 @@
     "line_end": 21,
     "quoted_snippet": "The petrol pump camera at the corner of Market Road faces the road",
     "snippet_en": ""
-   }
+   },
+   "certainty": "direct"
   }
  ],
  "evidence_references": [
@@ -169,7 +175,8 @@
     "line_end": 22,
     "quoted_snippet": "The petrol pump camera at the corner of Market Road faces the road, so it may have recorded him going past.",
     "snippet_en": ""
-   }
+   },
+   "status": "exists"
   }
  ]
 }

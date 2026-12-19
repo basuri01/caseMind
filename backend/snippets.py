@@ -1,8 +1,9 @@
 """Check that a quoted snippet really appears in the source text at the cited place.
 
 normalise -> exact substring check -> fuzzy check against sliding windows of similar length
-(SequenceMatcher ratio >= FUZZY_THRESHOLD). Pure functions, no AI; used at extraction time by the document
-agent and later by the verification agent.
+(SequenceMatcher ratio >= FUZZY_THRESHOLD). A fuzzy match only counts if every number in the snippet is in
+the text exactly: "98765 43210" vs "98756 43210" is 0.9+ similar but a different phone number.
+Pure functions, no AI; used at extraction time by the document and audio agents and later by verification.
 """
 from __future__ import annotations
 
@@ -29,6 +30,17 @@ def normalize(text: str) -> str:
     """Unicode NFKC, unify quotes/dashes/spaces, drop zero-width chars, casefold, collapse whitespace."""
     t = unicodedata.normalize("NFKC", text or "").translate(_TRANSLATE).casefold()
     return re.sub(r"\s+", " ", t).strip()
+
+
+_NUMBER_RE = re.compile(r"\d+")
+
+
+def numbers_preserved(snippet_n: str, text_n: str) -> bool:
+    """Every digit run of the snippet (any script's digits, compared as ASCII) occurs in the text."""
+    def ascii(t: str) -> str:
+        return "".join(str(unicodedata.digit(ch)) if ch.isdigit() else ch for ch in t)
+    t = ascii(text_n)
+    return all(n in t for n in _NUMBER_RE.findall(ascii(snippet_n)))
 
 
 def fuzzy_best(snippet_n: str, text_n: str) -> float:
@@ -71,13 +83,16 @@ def check_in_text(snippet: str, text: str) -> SnippetCheck:
     if s in t:
         return SnippetCheck("verified", "exact", 1.0, "Snippet found verbatim (after normalisation)")
     score = fuzzy_best(s, t)
+    if score >= FUZZY_THRESHOLD and not numbers_preserved(s, t):
+        return SnippetCheck("failed", "none", score,
+                            f"Snippet is similar to the source (similarity {score:.2f}) but a number differs")
     if score >= FUZZY_THRESHOLD:
         return SnippetCheck("verified", "fuzzy", score, f"Snippet matches the source closely (similarity {score:.2f})")
     return SnippetCheck("failed", "none", score, f"Snippet not found in the cited text (best similarity {score:.2f})")
 
 
-def find_elsewhere(snippet: str, src: SourceText, span: int) -> str | None:
-    """Smallest location ('p1 L12-13', up to `span` lines) where the snippet appears verbatim, if any."""
+def find_elsewhere_range(snippet: str, src: SourceText, span: int) -> tuple[int, int, int] | None:
+    """Smallest (page, line_start, line_end), up to `span` lines, where the snippet appears verbatim, if any."""
     s = normalize(snippet)
     if not s:
         return None
@@ -86,8 +101,17 @@ def find_elsewhere(snippet: str, src: SourceText, span: int) -> str | None:
             for start in range(1, len(lines) - length + 2):
                 end = start + length - 1
                 if s in normalize(src.lines_range(p, start, end)):
-                    return f"p{p} L{start}" + (f"-{end}" if end != start else "")
+                    return p, start, end
     return None
+
+
+def find_elsewhere(snippet: str, src: SourceText, span: int) -> str | None:
+    """Smallest location ('p1 L12-13', up to `span` lines) where the snippet appears verbatim, if any."""
+    r = find_elsewhere_range(snippet, src, span)
+    if r is None:
+        return None
+    p, start, end = r
+    return f"p{p} L{start}" + (f"-{end}" if end != start else "")
 
 
 def check_citation(snippet: str, src: SourceText, page: int, line_start: int, line_end: int) -> SnippetCheck:

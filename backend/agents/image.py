@@ -7,16 +7,20 @@ from __future__ import annotations
 from pathlib import Path
 
 from agents.common import CERTAINTY_CONFIDENCE, GUARDRAILS, ImageExtraction, certainty_kind, make_finding
+from db import utcnow
 from gemini_client import FileInput, GeminiClient, StatusCallback
 from models import EvidenceFile, Finding
 
 AGENT = "image"
-PROMPT_VERSION = "image-v2"
+PROMPT_VERSION = "image-v3"
 
 INSTRUCTIONS = """Describe this evidence photo for an investigating officer.
 - observations: each distinct thing visible that could matter to the case (vehicles, damage, objects, tools,
   marks, signage, the scene). Say where in the image it is (region) and copy any readable text exactly.
-- entities: people, vehicles, objects, places or phone numbers visible. People must be described only by
+- entities: people, vehicles, objects, places or phone numbers visible. List every distinct object
+  separately as well as the whole it belongs to: for example a parked car, a bag on its seat and a sticker on
+  its window are three entities, not one car whose description mentions the bag and the sticker. Things
+  attached to, hanging from or inserted into a vehicle are separate objects. People must be described only by
   visible appearance and clothing (for example "person in red jacket and black helmet"); never guess who
   they are, their name, age, caste, religion or any identity.
 - visible_timestamp: any date/time printed on the image (camera overlay), exactly as shown.
@@ -40,7 +44,19 @@ def _loc(region: str) -> str:
     return f"image: {region.strip()}" if region and region.strip() else "image"
 
 
+UNVERIFIED_NOTE = "Photo not re-checked in code; verify by looking at the cited region"
+
+
 def to_findings(case_id: str, file: EvidenceFile, ex: ImageExtraction) -> list[Finding]:
+    out = _to_findings(case_id, file, ex)
+    for f in out:  # media findings stay "unverified" until the officer verifies them
+        cit = f.citations[0]
+        cit.verification_status, cit.verification_note, cit.verified_at = "unverified", UNVERIFIED_NOTE, utcnow()
+        f.verification_status = "unverified"
+    return out
+
+
+def _to_findings(case_id: str, file: EvidenceFile, ex: ImageExtraction) -> list[Finding]:
     out: list[Finding] = []
     for ob in ex.observations:
         out.append(make_finding(

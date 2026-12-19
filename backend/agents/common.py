@@ -128,6 +128,140 @@ class ImageExtraction(BaseModel):
     entities: list[ImageEntity]
 
 
+# ---------------- audio / video agent output (Phase 3) ----------------
+MEDIA_TIME_HELP = "Position in the recording as MM:SS from its start (e.g. 01:05)"
+
+
+class MediaQuote(BaseModel):
+    start: str = Field(description=MEDIA_TIME_HELP)
+    end: str = Field(description=MEDIA_TIME_HELP)
+    quote: str = Field(description="The words from the transcript that support this item, copied exactly "
+                                   "(same language and script)")
+
+
+class AudioSegment(BaseModel):
+    start: str = Field(description=MEDIA_TIME_HELP)
+    end: str = Field(description=MEDIA_TIME_HELP)
+    speaker: str = Field(description="Role label such as 'Operator' or 'Caller', or 'Speaker 1'. Add a name only "
+                                     "if the speaker states it, as 'Caller (says his name is X)'")
+    language: str = Field(description="Language(s) of this segment, e.g. 'Hindi', 'Hindi + English'")
+    text: str = Field(description="Exactly what was said, in the original language and script: Hindi in "
+                                  "Devanagari, English words in Latin script as spoken, numbers as digits "
+                                  "exactly as spoken. Do not correct, complete or translate.")
+    text_en: str = Field(description="English translation of this segment")
+
+
+class AudioEvent(BaseModel):
+    description: str = Field(description="One action, observation or statement, in neutral English")
+    raw_time: str = Field(description="Clock time stated by the speaker, copied exactly as spoken, or empty")
+    date_text: str = Field(description="Date stated by the speaker exactly as spoken, or empty")
+    place: str
+    participants: list[str]
+    polarity: Polarity
+    certainty: Certainty
+    citation: MediaQuote
+
+
+class AudioEntity(BaseModel):
+    entity_type: EntityType
+    name: str = Field(description="As spoken, in the original script")
+    name_en: str = Field(description="English / Latin-script form")
+    description: str
+    role: str = Field(description="Role in the recording, e.g. caller, operator, complainant; never suspect")
+    identifiers: list[str] = Field(description="Registration numbers or phone numbers exactly as spoken")
+    certainty: Certainty
+    citation: MediaQuote
+
+
+class AudioEvidenceReference(BaseModel):
+    description: str
+    evidence_kind: EvidenceKind
+    status: EvidenceStatus
+    citation: MediaQuote
+
+
+class AudioExtraction(BaseModel):
+    language: str
+    summary: str = Field(description="Two or three neutral English sentences")
+    transcript: list[AudioSegment] = Field(description="The whole recording, in order, one segment per turn")
+    events: list[AudioEvent]
+    entities: list[AudioEntity]
+    evidence_references: list[AudioEvidenceReference]
+
+
+class ClockReading(BaseModel):
+    at: str = Field(description=MEDIA_TIME_HELP)
+    text: str = Field(description="On-screen date/time exactly as shown at that moment")
+
+
+class VideoEvent(BaseModel):
+    start: str = Field(description=MEDIA_TIME_HELP)
+    end: str = Field(description=MEDIA_TIME_HELP)
+    clock_text: str = Field(description="On-screen clock exactly as shown at the start of the event, or empty")
+    description: str = Field(description="What happens, neutrally: vehicles and people's actions with vehicles")
+    subjects: list[str] = Field(description="Vehicles and people involved, by visible appearance only")
+    region: str = Field(description="Where in the frame, e.g. 'top centre', 'bottom right'")
+    direction: str = Field(description="Direction of movement in the frame, or empty")
+    certainty: Certainty
+
+
+class VideoEntity(BaseModel):
+    entity_type: EntityType
+    name: str = Field(description="Short description; for people visible appearance only")
+    description: str = Field(description="Visible details; for vehicles the colour of each visible part")
+    identifiers: list[str] = Field(description="Registration plates or text only if clearly readable")
+    first_seen: str = Field(description=MEDIA_TIME_HELP)
+    last_seen: str = Field(description=MEDIA_TIME_HELP)
+    region: str
+
+
+class VideoExtraction(BaseModel):
+    summary: str
+    camera_view: str = Field(description="Camera position and what the scene is, in one or two sentences")
+    clock_readings: list[ClockReading] = Field(description="The on-screen clock at the start, middle and end "
+                                                           "of the clip, exactly as shown; empty if none")
+    events: list[VideoEvent]
+    entities: list[VideoEntity]
+
+
+_MEDIA_TIME_RE = re.compile(r"^\s*(?:(\d+):)?(\d{1,3}):(\d{1,2}(?:\.\d+)?)\s*$")
+
+
+def parse_media_time(s: str | None) -> float | None:
+    """'01:05' -> 65.0, '1:02:03' -> 3723.0, '75s' / '75' -> 75.0; None if unreadable."""
+    if s is None:
+        return None
+    t = str(s).strip().lower()
+    if not t:
+        return None
+    m = _MEDIA_TIME_RE.match(t)
+    if m:
+        h, mnt, sec = m.groups()
+        return int(h or 0) * 3600 + int(mnt) * 60 + float(sec)
+    t = t.removesuffix("s").strip()
+    try:
+        v = float(t)
+    except ValueError:
+        return None
+    return v if v >= 0 else None
+
+
+def fmt_media_time(sec: float | None) -> str:
+    if sec is None:
+        return "?"
+    sec = int(round(sec))
+    return f"{sec // 3600}:{sec % 3600 // 60:02d}:{sec % 60:02d}" if sec >= 3600 else f"{sec // 60:02d}:{sec % 60:02d}"
+
+
+def media_location(kind: str, start: str, end: str) -> tuple[str, float | None]:
+    """('audio', '00:31', '00:35') -> ('audio 00:31-00:35', 31.0). Times normalised to MM:SS."""
+    a, b = parse_media_time(start), parse_media_time(end)
+    loc = f"{kind} {fmt_media_time(a)}"
+    if b is not None and a is not None and b > a:
+        loc += f"-{fmt_media_time(b)}"
+    return loc, a
+
+
 # ---------------- entity agent output ----------------
 class EntityGroup(BaseModel):
     canonical_name: str = Field(description="Best English name/description for the merged entity")

@@ -1,0 +1,20 @@
+{
+ "summary": "Overhead night view of a busy market lane. A dark motorcycle with one rider in a dark jacket and black helmet comes down the lane from the top of the frame, passes the centre at about 00:03 and leaves at the bottom right at about 00:07. A white scooter with a rider is near the camera at the start.",
+ "camera_view": "Fixed camera looking down on a market lane at night, lit vegetable and snack stalls on both sides, many pedestrians walking. Date/time overlay at top left, 'CAM 02 GUPTA ELECTRONICS' at bottom right.",
+ "clock_readings": [
+  {"at": "00:00", "text": "10-12-2026 21:42:02"},
+  {"at": "00:07", "text": "10-12-2026 21:42:09"},
+  {"at": "00:15", "text": "10-12-2026 21:42:17"}
+ ],
+ "events": [
+  {"start": "00:00", "end": "00:01", "clock_text": "10-12-2026 21:42:02", "description": "A white scooter with a rider moves through the lower left of the frame towards the camera", "subjects": ["white scooter", "scooter rider in light clothing"], "region": "bottom left", "direction": "towards the camera, out of the bottom edge", "certainty": "direct"},
+  {"start": "00:00", "end": "00:02", "clock_text": "10-12-2026 21:42:02", "description": "A dark motorcycle with one rider comes down the lane from the top of the frame, moving slowly through the crowd", "subjects": ["dark motorcycle with a white and red front panel", "rider in dark jacket and black helmet"], "region": "top centre", "direction": "from the top towards the centre", "certainty": "direct"},
+  {"start": "00:03", "end": "00:04", "clock_text": "10-12-2026 21:42:05", "description": "The dark motorcycle passes the middle of the frame; its frame and wheels are dark and a white panel with a red edge is visible at its front", "subjects": ["dark motorcycle with a white and red front panel", "rider in dark jacket and black helmet"], "region": "centre", "direction": "towards the bottom right", "certainty": "direct"},
+  {"start": "00:05", "end": "00:07", "clock_text": "10-12-2026 21:42:07", "description": "The dark motorcycle moves to the lower right of the frame and leaves the frame at the bottom right", "subjects": ["dark motorcycle with a white and red front panel", "rider in dark jacket and black helmet"], "region": "bottom right", "direction": "out of the frame at the bottom right", "certainty": "direct"}
+ ],
+ "entities": [
+  {"entity_type": "vehicle", "name": "dark motorcycle with a white and red front panel", "description": "Motorcycle with dark frame, forks and wheels; a white panel with a red edge at the front; no readable plate", "identifiers": [], "first_seen": "00:00", "last_seen": "00:07", "region": "top centre to bottom right"},
+  {"entity_type": "person", "name": "rider in dark jacket and black helmet", "description": "Rider of the dark motorcycle; dark jacket, black helmet, face not visible", "identifiers": [], "first_seen": "00:00", "last_seen": "00:07", "region": "top centre to bottom right"},
+  {"entity_type": "vehicle", "name": "white scooter", "description": "White scooter with one rider, near the camera at the start", "identifiers": [], "first_seen": "00:00", "last_seen": "00:01", "region": "bottom left"}
+ ]
+}

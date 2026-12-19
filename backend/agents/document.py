@@ -18,9 +18,9 @@ from agents.common import (
     make_finding,
     text_location,
 )
-from agents.rules import clean_name, is_procedural, rule_certainty
+from agents.rules import clean_name, is_procedural, neutral_role, rule_certainty
 from db import utcnow
-from snippets import check_citation
+from snippets import check_citation, find_elsewhere_range
 from gemini_client import FileInput, GeminiClient, StatusCallback
 from models import EvidenceFile, Finding
 from storage import processed_path
@@ -123,10 +123,13 @@ def to_findings(case_id: str, file: EvidenceFile, ex: DocumentExtraction, src: S
         snippet = clean_snippet(en.citation.quoted_snippet)
         certainty, reason = rule_certainty(en.certainty, snippet, texts=tuple(en.identifiers))
         text = f"{en.entity_type.capitalize()}: {name_en or name}" + (f" ({en.description})" if en.description else "")
-        extra = {"entity_type": en.entity_type, "name": name, "name_en": name_en, "role": en.role,
+        role, role_changed = neutral_role(en.role)
+        extra = {"entity_type": en.entity_type, "name": name, "name_en": name_en, "role": role,
                  "identifiers": en.identifiers, "appearance_only": en.appearance_only, "certainty": certainty,
                  "certainty_model": en.certainty, "certainty_rule": reason,
                  "description": en.description, "snippet_en": en.citation.snippet_en, "seq": seq}
+        if role_changed:
+            extra["role_model"] = en.role
         if fields or fields_en:
             extra["raw_name"] = en.name_en or en.name
             extra["name_fields"] = fields_en or fields
@@ -138,3 +141,29 @@ def to_findings(case_id: str, file: EvidenceFile, ex: DocumentExtraction, src: S
         apply_citation_check(f, en.citation, src)
         out.append(f)
     return out
+
+
+def checked_dump(ex: DocumentExtraction, src: SourceText) -> dict:
+    """Model output as saved to <file>.document.json, with evidence references checked like findings.
+
+    Evidence references are not findings (they feed Phase 4 gap detection), so their citations are checked
+    here: the quote is cleaned of [pX Ly] markers and looked up at the cited lines; if it is somewhere else
+    nearby, the line range is corrected (the model's range is kept in citation_check.model_location).
+    """
+    data = ex.model_dump(mode="json")
+    for ref in data["evidence_references"]:
+        c = ref["citation"]
+        c["quoted_snippet"] = clean_snippet(c["quoted_snippet"])
+        model_loc = text_location(TextCitation(**c))
+        res = check_citation(c["quoted_snippet"], src, c["page"], c["line_start"], c["line_end"])
+        check = {"status": res.status, "method": res.method, "note": res.note, "model_location": model_loc,
+                 "corrected": False}
+        if res.status == "failed" and src.has_text_layer:
+            span = max(c["line_end"] or c["line_start"], c["line_start"]) - c["line_start"] + 1
+            where = find_elsewhere_range(c["quoted_snippet"], src, span + 2)
+            if where:
+                c["page"], c["line_start"], c["line_end"] = where
+                check.update(status="verified", corrected=True,
+                             note=f"Quote is at {text_location(TextCitation(**c))}; model cited {model_loc}")
+        ref["citation_check"] = check
+    return data

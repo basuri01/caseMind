@@ -116,3 +116,22 @@ def processed_text(case_id: str, file_id: str, db: Session = Depends(get_db)):
     src = load_source(ef, settings.processed_dir)
     return {"file_id": ef.id, "filename": ef.filename, "method": src.method, "has_text_layer": src.has_text_layer,
             "pages": src.pages}
+
+
+@router.get("/cases/{case_id}/files/{file_id}/transcript")
+def transcript(case_id: str, file_id: str, db: Session = Depends(get_db)):
+    """The timestamped transcript the audio agent produced (what audio citations refer to)."""
+    import json
+
+    from config import settings
+    from storage import processed_path
+
+    ef = get_file_or_404(db, case_id, file_id)
+    if ef.type != "audio":
+        raise HTTPException(status_code=400, detail="Transcripts are only available for audio files")
+    path = processed_path(settings.processed_dir, case_id, ef.id, "audio.json")
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="No transcript yet: run the pipeline for this case")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {"file_id": ef.id, "filename": ef.filename, "language": data.get("language"),
+            "transcript": data.get("transcript", [])}

@@ -1,0 +1,11 @@
+{
+ "summary": "[MOCK] A vehicle passes through the frame.",
+ "camera_view": "[MOCK] Fixed camera over a road.",
+ "clock_readings": [],
+ "events": [
+  {"start": "00:01", "end": "00:03", "clock_text": "", "description": "[MOCK] A vehicle moves across the frame", "subjects": ["vehicle"], "region": "centre", "direction": "left to right", "certainty": "direct"}
+ ],
+ "entities": [
+  {"entity_type": "vehicle", "name": "[MOCK] vehicle", "description": "[MOCK]", "identifiers": [], "first_seen": "00:01", "last_seen": "00:03", "region": "centre"}
+ ]
+}

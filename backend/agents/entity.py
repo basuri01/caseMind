@@ -22,7 +22,7 @@ from models import Entity, EntityLink, Finding, new_id
 log = logging.getLogger("casemind.entity")
 
 AGENT = "entity"
-PROMPT_VERSION = "entity-v4"
+PROMPT_VERSION = "entity-v5"
 VISUAL_AGENTS = ("image", "video")
 
 INSTRUCTIONS = """Below are entity mentions extracted from different evidence files of one case. Each has an
@@ -33,6 +33,9 @@ Rules:
 - A person described only by appearance (appearance_only = yes) must never be grouped with a named person.
   Two appearance-only descriptions may be grouped only if the descriptions clearly match; say so in description.
 - Every id must appear in exactly one group; a mention with no match is a group of one.
+- Ownership: when a complainant, caller or other speaker refers to "my <vehicle>" ("I parked my black
+  motorcycle", "मेरी bike चोरी हो गई") and the same source gives that vehicle's registration number, add
+  "<that person> owner_of <the vehicle>". Use each mention's role to see who is speaking.
 - relations: links between entities that the sources state, each one sentence "<subject> <predicate>
   <object>" using only the allowed predicates below. Use candidate ids for subject_id and object_id, and list
   in basis_ids the candidates whose source text supports the relation. Do not infer guilt or involvement in
@@ -86,9 +89,33 @@ class Candidate:
 
 
 def normalize_name(s: str) -> str:
+    """Casefold, punctuation -> space. Keeps combining marks, so Hindi vowel signs survive ('थाना', not 'थ न')."""
     s = unicodedata.normalize("NFKC", s).casefold()
-    s = re.sub(r"[^\w\s]", " ", s)
+    s = "".join(ch if ch.isalnum() or ch.isspace() or unicodedata.category(ch).startswith("M") else " " for ch in s)
     return re.sub(r"\s+", " ", s).strip()
+
+
+_PS_WORDS_RE = re.compile(r"(?<!\w)(police station|police thana|thana|kotwali|p s|ps|पुलिस स्टेशन|पुलिस थाना|थाना|थाने|"
+                          r"कोतवाली)(?!\w)")
+_PS_TRANSLIT = {"सेक्टर": "sector", "फेज": "phase", "फ़ेज़": "phase", "फेज़": "phase", "ब्लॉक": "block"}
+
+
+def police_station_key(name: str) -> str | None:
+    """'Police Station Sector 20, Noida' = 'PS Sector 20' = 'थाना सेक्टर 20, नोएडा' -> 'sector 20'.
+
+    Only names that say they are a police station are keyed; the station's own name is the part before the
+    first comma with the station words removed. Station names that are only words (e.g. 'कोतवाली नगर') are
+    not transliterated, so they merge only within one script.
+    """
+    from agents.rules import ascii_digits
+
+    first = ascii_digits((name or "").split(",")[0])
+    n = normalize_name(first)
+    if not _PS_WORDS_RE.search(n):
+        return None
+    rest = _PS_WORDS_RE.sub(" ", n)
+    words = [_PS_TRANSLIT.get(w, w) for w in rest.split()]
+    return " ".join(words) or None
 
 
 def phone_key(s: str) -> str | None:
@@ -117,6 +144,11 @@ def deterministic_keys(c: Candidate) -> set[str]:
         for t in (c.name, c.name_en):
             if k := place_key(t):
                 keys.add(f"place:{k}")
+    if c.entity_type in ("place", "organization"):
+        # Police stations merge across languages and across organization/place types.
+        for t in (c.name, c.name_en):
+            if k := police_station_key(t):
+                keys.add(f"police_station:{k}")
     return keys
 
 
@@ -171,11 +203,12 @@ class _UnionFind:
 def model_mergeable(c: Candidate) -> bool:
     """May the model merge this mention with others?
 
-    No for vehicles without a plate, and no for objects/vehicles seen in a photo or video: "the red cloth on
-    the handlebar" may or may not be the red fabric in Exhibit B. Such links are inferences for the officer
-    (correlation agent), never automatic merges. Plate matches still merge deterministically.
+    No for vehicles without a plate, and no for anything seen in a photo or video: "the red cloth on the
+    handlebar" may or may not be the red fabric in Exhibit B, and "a rider in a dark jacket" on CCTV may or may
+    not be the man a witness described. Such links are inferences for the officer (correlation agent), never
+    automatic merges. Plate matches still merge deterministically.
     """
-    if c.visual and c.entity_type in ("object", "vehicle"):
+    if c.visual:
         return False
     if c.entity_type == "vehicle":
         return any(k.startswith("plate:") for k in deterministic_keys(c))
@@ -237,6 +270,8 @@ def _prompt(cands: list[Candidate]) -> str:
     lines = []
     for c in cands:
         ids = f"; identifiers: {', '.join(c.identifiers)}" if c.identifiers else ""
+        role = (c.finding.extra or {}).get("role") or ""
+        ids += f"; role: {role}" if role else ""
         lines.append(
             f"{c.cid} [{c.entity_type}] {c.name}"
             + (f" (en: {c.name_en})" if c.name_en and c.name_en != c.name else "")
@@ -255,9 +290,11 @@ def mock_key_for(filenames: dict[str, str]) -> str:
 
 def run(
     case_id: str, findings: list[Finding], filenames: dict[str, str], client: GeminiClient, *,
-    force: bool = False, on_status: StatusCallback | None = None,
+    force: bool = False, on_status: StatusCallback | None = None, texts: dict[str, str] | None = None,
 ) -> tuple[list[Entity], list[EntityLink], dict[str, str]]:
-    """Returns (entities, links, finding_id -> entity_id). Caller persists them."""
+    """Returns (entities, links, finding_id -> entity_id). Caller persists them.
+
+    texts: file_id -> full source text (documents, transcripts), used by the "my <vehicle>" owner rule."""
     cands = build_candidates(findings, filenames)
     if not cands:
         return [], [], {}
@@ -324,4 +361,46 @@ def run(
             basis = next((c.finding.id for c in cands if c.cid in r.basis_ids), None)
             links.append(EntityLink(case_id=case_id, entity_id=a.id, target_entity_id=b.id,
                                     relation=r.predicate.strip()[:100], finding_id=basis))
+    links += possessive_owner_links(case_id, cands, cid_to_entity, links, texts or {})
     return entities, links, finding_to_entity
+
+
+# ---------------- code rule: "my <vehicle>" + plate in the same source -> owner_of ----------------
+_MY_VEHICLE_RE = re.compile(
+    r"(?<!\w)my(?!\w)[^.।?!]{0,40}?(?<!\w)(motorcycle|motor ?bike|bike|scooter|scooty|car|vehicle)(?!\w)"
+    r"|(?:मेरी|मेरा|मेरे)\s+(?:\S+\s+){0,3}?(?:bike|motorcycle|scooter|car|गाड़ी|गाडी|मोटरसाइकिल|मोटर साइकिल|"
+    r"स्कूटर|स्कूटी|कार|बाइक|वाहन)",
+    re.IGNORECASE,
+)
+_OWNER_ROLE_RE = re.compile(r"complainant|informant|caller|owner|victim|शिकायतकर्ता|सूचनाकर्ता|मालिक|फोन करने",
+                            re.IGNORECASE)
+
+
+def possessive_owner_links(case_id: str, cands: list[Candidate], cid_to_entity: dict[str, Entity],
+                           existing: list[EntityLink], texts: dict[str, str]) -> list[EntityLink]:
+    """In a source that says "my <vehicle>" and names exactly one plated vehicle and exactly one complainant /
+    caller / owner, add <that person> owner_of <that vehicle>. Ambiguous sources get nothing."""
+    have = {(l.entity_id, l.target_entity_id, l.relation) for l in existing if l.target_entity_id}
+    out: list[EntityLink] = []
+    by_file: dict[str, list[Candidate]] = {}
+    for c in cands:
+        by_file.setdefault(c.finding.citations[0].file_id, []).append(c)
+    for fid, cs in by_file.items():
+        if not _MY_VEHICLE_RE.search(re.sub(r"\s+", " ", texts.get(fid, ""))):
+            continue
+        vehicles = {cid_to_entity[c.cid].id: c for c in cs
+                    if c.entity_type == "vehicle" and any(k.startswith("plate:") for k in deterministic_keys(c))}
+        owners = {cid_to_entity[c.cid].id: c for c in cs
+                  if c.entity_type == "person" and not c.appearance_only
+                  and _OWNER_ROLE_RE.search((c.finding.extra or {}).get("role") or "")}
+        if len(vehicles) != 1 or len(owners) != 1:
+            continue
+        (vid, vc), (pid, pc) = next(iter(vehicles.items())), next(iter(owners.items()))
+        if (pid, vid, "owner_of") in have:
+            continue
+        have.add((pid, vid, "owner_of"))
+        log.info("Rule owner_of: %s -> %s (\"my <vehicle>\" in %s)", pc.name_en or pc.name, vc.name_en or vc.name,
+                 pc.filename)
+        out.append(EntityLink(case_id=case_id, entity_id=pid, target_entity_id=vid, relation="owner_of",
+                              finding_id=vc.finding.id))
+    return out

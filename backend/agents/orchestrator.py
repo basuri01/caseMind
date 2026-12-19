@@ -1,6 +1,6 @@
 """Orchestrator: runs the pipeline for a case and tracks status per file and per stage.
 
-Stages (Phase 2): extract (one per file: document or image agent) -> entities.
+Stages: extract (one per file: document, image, audio or video agent) -> entities.
 Files are processed with at most GEMINI_CONCURRENCY at a time. One file failing never stops the others;
 every failure is stored on the file and the stage with a readable message.
 Re-runs reuse the Gemini disk cache unless force=True. Officer decisions on findings that come back
@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
-from agents import document, entity, image
+from agents import audio, document, entity, image, video
 from audit import log_event
 from config import settings
 from db import SessionLocal, utcnow
@@ -28,8 +28,7 @@ from storage import processed_path
 
 log = logging.getLogger("casemind.orchestrator")
 
-EXTRACTION_AGENTS = {"document": "document", "image": "image"}  # evidence type -> agent
-PENDING_AGENTS = {"audio": "Audio agent arrives in Phase 3", "video": "Video agent arrives in Phase 3"}
+EXTRACTION_AGENTS = {"document": "document", "image": "image", "audio": "audio", "video": "video"}
 
 _running: set[str] = set()
 _running_lock = threading.Lock()
@@ -143,7 +142,7 @@ def _process_file(req: RunRequest, file_id: str, client: GeminiClient) -> None:
         st = _stage(db, req.run_id, "extract", file_id)
         agent_name = EXTRACTION_AGENTS.get(f.type)
         if agent_name is None:
-            st.status, st.message, st.finished_at = "skipped", PENDING_AGENTS.get(f.type, "No agent"), utcnow()
+            st.status, st.message, st.finished_at = "skipped", f"No agent for {f.type} files", utcnow()
             f.processing_status, f.status_message = "skipped", st.message
             db.commit()
             return
@@ -155,13 +154,20 @@ def _process_file(req: RunRequest, file_id: str, client: GeminiClient) -> None:
         try:
             if agent_name == "document":
                 ex = document.run(f, client, settings.processed_dir, force=req.force, on_status=cb)
-                new_findings = document.to_findings(req.case_id, f, ex,
-                                                    document.load_source(f, settings.processed_dir))
+                src = document.load_source(f, settings.processed_dir)
+                new_findings = document.to_findings(req.case_id, f, ex, src)
+                dump = document.checked_dump(ex, src)
+            elif agent_name == "audio":
+                ex = audio.run(f, client, force=req.force, on_status=cb)
+                new_findings, dump = audio.to_findings(req.case_id, f, ex), audio.checked_dump(ex)
+            elif agent_name == "video":
+                ex = video.run(f, client, force=req.force, on_status=cb)
+                new_findings, dump = video.to_findings(req.case_id, f, ex), video.checked_dump(ex)
             else:
                 ex = image.run(f, client, force=req.force, on_status=cb)
-                new_findings = image.to_findings(req.case_id, f, ex)
+                new_findings, dump = image.to_findings(req.case_id, f, ex), ex.model_dump(mode="json")
             out = processed_path(settings.processed_dir, req.case_id, f.id, f"{agent_name}.json")
-            out.write_text(json.dumps(ex.model_dump(mode="json"), ensure_ascii=False, indent=2), encoding="utf-8")
+            out.write_text(json.dumps(dump, ensure_ascii=False, indent=2), encoding="utf-8")
             f.processed_path = str(out)
         except GeminiError as e:
             _fail(db, f, req.run_id, file_id, e.message)
@@ -215,10 +221,11 @@ def _run_entities(req: RunRequest, client: GeminiClient) -> None:
                 select(Finding).where(Finding.case_id == req.case_id, Finding.finding_type == "entity")
                 .options(selectinload(Finding.citations))
             ).all()
-            filenames = {f.id: f.filename for f in db.scalars(
-                select(EvidenceFile).where(EvidenceFile.case_id == req.case_id))}
+            files = db.scalars(select(EvidenceFile).where(EvidenceFile.case_id == req.case_id)).all()
+            filenames = {f.id: f.filename for f in files}
             ents, links, f2e = entity.run(req.case_id, list(findings), filenames, client, force=req.force,
-                                          on_status=_status_callback(req.run_id, "entities", None))
+                                          on_status=_status_callback(req.run_id, "entities", None),
+                                          texts=_source_texts(req.case_id, files))
             db.execute(delete(EntityLink).where(EntityLink.case_id == req.case_id))
             db.execute(delete(Entity).where(Entity.case_id == req.case_id))
             db.add_all(ents)
@@ -245,3 +252,22 @@ def _stage_fail(db: Session, run_id: str, stage: str, message: str) -> None:
     st.status, st.error, st.finished_at = "failed", message, utcnow()
     db.commit()
     log.error("Stage %s failed: %s", stage, message)
+
+
+def _source_texts(case_id: str, files: list[EvidenceFile]) -> dict[str, str]:
+    """file_id -> the text the agents read (document text, audio transcript), for code rules over sources."""
+    from textsource import SourceText
+
+    out: dict[str, str] = {}
+    for f in files:
+        try:
+            doc = processed_path(settings.processed_dir, case_id, f.id, "text.json")
+            aud = processed_path(settings.processed_dir, case_id, f.id, "audio.json")
+            if doc.exists():
+                out[f.id] = SourceText.from_json(doc.read_text(encoding="utf-8")).full_text()
+            elif aud.exists():
+                data = json.loads(aud.read_text(encoding="utf-8"))
+                out[f.id] = "\n".join(seg.get("text", "") for seg in data.get("transcript", []))
+        except Exception:  # a missing or old processed file only disables the rule for that file
+            log.exception("Could not read processed text of %s", f.filename)
+    return out

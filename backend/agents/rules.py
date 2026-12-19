@@ -139,3 +139,17 @@ def clean_name(text: str) -> tuple[str, dict[str, str]]:
     for label, value in reversed(list(fields.items())):  # most specific (usually last) first
         parts.append(f"{label} {value}" if label.lower() in _NAME_LABELS else value)
     return ", ".join(parts), fields
+
+
+# ---------------- neutral roles ----------------
+_GUILT_ROLE_RE = re.compile(
+    r"suspect|accused|thief|culprit|offender|criminal|perpetrator|चोर|संदिग्ध|आरोपी|अपराधी|मुलजिम", re.IGNORECASE)
+NEUTRAL_ROLE = "person described in the source"
+
+
+def neutral_role(role: str | None) -> tuple[str, bool]:
+    """The app never labels anyone a suspect/accused/thief: such roles become a neutral label.
+    Returns (role, changed); the caller keeps the model's wording in extra.role_model."""
+    if role and _GUILT_ROLE_RE.search(role):
+        return NEUTRAL_ROLE, True
+    return role or "", False

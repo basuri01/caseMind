@@ -28,7 +28,7 @@
 
 **O:** ठीक है, आपका मोबाइल नंबर?
 
-**R:** 98765 43210।
+**R:** 98756 43210।
 
 **O:** PCR vehicle भेज रहे हैं। आप Sector 20 थाने जाकर FIR दर्ज करवा दीजिए।
 
@@ -37,5 +37,5 @@
 ---
 
 **What the app should extract:** call time ~10:20 PM; bike parked ~9:00 PM ("लगभग नौ बजे");
-returned ~10:15 PM ("सवा दस बजे"); vehicle UP16 AB 4521; phone 98765 43210; a second mention of
+returned ~10:15 PM ("सवा दस बजे"); vehicle UP16 AB 4521; phone 98756 43210; a second mention of
 the petrol pump camera (which is never uploaded, so it shows up as a gap).

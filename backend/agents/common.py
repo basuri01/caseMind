@@ -143,7 +143,7 @@ Predicate = Literal["phone_of", "owner_of", "located_at", "resides_at", "works_a
                     "possession_of", "related_to"]
 
 PREDICATE_GUIDE = """Allowed predicates (read as: subject PREDICATE object):
-  phone_of       phone -> person/organisation   '+91 98765 43210' phone_of 'Rahul Verma'
+  phone_of       phone -> person/organisation   '+91 90000 12345' phone_of 'Rahul Verma'
   owner_of       person/organisation -> vehicle/object/place/business
                                                 'Rahul Verma' owner_of 'UP16 AB 4521';
                                                 'Ramesh Kumar Sharma' owner_of 'Sharma General Store'
@@ -164,10 +164,10 @@ Use owner_of for a shopkeeper and their own shop (not resides_at, unless the sou
 class EntityRelation(BaseModel):
     """Read as one sentence: <subject> <predicate> <object>."""
 
-    subject_id: str = Field(description="Candidate id of the SUBJECT. In '+91 98765 43210 phone_of Rahul Verma' "
+    subject_id: str = Field(description="Candidate id of the SUBJECT. In '+91 90000 12345 phone_of Rahul Verma' "
                             "the subject is the phone number.")
     predicate: Predicate = Field(description=PREDICATE_GUIDE)
-    object_id: str = Field(description="Candidate id of the OBJECT. In '+91 98765 43210 phone_of Rahul Verma' "
+    object_id: str = Field(description="Candidate id of the OBJECT. In '+91 90000 12345 phone_of Rahul Verma' "
                            "the object is Rahul Verma.")
     basis_ids: list[str] = Field(description="Candidate ids whose source text supports this relation")
 

@@ -30,8 +30,8 @@ def test_time_rule(raw, snippet, expected):
 @pytest.mark.parametrize("text,snippet,expected", [
     ("Rahul parked UP16 AB 4521", "Registration No.: UP16 AB 4521", "direct"),
     ("Rahul parked UP16 AB 4521", "I parked my black motorcycle", "paraphrase"),
-    ("Called from +91 98765 43210", "Mobile: 98765-43210", "direct"),
-    ("Called from +91 98765 43210", "I called the police helpline", "paraphrase"),
+    ("Called from +91 98756 43210", "Mobile: 98756-43210", "direct"),
+    ("Called from +91 98756 43210", "I called the police helpline", "paraphrase"),
     ("Bike worth Rs. 62,000 stolen", "Approximate value: Rs. 62,000", "direct"),
     ("Bike worth Rs. 62,000 stolen", "Motorcycle, Hero Splendor Plus", "paraphrase"),
 ])

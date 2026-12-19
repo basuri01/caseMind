@@ -1,36 +1,36 @@
-# CCTV clip scene description (for you to film)
+# CCTV clip: what it shows and how it was made
 
-**Fictional, for demonstration only.** Film a short clip (30 to 60 seconds) and save it as
-`cctv_market_road.mp4`. This stands in for footage from the Gupta Electronics camera opposite the
-store, which the inspection report says was requested.
+**Fictional, for demonstration only.** `cctv_market_road.mp4` stands in for footage from the Gupta
+Electronics camera on Market Road, which the inspection report says was requested. It is **not** footage
+of the theft: it shows a dark motorcycle passing at 21:42, a possible sighting for the officer to assess.
 
-## Setup
-- Fixed camera, slightly high angle, looking across a road at a parked **black motorcycle**.
-- **On-screen clock overlay** in a corner, in typical DVR style:
-  `10-12-2026 21:41:50` and running. (Add it in any video editor as a text overlay,
-  or film a phone or clock showing the time in frame.)
-- Low light / night look if possible.
+## How it was made
+`make_cctv_clip.py` builds it from a stock clip (`raw/raw_cctv.mp4`, not in git): a fixed overhead night
+shot of a busy market lane. The first 2 s are cut, then a 4:3 crop scaled to 1280x960, a mild CCTV look
+(less colour, lower contrast, grain, 25 fps), no audio, and a burned-in DVR clock plus `CAM 02 GUPTA
+ELECTRONICS`. The clock runs from `10-12-2026 21:42:02` to `21:42:17`.
 
-## Action (times are the on-screen clock)
+## What is visible (times are the on-screen clock)
 | On-screen clock | What happens |
 |---|---|
-| 21:41:50 | Black motorcycle parked, no one near it. |
-| 21:42:00 | A person in a **red jacket** and a **dark helmet** walks into frame from the left. |
-| 21:42:05 to 21:42:20 | The person crouches near the handlebar for a few seconds. |
-| 21:42:25 | The person pushes the motorcycle off its stand, starts it, and rides out of frame to the right. |
-| 21:42:40 | Empty spot. Clip ends. |
+| 21:42:02 | Busy lane with lit vegetable and snack stalls, many pedestrians, a white scooter near the camera. A dark motorcycle with one rider appears at the top. |
+| 21:42:05 | The motorcycle is mid-frame, moving slowly towards the camera. Rider: dark jacket, black helmet, face not visible. |
+| 21:42:07 | The motorcycle is in the lower part of the frame, heading right. |
+| 21:42:09 | It leaves the frame at the bottom right. |
+| 21:42:17 | Clip ends. Pedestrians only. |
+
+No registration plate is readable. The motorcycle's frame and wheels are dark; a white panel with a red
+edge is visible at its front.
 
 ## Rules
-- Nobody's face needs to be visible; the helmet should cover it. The app describes people only by
-  appearance ("person in red jacket") and never identifies anyone.
-- Do not show a real registration plate clearly. Use a paper plate reading `UP16 AB 4521` or keep it
-  unreadable.
+- The app describes people only by appearance ("person in dark jacket and black helmet") and never
+  identifies anyone.
 
 ## Why this matters for the demo
-The CCTV shows the bike leaving at **21:42 (9:42 PM)**. This conflicts with:
-- Witness 1 (Amit Sharma): "around 9:10 PM"
-- Witness 2 (shopkeeper): bike was still parked when he closed at **9:30 PM**, which agrees with the CCTV
-  and contradicts witness 1.
+- Witness 1 (Amit Sharma): a man in a dark jacket and helmet rode the bike away at **around 9:10 PM**.
+- Witness 2 (shopkeeper): the bike was still parked when he closed at **9:30 PM**.
+- CCTV: a dark motorcycle with a rider in a dark jacket and helmet passes at **21:42 (9:42 PM)**. Whether it
+  is the stolen motorcycle is an inference for the officer, not a fact.
 
 The officer can also test the **clock-offset** feature: if the DVR clock is later found to run 2 minutes
-fast, set the file's offset to `-120` seconds and the timeline moves the event to 21:40.
+fast, set the file's offset to `-120` seconds and the timeline moves the sighting to 21:40:05.

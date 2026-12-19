@@ -1,0 +1,62 @@
+{
+ "summary": "Close-up photo taken from the rider's seat of a black motorcycle in daylight, wet with rain drops. A key on a ring is in the ignition and a red cloth is tied to the handlebar. No registration plate or person is visible.",
+ "visible_timestamp": "",
+ "observations": [
+  {
+   "description": "Black motorcycle seen from the rider's seat: chrome handlebar, black grips and switches, two round analogue gauges",
+   "region": "centre",
+   "visible_text": "",
+   "certainty": "direct"
+  },
+  {
+   "description": "A key on a metal ring is inserted in the ignition switch between the two gauges",
+   "region": "centre",
+   "visible_text": "",
+   "certainty": "direct"
+  },
+  {
+   "description": "A frayed dark red cloth is tied around the right side of the handlebar clamp and hangs down",
+   "region": "centre-right",
+   "visible_text": "",
+   "certainty": "direct"
+  },
+  {
+   "description": "Black fuel tank wet with rain drops, with a white sticker and a blue strip whose text is not readable",
+   "region": "bottom",
+   "visible_text": "",
+   "certainty": "direct"
+  },
+  {
+   "description": "No registration plate is visible in the photo",
+   "region": "whole image",
+   "visible_text": "",
+   "certainty": "direct"
+  }
+ ],
+ "entities": [
+  {
+   "entity_type": "vehicle",
+   "name": "black motorcycle",
+   "description": "Black motorcycle with chrome handlebar and twin round gauges; plate not visible",
+   "identifiers": [],
+   "region": "centre",
+   "visible_text": ""
+  },
+  {
+   "entity_type": "object",
+   "name": "key in the ignition",
+   "description": "Key on a metal ring inserted in the ignition switch",
+   "identifiers": [],
+   "region": "centre",
+   "visible_text": ""
+  },
+  {
+   "entity_type": "object",
+   "name": "red cloth tied to the handlebar",
+   "description": "Frayed dark red cloth tied to the right side of the handlebar clamp",
+   "identifiers": [],
+   "region": "centre-right",
+   "visible_text": ""
+  }
+ ]
+}

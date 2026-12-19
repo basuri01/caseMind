@@ -4,21 +4,21 @@ from agents.common import EntityGroup, EntityResolution
 from agents.entity import Candidate, deterministic_keys, group_candidates, phone_key, plate_key
 
 
-def cand(cid, etype, name, ids=(), appearance=False, name_en=None):
+def cand(cid, etype, name, ids=(), appearance=False, name_en=None, visual=False):
     return Candidate(cid=cid, finding=SimpleNamespace(id=f"f{cid}", extra={}, citations=[]), entity_type=etype,
                      name=name, name_en=name_en or name, identifiers=list(ids), appearance_only=appearance,
-                     filename="x", location="p1 L1", snippet="")
+                     filename="x", location="p1 L1", snippet="", visual=visual)
 
 
 def test_phone_and_plate_normalisation():
-    assert phone_key("+91 98765 43210") == phone_key("098765-43210") == "9876543210"
+    assert phone_key("+91 98756 43210") == phone_key("098756-43210") == "9875643210"
     assert phone_key("12345") is None
     assert plate_key("Registration No.: UP16 AB 4521") == plate_key("up-16-ab-4521") == "UP16AB4521"
     assert plate_key("black motorcycle") is None
 
 
 def test_deterministic_merges_without_model():
-    cs = [cand("C1", "phone", "+91 98765 43210"), cand("C2", "phone", "98765 43210"),
+    cs = [cand("C1", "phone", "+91 98756 43210"), cand("C2", "phone", "98756 43210"),
           cand("C3", "vehicle", "Hero Splendor", ["UP16 AB 4521"]), cand("C4", "vehicle", "bike UP16AB4521"),
           cand("C5", "person", "Rahul Verma"), cand("C6", "person", "rahul  verma"),
           cand("C7", "person", "Amit Sharma")]
@@ -80,3 +80,27 @@ def test_model_cannot_merge_unidentified_vehicle_with_plated_vehicle():
     # The plated pair keeps the model's name; the unidentified ones keep their own.
     assert groups[frozenset({"C1", "C4"})].canonical_name == "Hero Splendor UP16 AB 4521"
     assert groups[frozenset({"C2"})] is None
+
+
+def test_model_cannot_merge_object_seen_in_photo_with_document_object():
+    # Owner's photo shows a red cloth on the handlebar; the inspection report has red fabric (Exhibit B).
+    # "Possibly the same" is for the officer to approve (Phase 4 correlation), never an automatic merge.
+    cs = [cand("C1", "object", "Red synthetic fabric piece (Exhibit B)"),
+          cand("C2", "object", "red cloth tied to the handlebar", visual=True),
+          cand("C3", "object", "red fabric")]
+    res = EntityResolution(groups=[EntityGroup(canonical_name="Red fabric", entity_type="object",
+                                               member_ids=["C1", "C2", "C3"], aliases=[], description="",
+                                               certainty="inferred")], relations=[])
+    groups = {frozenset(c.cid for c in m) for m, _ in group_candidates(cs, res)}
+    assert groups == {frozenset({"C1", "C3"}), frozenset({"C2"})}
+
+
+def test_vehicle_seen_in_photo_merges_only_by_plate():
+    cs = [cand("C1", "vehicle", "Hero Splendor", ["UP16 AB 4521"]),
+          cand("C2", "vehicle", "black motorcycle", visual=True),
+          cand("C3", "vehicle", "motorcycle with plate UP16 AB 4521", ["UP16 AB 4521"], visual=True)]
+    res = EntityResolution(groups=[EntityGroup(canonical_name="Hero Splendor", entity_type="vehicle",
+                                               member_ids=["C1", "C2", "C3"], aliases=[], description="",
+                                               certainty="paraphrase")], relations=[])
+    groups = {frozenset(c.cid for c in m) for m, _ in group_candidates(cs, res)}
+    assert groups == {frozenset({"C1", "C3"}), frozenset({"C2"})}

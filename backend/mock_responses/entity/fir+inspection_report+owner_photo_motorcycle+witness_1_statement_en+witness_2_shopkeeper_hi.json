@@ -11,7 +11,7 @@
    "certainty": "direct"
   },
   {
-   "canonical_name": "+91 98765 43210",
+   "canonical_name": "+91 98756 43210",
    "entity_type": "phone",
    "member_ids": [
     "C2"
@@ -25,8 +25,8 @@
    "entity_type": "vehicle",
    "member_ids": [
     "C3",
-    "C14",
-    "C20"
+    "C17",
+    "C23"
    ],
    "aliases": [
     "black motorcycle",
@@ -41,8 +41,8 @@
    "member_ids": [
     "C4",
     "C8",
-    "C15",
-    "C19"
+    "C18",
+    "C22"
    ],
    "aliases": [
     "शर्मा जनरल स्टोर"
@@ -55,7 +55,7 @@
    "entity_type": "person",
    "member_ids": [
     "C5",
-    "C18"
+    "C21"
    ],
    "aliases": [
     "उप निरीक्षक पूजा रावत"
@@ -107,7 +107,7 @@
    "canonical_name": "Amit Sharma",
    "entity_type": "person",
    "member_ids": [
-    "C11"
+    "C14"
    ],
    "aliases": [],
    "description": "Witness living above the shops",
@@ -117,17 +117,17 @@
    "canonical_name": "+91 91234 56780",
    "entity_type": "phone",
    "member_ids": [
-    "C12"
+    "C15"
    ],
    "aliases": [],
    "description": "Witness's mobile",
    "certainty": "direct"
   },
   {
-   "canonical_name": "Man in red jacket and black helmet",
+   "canonical_name": "Man in dark jacket and black helmet",
    "entity_type": "person",
    "member_ids": [
-    "C13"
+    "C16"
    ],
    "aliases": [],
    "description": "Unidentified person described by witness 1 by appearance only",
@@ -137,7 +137,7 @@
    "canonical_name": "Petrol pump camera",
    "entity_type": "object",
    "member_ids": [
-    "C16"
+    "C19"
    ],
    "aliases": [],
    "description": "Camera at the corner of Market Road",
@@ -147,7 +147,7 @@
    "canonical_name": "Ramesh Kumar Sharma",
    "entity_type": "person",
    "member_ids": [
-    "C17"
+    "C20"
    ],
    "aliases": [
     "रमेश कुमार शर्मा"
@@ -175,19 +175,19 @@
    ]
   },
   {
-   "subject_id": "C12",
+   "subject_id": "C15",
    "predicate": "phone_of",
-   "object_id": "C11",
+   "object_id": "C14",
    "basis_ids": [
-    "C12"
+    "C15"
    ]
   },
   {
-   "subject_id": "C17",
+   "subject_id": "C20",
    "predicate": "owner_of",
-   "object_id": "C19",
+   "object_id": "C22",
    "basis_ids": [
-    "C17"
+    "C20"
    ]
   },
   {
@@ -199,11 +199,11 @@
    ]
   },
   {
-   "subject_id": "C13",
+   "subject_id": "C16",
    "predicate": "seen_with",
-   "object_id": "C14",
+   "object_id": "C17",
    "basis_ids": [
-    "C13"
+    "C16"
    ]
   },
   {

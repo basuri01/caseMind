@@ -22,7 +22,8 @@ from models import Entity, EntityLink, Finding, new_id
 log = logging.getLogger("casemind.entity")
 
 AGENT = "entity"
-PROMPT_VERSION = "entity-v3"
+PROMPT_VERSION = "entity-v4"
+VISUAL_AGENTS = ("image", "video")
 
 INSTRUCTIONS = """Below are entity mentions extracted from different evidence files of one case. Each has an
 id (C1, C2, ...). Group the mentions that refer to the same real-world entity.
@@ -81,6 +82,7 @@ class Candidate:
     filename: str
     location: str
     snippet: str
+    visual: bool = False   # seen in an image/video, not stated in a document or recording
 
 
 def normalize_name(s: str) -> str:
@@ -145,6 +147,7 @@ def build_candidates(findings: list[Finding], filenames: dict[str, str]) -> list
             name_en=x.get("name_en", "") or x.get("name", f.text), identifiers=list(x.get("identifiers", [])),
             appearance_only=bool(x.get("appearance_only", False)), filename=filenames.get(cit.file_id, "?"),
             location=cit.location, snippet=cit.quoted_snippet,
+            visual=f.produced_by in VISUAL_AGENTS,
         ))
     return out
 
@@ -166,7 +169,14 @@ class _UnionFind:
 
 
 def model_mergeable(c: Candidate) -> bool:
-    """May the model merge this mention with others? Unidentified vehicles: no."""
+    """May the model merge this mention with others?
+
+    No for vehicles without a plate, and no for objects/vehicles seen in a photo or video: "the red cloth on
+    the handlebar" may or may not be the red fabric in Exhibit B. Such links are inferences for the officer
+    (correlation agent), never automatic merges. Plate matches still merge deterministically.
+    """
+    if c.visual and c.entity_type in ("object", "vehicle"):
+        return False
     if c.entity_type == "vehicle":
         return any(k.startswith("plate:") for k in deterministic_keys(c))
     return True

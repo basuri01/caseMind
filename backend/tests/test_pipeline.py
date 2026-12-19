@@ -9,7 +9,8 @@ from gemini_client import GeminiError, get_client
 from models import Entity, EntityLink, Finding
 
 SAMPLE = Path(__file__).resolve().parents[2] / "sample_case"
-DOCS = ["fir.pdf", "inspection_report.txt", "witness_1_statement_en.txt", "witness_2_shopkeeper_hi.txt"]
+DOCS = ["fir.pdf", "inspection_report.txt", "owner_photo_motorcycle.jpg", "witness_1_statement_en.txt",
+        "witness_2_shopkeeper_hi.txt"]
 
 
 def _case_with_sample(client, extra=()):
@@ -55,7 +56,7 @@ def test_mock_pipeline_on_sample_case(client, db):
 
     findings = client.get(f"/cases/{cid}/findings").json()
     events = [f for f in findings if f["finding_type"] == "event"]
-    assert len(events) == 5 + 6 + 3 + 3  # fir, inspection, witness 1, witness 2
+    assert len(events) == 5 + 6 + 5 + 3 + 3  # fir, inspection, owner photo observations, witness 1, witness 2
     hindi = [f for f in events if f["citations"][0]["filename"] == "witness_2_shopkeeper_hi.txt"]
     assert any(f["raw_time"] == "रात 9:30 बजे" and "9:30" in f["citations"][0]["quoted_snippet"] for f in hindi)
     assert all(f["citations"][0]["location"].startswith("p1 L") for f in hindi)
@@ -68,7 +69,11 @@ def test_mock_pipeline_on_sample_case(client, db):
     store_files = {l["target_file_id"] for l in g["links"] if l["entity_id"] == store["id"] and l["target_file_id"]}
     assert len(store_files) == 4
     assert bike["attributes"]["identifiers"] == ["UP16 AB 4521"]
-    red = names["Man in red jacket and black helmet"]
+    # The photo's red handlebar cloth is never merged with the inspection report's red fabric (Exhibit B).
+    cloth = names["red cloth tied to the handlebar"]
+    fabric = names["Red synthetic fabric piece (Exhibit B)"]
+    assert cloth["id"] != fabric["id"]
+    red = names["Man in dark jacket and black helmet"]
     assert red["attributes"]["appearance_only"] is True
     rels = [l for l in g["links"] if l["target_entity_id"]]
     assert any(l["relation"] == "owner_of" and l["target_entity_id"] == bike["id"] for l in rels)
@@ -90,8 +95,9 @@ def test_rerun_replaces_findings_and_keeps_decisions(client, db):
             f["citations"][0]["location"] == target["citations"][0]["location"]]
     assert len(same) == 1 and same[0]["officer_decision"] == "approved"
     # 14 canned groups, but the two witnesses' unidentified "black motorcycle" mentions are not merged into
-    # UP16 AB 4521 even though the canned model output groups them -> 16 entities.
-    assert len(db.scalars(select(Entity).where(Entity.case_id == cid)).all()) == 16
+    # UP16 AB 4521 even though the canned model output groups them -> 16 entities, plus the owner photo's
+    # 3 objects (motorcycle, key, cloth), which only ever merge by plate -> 19.
+    assert len(db.scalars(select(Entity).where(Entity.case_id == cid)).all()) == 19
 
 
 def test_one_failing_file_does_not_stop_others(client, db, monkeypatch):

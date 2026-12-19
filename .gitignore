@@ -32,3 +32,6 @@ Thumbs.db
 # sample media sources (stock downloads may have licence limits; large files)
 sample_case/raw/*
 !sample_case/raw/*.json
+
+.claude/
+CLAUDE.md

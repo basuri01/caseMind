@@ -1,0 +1,13 @@
+{
+  "error": {
+    "status": 409,
+    "code": "duplicate_file",
+    "message": "witness_1_statement_en.txt is identical (same SHA-256) to already-uploaded file 'witness_1_statement_en.txt'",
+    "details": {
+      "filename": "witness_1_statement_en.txt",
+      "existing_file_id": "000000000000000000000000000000f7",
+      "existing_filename": "witness_1_statement_en.txt",
+      "sha256": "9502e190929f81a854f450c8ef17d2dda132b4a76af55f2d35ceb2336971aa5d"
+    }
+  }
+}

@@ -1,0 +1,693 @@
+{
+  "entities": [
+    {
+      "id": "000000000000000000000000000000a8",
+      "entity_type": "object",
+      "name": "Broken steering lock fragments (Exhibit A)",
+      "description": "Collected at the spot",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [
+          "Exhibit A"
+        ],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000055"
+    },
+    {
+      "id": "000000000000000000000000000000b3",
+      "entity_type": "object",
+      "name": "Petrol pump camera",
+      "description": "Camera at the corner of Market Road",
+      "aliases": [
+        "petrol pump camera"
+      ],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000037"
+    },
+    {
+      "id": "000000000000000000000000000000a9",
+      "entity_type": "object",
+      "name": "Red synthetic fabric piece (Exhibit B)",
+      "description": "Found on the shutter railing",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [
+          "Exhibit B"
+        ],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000056"
+    },
+    {
+      "id": "000000000000000000000000000000ad",
+      "entity_type": "object",
+      "name": "key in the ignition",
+      "description": "Key on a metal ring inserted in the ignition switch",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "0000000000000000000000000000006b"
+    },
+    {
+      "id": "000000000000000000000000000000a2",
+      "entity_type": "object",
+      "name": "petrol pump camera",
+      "description": "Camera at the nearby petrol pump, probably facing the road",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000080"
+    },
+    {
+      "id": "000000000000000000000000000000ae",
+      "entity_type": "object",
+      "name": "red cloth tied to the handlebar",
+      "description": "Frayed dark red cloth tied to the right side of the handlebar clamp",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "0000000000000000000000000000006c"
+    },
+    {
+      "id": "000000000000000000000000000000aa",
+      "entity_type": "organization",
+      "name": "Gupta Electronics",
+      "description": "Shop opposite with a road-facing CCTV camera",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000058"
+    },
+    {
+      "id": "000000000000000000000000000000ab",
+      "entity_type": "organization",
+      "name": "Mobile Crime Team, Gautam Buddh Nagar",
+      "description": "Inspected the spot",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000059"
+    },
+    {
+      "id": "000000000000000000000000000000a3",
+      "entity_type": "organization",
+      "name": "Police Station Sector 20",
+      "description": "Police station where the caller is asked to register the FIR",
+      "aliases": [
+        "Sector 20 थाना"
+      ],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000081"
+    },
+    {
+      "id": "000000000000000000000000000000af",
+      "entity_type": "person",
+      "name": "Amit Sharma",
+      "description": "Witness living above the shops",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000032"
+    },
+    {
+      "id": "000000000000000000000000000000b1",
+      "entity_type": "person",
+      "name": "Man in dark jacket and black helmet",
+      "description": "Unidentified person described by witness 1 by appearance only",
+      "aliases": [
+        "man in a dark jacket"
+      ],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": true,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000034"
+    },
+    {
+      "id": "0000000000000000000000000000009d",
+      "entity_type": "person",
+      "name": "Rahul Verma",
+      "description": "Complainant; owner of the motorcycle",
+      "aliases": [
+        "राहुल वर्मा"
+      ],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 2
+      },
+      "finding_id": "0000000000000000000000000000007b"
+    },
+    {
+      "id": "000000000000000000000000000000b4",
+      "entity_type": "person",
+      "name": "Ramesh Kumar Sharma",
+      "description": "Shopkeeper, owner of Sharma General Store",
+      "aliases": [
+        "रमेश कुमार शर्मा"
+      ],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000044"
+    },
+    {
+      "id": "000000000000000000000000000000a7",
+      "entity_type": "person",
+      "name": "SI Pooja Rawat",
+      "description": "Investigating officer, PS Sector 20",
+      "aliases": [
+        "उप निरीक्षक पूजा रावत"
+      ],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 2
+      },
+      "finding_id": "00000000000000000000000000000024"
+    },
+    {
+      "id": "000000000000000000000000000000a5",
+      "entity_type": "person",
+      "name": "rider in dark jacket and black helmet",
+      "description": "Rider of the dark motorcycle; dark jacket, black helmet, face not visible",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": true,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000094"
+    },
+    {
+      "id": "000000000000000000000000000000b0",
+      "entity_type": "phone",
+      "name": "+91 91234 56780",
+      "description": "Witness's mobile",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [
+          "+91 91234 56780"
+        ],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000033"
+    },
+    {
+      "id": "0000000000000000000000000000009f",
+      "entity_type": "phone",
+      "name": "+91 98756 43210",
+      "description": "Complainant's mobile",
+      "aliases": [
+        "98756 43210"
+      ],
+      "attributes": {
+        "identifiers": [
+          "+91 98756 43210",
+          "9875643210"
+        ],
+        "appearance_only": false,
+        "mention_count": 2
+      },
+      "finding_id": "0000000000000000000000000000007d"
+    },
+    {
+      "id": "000000000000000000000000000000a1",
+      "entity_type": "place",
+      "name": "Market Road, Sector 18",
+      "description": "Road where the theft was reported",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "0000000000000000000000000000007f"
+    },
+    {
+      "id": "000000000000000000000000000000a0",
+      "entity_type": "place",
+      "name": "Sharma General Store, Market Road, Sector 18",
+      "description": "Place of occurrence",
+      "aliases": [
+        "Sharma General Store",
+        "Sharma General Store, Market Road",
+        "शर्मा जनरल स्टोर, मार्केट रोड"
+      ],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 5
+      },
+      "finding_id": "0000000000000000000000000000007e"
+    },
+    {
+      "id": "0000000000000000000000000000009e",
+      "entity_type": "vehicle",
+      "name": "Black Hero Splendor Plus UP16 AB 4521",
+      "description": "Stolen motorcycle; the black motorcycle the witnesses describe at the same spot",
+      "aliases": [
+        "Hero Splendor Plus UP16 AB 4521",
+        "Hero Splendor UP16 AB 4521"
+      ],
+      "attributes": {
+        "identifiers": [
+          "UP16 AB 4521"
+        ],
+        "appearance_only": false,
+        "mention_count": 2
+      },
+      "finding_id": "0000000000000000000000000000007c"
+    },
+    {
+      "id": "000000000000000000000000000000ac",
+      "entity_type": "vehicle",
+      "name": "black motorcycle",
+      "description": "Black motorcycle with chrome handlebar and twin round gauges; plate not visible",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "0000000000000000000000000000006a"
+    },
+    {
+      "id": "000000000000000000000000000000b2",
+      "entity_type": "vehicle",
+      "name": "black motorcycle",
+      "description": "Black motorcycle parked outside Sharma General Store",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000035"
+    },
+    {
+      "id": "000000000000000000000000000000b5",
+      "entity_type": "vehicle",
+      "name": "black motorcycle",
+      "description": "Black motorcycle parked in front of the shop at 9:30 PM",
+      "aliases": [
+        "काली मोटरसाइकिल"
+      ],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000047"
+    },
+    {
+      "id": "000000000000000000000000000000a4",
+      "entity_type": "vehicle",
+      "name": "dark motorcycle with a white and red front panel",
+      "description": "Motorcycle with dark frame, forks and wheels; a white panel with a red edge at the front; no readable plate",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000093"
+    },
+    {
+      "id": "000000000000000000000000000000a6",
+      "entity_type": "vehicle",
+      "name": "white scooter",
+      "description": "White scooter with one rider, near the camera at the start",
+      "aliases": [],
+      "attributes": {
+        "identifiers": [],
+        "appearance_only": false,
+        "mention_count": 1
+      },
+      "finding_id": "00000000000000000000000000000095"
+    }
+  ],
+  "links": [
+    {
+      "id": "000000000000000000000000000000b6",
+      "entity_id": "0000000000000000000000000000009d",
+      "target_file_id": "0000000000000000000000000000000d",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "0000000000000000000000000000007b"
+    },
+    {
+      "id": "000000000000000000000000000000b7",
+      "entity_id": "0000000000000000000000000000009d",
+      "target_file_id": "00000000000000000000000000000008",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000020"
+    },
+    {
+      "id": "000000000000000000000000000000b8",
+      "entity_id": "0000000000000000000000000000009e",
+      "target_file_id": "0000000000000000000000000000000d",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "0000000000000000000000000000007c"
+    },
+    {
+      "id": "000000000000000000000000000000b9",
+      "entity_id": "0000000000000000000000000000009e",
+      "target_file_id": "00000000000000000000000000000008",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000022"
+    },
+    {
+      "id": "000000000000000000000000000000ba",
+      "entity_id": "0000000000000000000000000000009f",
+      "target_file_id": "0000000000000000000000000000000d",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "0000000000000000000000000000007d"
+    },
+    {
+      "id": "000000000000000000000000000000bb",
+      "entity_id": "0000000000000000000000000000009f",
+      "target_file_id": "00000000000000000000000000000008",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000021"
+    },
+    {
+      "id": "000000000000000000000000000000bc",
+      "entity_id": "000000000000000000000000000000a0",
+      "target_file_id": "0000000000000000000000000000000d",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "0000000000000000000000000000007e"
+    },
+    {
+      "id": "000000000000000000000000000000bd",
+      "entity_id": "000000000000000000000000000000a0",
+      "target_file_id": "00000000000000000000000000000008",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000023"
+    },
+    {
+      "id": "000000000000000000000000000000be",
+      "entity_id": "000000000000000000000000000000a0",
+      "target_file_id": "0000000000000000000000000000000b",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000057"
+    },
+    {
+      "id": "000000000000000000000000000000bf",
+      "entity_id": "000000000000000000000000000000a0",
+      "target_file_id": "00000000000000000000000000000009",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000036"
+    },
+    {
+      "id": "000000000000000000000000000000c0",
+      "entity_id": "000000000000000000000000000000a0",
+      "target_file_id": "0000000000000000000000000000000a",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000046"
+    },
+    {
+      "id": "000000000000000000000000000000c1",
+      "entity_id": "000000000000000000000000000000a1",
+      "target_file_id": "0000000000000000000000000000000d",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "0000000000000000000000000000007f"
+    },
+    {
+      "id": "000000000000000000000000000000c2",
+      "entity_id": "000000000000000000000000000000a2",
+      "target_file_id": "0000000000000000000000000000000d",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000080"
+    },
+    {
+      "id": "000000000000000000000000000000c3",
+      "entity_id": "000000000000000000000000000000a3",
+      "target_file_id": "0000000000000000000000000000000d",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000081"
+    },
+    {
+      "id": "000000000000000000000000000000c4",
+      "entity_id": "000000000000000000000000000000a4",
+      "target_file_id": "0000000000000000000000000000000e",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000093"
+    },
+    {
+      "id": "000000000000000000000000000000c5",
+      "entity_id": "000000000000000000000000000000a5",
+      "target_file_id": "0000000000000000000000000000000e",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000094"
+    },
+    {
+      "id": "000000000000000000000000000000c6",
+      "entity_id": "000000000000000000000000000000a6",
+      "target_file_id": "0000000000000000000000000000000e",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000095"
+    },
+    {
+      "id": "000000000000000000000000000000c7",
+      "entity_id": "000000000000000000000000000000a7",
+      "target_file_id": "00000000000000000000000000000008",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000024"
+    },
+    {
+      "id": "000000000000000000000000000000c8",
+      "entity_id": "000000000000000000000000000000a7",
+      "target_file_id": "0000000000000000000000000000000a",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000045"
+    },
+    {
+      "id": "000000000000000000000000000000c9",
+      "entity_id": "000000000000000000000000000000a8",
+      "target_file_id": "0000000000000000000000000000000b",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000055"
+    },
+    {
+      "id": "000000000000000000000000000000ca",
+      "entity_id": "000000000000000000000000000000a9",
+      "target_file_id": "0000000000000000000000000000000b",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000056"
+    },
+    {
+      "id": "000000000000000000000000000000cb",
+      "entity_id": "000000000000000000000000000000aa",
+      "target_file_id": "0000000000000000000000000000000b",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000058"
+    },
+    {
+      "id": "000000000000000000000000000000cc",
+      "entity_id": "000000000000000000000000000000ab",
+      "target_file_id": "0000000000000000000000000000000b",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000059"
+    },
+    {
+      "id": "000000000000000000000000000000cd",
+      "entity_id": "000000000000000000000000000000ac",
+      "target_file_id": "0000000000000000000000000000000c",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "0000000000000000000000000000006a"
+    },
+    {
+      "id": "000000000000000000000000000000ce",
+      "entity_id": "000000000000000000000000000000ad",
+      "target_file_id": "0000000000000000000000000000000c",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "0000000000000000000000000000006b"
+    },
+    {
+      "id": "000000000000000000000000000000cf",
+      "entity_id": "000000000000000000000000000000ae",
+      "target_file_id": "0000000000000000000000000000000c",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "0000000000000000000000000000006c"
+    },
+    {
+      "id": "000000000000000000000000000000d0",
+      "entity_id": "000000000000000000000000000000af",
+      "target_file_id": "00000000000000000000000000000009",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000032"
+    },
+    {
+      "id": "000000000000000000000000000000d1",
+      "entity_id": "000000000000000000000000000000b0",
+      "target_file_id": "00000000000000000000000000000009",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000033"
+    },
+    {
+      "id": "000000000000000000000000000000d2",
+      "entity_id": "000000000000000000000000000000b1",
+      "target_file_id": "00000000000000000000000000000009",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000034"
+    },
+    {
+      "id": "000000000000000000000000000000d3",
+      "entity_id": "000000000000000000000000000000b2",
+      "target_file_id": "00000000000000000000000000000009",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000035"
+    },
+    {
+      "id": "000000000000000000000000000000d4",
+      "entity_id": "000000000000000000000000000000b3",
+      "target_file_id": "00000000000000000000000000000009",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000037"
+    },
+    {
+      "id": "000000000000000000000000000000d5",
+      "entity_id": "000000000000000000000000000000b4",
+      "target_file_id": "0000000000000000000000000000000a",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000044"
+    },
+    {
+      "id": "000000000000000000000000000000d6",
+      "entity_id": "000000000000000000000000000000b5",
+      "target_file_id": "0000000000000000000000000000000a",
+      "target_entity_id": null,
+      "relation": "mentioned_in",
+      "finding_id": "00000000000000000000000000000047"
+    },
+    {
+      "id": "000000000000000000000000000000d7",
+      "entity_id": "0000000000000000000000000000009d",
+      "target_file_id": null,
+      "target_entity_id": "0000000000000000000000000000009e",
+      "relation": "owner_of",
+      "finding_id": "00000000000000000000000000000020"
+    },
+    {
+      "id": "000000000000000000000000000000d8",
+      "entity_id": "0000000000000000000000000000009f",
+      "target_file_id": null,
+      "target_entity_id": "0000000000000000000000000000009d",
+      "relation": "phone_of",
+      "finding_id": "00000000000000000000000000000021"
+    },
+    {
+      "id": "000000000000000000000000000000d9",
+      "entity_id": "000000000000000000000000000000b0",
+      "target_file_id": null,
+      "target_entity_id": "000000000000000000000000000000af",
+      "relation": "phone_of",
+      "finding_id": "00000000000000000000000000000033"
+    },
+    {
+      "id": "000000000000000000000000000000da",
+      "entity_id": "000000000000000000000000000000b4",
+      "target_file_id": null,
+      "target_entity_id": "000000000000000000000000000000a0",
+      "relation": "owner_of",
+      "finding_id": "00000000000000000000000000000044"
+    },
+    {
+      "id": "000000000000000000000000000000db",
+      "entity_id": "0000000000000000000000000000009e",
+      "target_file_id": null,
+      "target_entity_id": "000000000000000000000000000000a0",
+      "relation": "located_at",
+      "finding_id": "00000000000000000000000000000022"
+    },
+    {
+      "id": "000000000000000000000000000000dc",
+      "entity_id": "000000000000000000000000000000b1",
+      "target_file_id": null,
+      "target_entity_id": "000000000000000000000000000000b2",
+      "relation": "seen_with",
+      "finding_id": "00000000000000000000000000000034"
+    },
+    {
+      "id": "000000000000000000000000000000dd",
+      "entity_id": "000000000000000000000000000000a8",
+      "target_file_id": null,
+      "target_entity_id": "000000000000000000000000000000a0",
+      "relation": "located_at",
+      "finding_id": "00000000000000000000000000000055"
+    },
+    {
+      "id": "000000000000000000000000000000de",
+      "entity_id": "000000000000000000000000000000a9",
+      "target_file_id": null,
+      "target_entity_id": "000000000000000000000000000000a0",
+      "relation": "located_at",
+      "finding_id": "00000000000000000000000000000056"
+    }
+  ]
+}

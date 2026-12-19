@@ -2,17 +2,20 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, BackgroundTasks, Depends
+from typing import Literal
+
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from agents import orchestrator
 from db import get_db
+from errors import api_error
 from models import Entity, EntityLink, EvidenceFile, PipelineStage
 from routers.cases import get_case_or_404
 from routers.evidence import get_file_or_404
-from schemas import EvidenceFileOut, ORM
+from schemas import CasePipelineStatus, EvidenceFileOut, NumberedTextOut, ORM, TranscriptOut
 
 router = APIRouter(tags=["pipeline"])
 
@@ -20,10 +23,11 @@ router = APIRouter(tags=["pipeline"])
 class StageOut(ORM):
     id: str
     run_id: str
-    stage: str
+    stage: Literal["extract", "entities", "timeline", "correlation", "verification"] = Field(
+        description="extract has one row per file (file_id set); the others are case-wide")
     file_id: str | None
-    status: str
-    message: str | None
+    status: Literal["pending", "running", "rate_limited", "done", "failed", "skipped"]
+    message: str | None = Field(description="Progress text, e.g. 'rate limited, retrying in 12 s'")
     error: str | None
     started_at: datetime | None
     finished_at: datetime | None
@@ -31,7 +35,8 @@ class StageOut(ORM):
 
 class PipelineStatus(BaseModel):
     case_id: str
-    running: bool
+    running: bool = Field(description="Keep polling while true")
+    status: CasePipelineStatus = Field(description="Overall: not_run | running | done | done_with_errors | failed")
     run_id: str | None
     stages: list[StageOut]
     files: list[EvidenceFileOut]
@@ -50,7 +55,7 @@ def run_pipeline(case_id: str, background: BackgroundTasks, force: bool = False,
     try:
         req = orchestrator.start_run(db, case_id, force=force)
     except orchestrator.PipelineBusy as e:
-        raise HTTPException(status_code=409, detail=str(e)) from e
+        raise api_error(409, "pipeline_running", str(e)) from e
     background.add_task(orchestrator.execute, req)
     return RunStarted(case_id=case_id, run_id=req.run_id, force=force)
 
@@ -66,7 +71,11 @@ def pipeline_status(case_id: str, db: Session = Depends(get_db)):
     stages = sorted(stages, key=lambda s: (order.get(s.stage, 9), s.started_at or s.updated_at))
     files = db.scalars(select(EvidenceFile).where(EvidenceFile.case_id == case_id)
                        .order_by(EvidenceFile.uploaded_at)).all()
-    return PipelineStatus(case_id=case_id, running=orchestrator.is_running(case_id), run_id=run_id,
+    from views import case_pipeline_status
+
+    running = orchestrator.is_running(case_id)
+    return PipelineStatus(case_id=case_id, running=running, run_id=run_id,
+                          status=case_pipeline_status(db, case_id, running),
                           stages=[StageOut.model_validate(s) for s in stages],
                           files=[EvidenceFileOut.model_validate(f) for f in files])
 
@@ -104,7 +113,7 @@ def list_entities(case_id: str, db: Session = Depends(get_db)):
                        links=[EntityLinkOut.model_validate(l) for l in links])
 
 
-@router.get("/cases/{case_id}/files/{file_id}/text")
+@router.get("/cases/{case_id}/files/{file_id}/text", response_model=NumberedTextOut)
 def processed_text(case_id: str, file_id: str, db: Session = Depends(get_db)):
     """The numbered text the document agent saw (what page/line citations refer to)."""
     from config import settings
@@ -112,13 +121,13 @@ def processed_text(case_id: str, file_id: str, db: Session = Depends(get_db)):
 
     ef = get_file_or_404(db, case_id, file_id)
     if ef.type != "document":
-        raise HTTPException(status_code=400, detail="Numbered text is only available for documents")
+        raise api_error(400, "wrong_file_type", "Numbered text is only available for documents")
     src = load_source(ef, settings.processed_dir)
     return {"file_id": ef.id, "filename": ef.filename, "method": src.method, "has_text_layer": src.has_text_layer,
             "pages": src.pages}
 
 
-@router.get("/cases/{case_id}/files/{file_id}/transcript")
+@router.get("/cases/{case_id}/files/{file_id}/transcript", response_model=TranscriptOut)
 def transcript(case_id: str, file_id: str, db: Session = Depends(get_db)):
     """The timestamped transcript the audio agent produced (what audio citations refer to)."""
     import json
@@ -128,10 +137,13 @@ def transcript(case_id: str, file_id: str, db: Session = Depends(get_db)):
 
     ef = get_file_or_404(db, case_id, file_id)
     if ef.type != "audio":
-        raise HTTPException(status_code=400, detail="Transcripts are only available for audio files")
+        raise api_error(400, "wrong_file_type", "Transcripts are only available for audio files")
     path = processed_path(settings.processed_dir, case_id, ef.id, "audio.json")
     if not path.exists():
-        raise HTTPException(status_code=404, detail="No transcript yet: run the pipeline for this case")
+        raise api_error(404, "not_available", "No transcript yet: run the pipeline for this case")
     data = json.loads(path.read_text(encoding="utf-8"))
-    return {"file_id": ef.id, "filename": ef.filename, "language": data.get("language"),
-            "transcript": data.get("transcript", [])}
+    from agents.common import parse_media_time
+
+    segs = [{**seg, "start_seconds": parse_media_time(seg.get("start")),
+             "end_seconds": parse_media_time(seg.get("end"))} for seg in data.get("transcript", [])]
+    return {"file_id": ef.id, "filename": ef.filename, "language": data.get("language"), "transcript": segs}

@@ -1,0 +1,90 @@
+{
+  "id": "000000000000000000000000000000e2",
+  "case_id": "00000000000000000000000000000007",
+  "finding_type": "link",
+  "text": "Possibly the red synthetic fabric found on the shutter railing (Exhibit B) is from the red cloth tied to the handlebar in the owner's photo.",
+  "kind": "inference",
+  "certainty": null,
+  "confidence": 0.4,
+  "verification_status": "unverified",
+  "officer_decision": "pending",
+  "decision": null,
+  "raw_time": null,
+  "time_basis": null,
+  "media_offset_seconds": null,
+  "event_time": null,
+  "time_approximate": false,
+  "polarity": null,
+  "procedural": false,
+  "produced_by": "correlation",
+  "extra": {
+    "link_type": "same_object",
+    "item_ids": [
+      "X6",
+      "X5"
+    ],
+    "items": [
+      "Red synthetic fabric piece (Exhibit B)",
+      "red cloth tied to the handlebar"
+    ],
+    "entity_ids": [
+      "000000000000000000000000000000a9",
+      "000000000000000000000000000000ae"
+    ],
+    "source_finding_ids": [],
+    "consistent_points": [
+      "both are red cloth or fabric",
+      "the cloth in the photo is frayed"
+    ],
+    "inconsistent_points": [
+      "the photo cannot show whether the cloth is synthetic"
+    ],
+    "claims": [
+      "Object: Red synthetic fabric piece (Exhibit B) (Found on shutter railing about 1 metre above ground)",
+      "Object: red cloth tied to the handlebar (Frayed dark red cloth tied to the right side of the handlebar clamp)"
+    ]
+  },
+  "created_at": "2026-12-19T18:46:42.609205Z",
+  "citations": [
+    {
+      "id": "000000000000000000000000000000eb",
+      "file_id": "0000000000000000000000000000000b",
+      "filename": "inspection_report.txt",
+      "file_type": "document",
+      "location": "p1 L17",
+      "locator": {
+        "kind": "text",
+        "page": 1,
+        "line_start": 17,
+        "line_end": 17,
+        "start_seconds": null,
+        "end_seconds": null,
+        "region": null
+      },
+      "quoted_snippet": "and marked as Exhibit B.",
+      "verification_status": "verified",
+      "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+      "claim": "Object: Red synthetic fabric piece (Exhibit B) (Found on shutter railing about 1 metre above ground)"
+    },
+    {
+      "id": "000000000000000000000000000000ec",
+      "file_id": "0000000000000000000000000000000c",
+      "filename": "owner_photo_motorcycle.jpg",
+      "file_type": "image",
+      "location": "image: centre-right",
+      "locator": {
+        "kind": "image",
+        "page": null,
+        "line_start": null,
+        "line_end": null,
+        "start_seconds": null,
+        "end_seconds": null,
+        "region": "centre-right"
+      },
+      "quoted_snippet": "",
+      "verification_status": "unverified",
+      "verification_note": "Media not re-checked; verify by viewing the cited position",
+      "claim": "Object: red cloth tied to the handlebar (Frayed dark red cloth tied to the right side of the handlebar clamp)"
+    }
+  ]
+}

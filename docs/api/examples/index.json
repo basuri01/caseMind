@@ -1,0 +1,266 @@
+[
+  {
+    "file": "decision.json",
+    "method": "post",
+    "path": "/cases/{case_id}/findings/{finding_id}/decision",
+    "url": "/cases/00000000000000000000000000000007/findings/000000000000000000000000000000df/decision",
+    "status": 200,
+    "description": "Officer approves a finding (audited); returns the updated finding"
+  },
+  {
+    "file": "health.json",
+    "method": "get",
+    "path": "/health",
+    "url": "/health",
+    "status": 200,
+    "description": "Liveness check"
+  },
+  {
+    "file": "system_status.json",
+    "method": "get",
+    "path": "/system/status",
+    "url": "/system/status",
+    "status": 200,
+    "description": "Mock mode, models, cache and today's API usage"
+  },
+  {
+    "file": "cases_list.json",
+    "method": "get",
+    "path": "/cases",
+    "url": "/cases",
+    "status": 200,
+    "description": "All cases, newest first"
+  },
+  {
+    "file": "case_get.json",
+    "method": "get",
+    "path": "/cases/{case_id}",
+    "url": "/cases/00000000000000000000000000000007",
+    "status": 200,
+    "description": "One case with counts and pipeline_status"
+  },
+  {
+    "file": "case_audit.json",
+    "method": "get",
+    "path": "/cases/{case_id}/audit",
+    "url": "/cases/00000000000000000000000000000007/audit?limit=15",
+    "status": 200,
+    "description": "Audit log, newest first"
+  },
+  {
+    "file": "files_list.json",
+    "method": "get",
+    "path": "/cases/{case_id}/files",
+    "url": "/cases/00000000000000000000000000000007/files",
+    "status": 200,
+    "description": "Evidence files with SHA-256 and status"
+  },
+  {
+    "file": "file_get.json",
+    "method": "get",
+    "path": "/cases/{case_id}/files/{file_id}",
+    "url": "/cases/00000000000000000000000000000007/files/0000000000000000000000000000000e",
+    "status": 200,
+    "description": "One file: per-file processing status"
+  },
+  {
+    "file": "file_text.json",
+    "method": "get",
+    "path": "/cases/{case_id}/files/{file_id}/text",
+    "url": "/cases/00000000000000000000000000000007/files/0000000000000000000000000000000a/text",
+    "status": 200,
+    "description": "Numbered text of a document (what 'p1 L11' citations refer to); Hindi example"
+  },
+  {
+    "file": "file_transcript.json",
+    "method": "get",
+    "path": "/cases/{case_id}/files/{file_id}/transcript",
+    "url": "/cases/00000000000000000000000000000007/files/0000000000000000000000000000000d/transcript",
+    "status": 200,
+    "description": "Timestamped transcript of an audio file"
+  },
+  {
+    "file": "pipeline_status.json",
+    "method": "get",
+    "path": "/cases/{case_id}/pipeline/status",
+    "url": "/cases/00000000000000000000000000000007/pipeline/status",
+    "status": 200,
+    "description": "Pipeline status after a finished run"
+  },
+  {
+    "file": "findings_list.json",
+    "method": "get",
+    "path": "/cases/{case_id}/findings",
+    "url": "/cases/00000000000000000000000000000007/findings",
+    "status": 200,
+    "description": "Every finding with citations"
+  },
+  {
+    "file": "findings_contradictions.json",
+    "method": "get",
+    "path": "/cases/{case_id}/findings",
+    "url": "/cases/00000000000000000000000000000007/findings?finding_type=contradiction",
+    "status": 200,
+    "description": "Findings filtered by type"
+  },
+  {
+    "file": "finding_get.json",
+    "method": "get",
+    "path": "/cases/{case_id}/findings/{finding_id}",
+    "url": "/cases/00000000000000000000000000000007/findings/000000000000000000000000000000df",
+    "status": 200,
+    "description": "One finding (a contradiction with two citations and an officer decision)"
+  },
+  {
+    "file": "timeline.json",
+    "method": "get",
+    "path": "/cases/{case_id}/timeline",
+    "url": "/cases/00000000000000000000000000000007/timeline",
+    "status": 200,
+    "description": "Timeline, procedural events hidden"
+  },
+  {
+    "file": "timeline_with_procedural.json",
+    "method": "get",
+    "path": "/cases/{case_id}/timeline",
+    "url": "/cases/00000000000000000000000000000007/timeline?include_procedural=true",
+    "status": 200,
+    "description": "Timeline including procedural events"
+  },
+  {
+    "file": "correlation.json",
+    "method": "get",
+    "path": "/cases/{case_id}/correlation",
+    "url": "/cases/00000000000000000000000000000007/correlation",
+    "status": 200,
+    "description": "Contradictions, gaps and possible links"
+  },
+  {
+    "file": "graph.json",
+    "method": "get",
+    "path": "/cases/{case_id}/graph",
+    "url": "/cases/00000000000000000000000000000007/graph",
+    "status": 200,
+    "description": "Graph nodes and edges"
+  },
+  {
+    "file": "entities.json",
+    "method": "get",
+    "path": "/cases/{case_id}/entities",
+    "url": "/cases/00000000000000000000000000000007/entities",
+    "status": 200,
+    "description": "Merged entities and their links"
+  },
+  {
+    "file": "verify_integrity.json",
+    "method": "post",
+    "path": "/cases/{case_id}/verify-integrity",
+    "url": "/cases/00000000000000000000000000000007/verify-integrity",
+    "status": 200,
+    "description": "Re-hash every original"
+  },
+  {
+    "file": "finding_verify.json",
+    "method": "post",
+    "path": "/cases/{case_id}/findings/{finding_id}/verify",
+    "url": "/cases/00000000000000000000000000000007/findings/000000000000000000000000000000e2/verify?media=false",
+    "status": 200,
+    "description": "Re-check one finding's citations (no API)"
+  },
+  {
+    "file": "case_create.json",
+    "method": "post",
+    "path": "/cases",
+    "url": "/cases",
+    "status": 201,
+    "description": "Create a case"
+  },
+  {
+    "file": "files_upload.json",
+    "method": "post",
+    "path": "/cases/{case_id}/files",
+    "url": "/cases/000000000000000000000000000000f6/files",
+    "status": 201,
+    "description": "Upload files (multipart, field 'files')"
+  },
+  {
+    "file": "clock_offset.json",
+    "method": "patch",
+    "path": "/cases/{case_id}/files/{file_id}/clock-offset",
+    "url": "/cases/000000000000000000000000000000f6/files/000000000000000000000000000000f8/clock-offset",
+    "status": 200,
+    "description": "Set a file's clock offset"
+  },
+  {
+    "file": "pipeline_status_running.json",
+    "method": "get",
+    "path": "/cases/{case_id}/pipeline/status",
+    "url": "/cases/000000000000000000000000000000f6/pipeline/status",
+    "status": 200,
+    "description": "Pipeline status while running, with a rate-limited file"
+  },
+  {
+    "file": "error_409_pipeline_running.json",
+    "method": "post",
+    "path": "/cases/{case_id}/pipeline/run",
+    "url": "/cases/000000000000000000000000000000f6/pipeline/run",
+    "status": 409,
+    "description": "Error: a run is already in progress"
+  },
+  {
+    "file": "pipeline_run.json",
+    "method": "post",
+    "path": "/cases/{case_id}/pipeline/run",
+    "url": "/cases/000000000000000000000000000000f6/pipeline/run?force=false",
+    "status": 202,
+    "description": "Start a run (202; then poll status)"
+  },
+  {
+    "file": "error_404.json",
+    "method": "get",
+    "path": "/cases/{case_id}",
+    "url": "/cases/doesnotexist",
+    "status": 404,
+    "description": "Error: unknown case"
+  },
+  {
+    "file": "error_409_duplicate.json",
+    "method": "post",
+    "path": "/cases/{case_id}/files",
+    "url": "/cases/000000000000000000000000000000f6/files",
+    "status": 409,
+    "description": "Error: same content already uploaded"
+  },
+  {
+    "file": "error_415.json",
+    "method": "post",
+    "path": "/cases/{case_id}/files",
+    "url": "/cases/000000000000000000000000000000f6/files",
+    "status": 415,
+    "description": "Error: unsupported file type"
+  },
+  {
+    "file": "error_413.json",
+    "method": "post",
+    "path": "/cases/{case_id}/files",
+    "url": "/cases/000000000000000000000000000000f6/files",
+    "status": 413,
+    "description": "Error: file too large (MAX_UPLOAD_MB)"
+  },
+  {
+    "file": "error_422.json",
+    "method": "post",
+    "path": "/cases",
+    "url": "/cases",
+    "status": 422,
+    "description": "Error: invalid request body"
+  },
+  {
+    "file": "error_400_wrong_file_type.json",
+    "method": "get",
+    "path": "/cases/{case_id}/files/{file_id}/transcript",
+    "url": "/cases/00000000000000000000000000000007/files/0000000000000000000000000000000e/transcript",
+    "status": 400,
+    "description": "Error: transcript of a non-audio file"
+  }
+]

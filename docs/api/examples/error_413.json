@@ -1,0 +1,11 @@
+{
+  "error": {
+    "status": 413,
+    "code": "file_too_large",
+    "message": "big.txt: File exceeds the upload limit of 0 MB",
+    "details": {
+      "filename": "big.txt",
+      "max_upload_mb": 0
+    }
+  }
+}

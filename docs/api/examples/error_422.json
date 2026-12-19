@@ -1,0 +1,14 @@
+{
+  "error": {
+    "status": 422,
+    "code": "validation_error",
+    "message": "body.title: String should have at least 1 character",
+    "details": [
+      {
+        "location": "body.title",
+        "message": "String should have at least 1 character",
+        "type": "string_too_short"
+      }
+    ]
+  }
+}

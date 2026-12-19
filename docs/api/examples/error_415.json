@@ -1,0 +1,10 @@
+{
+  "error": {
+    "status": 415,
+    "code": "unsupported_file_type",
+    "message": "tool.exe: Unsupported file type '.exe'. Supported: .3gp, .aac, .aiff, .avi, .flac, .flv, .heic, .heif, .jpeg, .jpg, .m4a, .md, .mkv, .mov, .mp3, .mp4, .mpeg, .mpg, .ogg, .pdf, .png, .txt, .wav, .webm, .webp, .wmv",
+    "details": {
+      "filename": "tool.exe"
+    }
+  }
+}

@@ -2,10 +2,11 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from pydantic import BaseModel
 
 from config import settings
+from errors import api_error
 from gemini_client import GeminiError, get_client
 from schemas import ModelUsage, SystemStatus
 from usage import quota_day, usage_for_day
@@ -51,5 +52,5 @@ def gemini_check(tier: Literal["standard", "heavy"] = "standard"):
             force=True, tier=tier,
         )
     except GeminiError as e:
-        raise HTTPException(status_code=502, detail={"kind": e.kind, "message": e.message, "model": model}) from e
+        raise api_error(502, "upstream_error", e.message, {"kind": e.kind, "model": model}) from e
     return {"mock": settings.mock_gemini, "tier": tier, "model": model or None, "response": r.model_dump()}

@@ -1,0 +1,8 @@
+{
+  "error": {
+    "status": 400,
+    "code": "wrong_file_type",
+    "message": "Transcripts are only available for audio files",
+    "details": null
+  }
+}

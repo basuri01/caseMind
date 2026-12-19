@@ -143,6 +143,21 @@ def _decision_key(f: Finding) -> tuple:
     return f.finding_type, re.sub(r"\s+", " ", f.text.strip().casefold()), loc
 
 
+def _decisions_of(old: list[Finding]) -> dict[tuple, tuple[str, str]]:
+    """key -> (decision, id of the finding it was made on) for findings the officer decided."""
+    return {_decision_key(o): (o.officer_decision, (o.extra or {}).get("decision_from") or o.id)
+            for o in old if o.officer_decision != "pending"}
+
+
+def _carry_decision(nf: Finding, decisions: dict[tuple, tuple[str, str]]) -> bool:
+    d = decisions.get(_decision_key(nf))
+    if not d:
+        return False
+    nf.officer_decision = d[0]
+    nf.extra = {**(nf.extra or {}), "decision_from": d[1]}  # audit entries are on the original id
+    return True
+
+
 def _process_file(req: RunRequest, file_id: str, client: GeminiClient) -> None:
     with SessionLocal() as db:
         f = db.get(EvidenceFile, file_id)
@@ -190,17 +205,12 @@ def _process_file(req: RunRequest, file_id: str, client: GeminiClient) -> None:
                 Finding.case_id == req.case_id, Finding.produced_by == agent_name, FindingCitation.file_id == f.id
             ).options(selectinload(Finding.citations))
         ).unique().all()
-        decisions = {_decision_key(o): o.officer_decision for o in old if o.officer_decision != "pending"}
+        decisions = _decisions_of(old)
         for o in old:
             db.delete(o)
         db.flush()
-        carried = 0
-        for nf in new_findings:
-            d = decisions.get(_decision_key(nf))
-            if d:
-                nf.officer_decision = d
-                carried += 1
-            db.add(nf)
+        carried = sum(_carry_decision(nf, decisions) for nf in new_findings)
+        db.add_all(new_findings)
         st = _stage(db, req.run_id, "extract", file_id)
         st.status, st.finished_at = "done", utcnow()
         st.message = (f"{len(new_findings)} findings" + (f", {carried} officer decisions carried over" if carried else ""))
@@ -332,16 +342,12 @@ def _replace_derived(db: Session, case_id: str, new: list[Finding]) -> int:
     """Replace the case's previous correlation findings, carrying over officer decisions. Returns carried count."""
     old = db.scalars(select(Finding).where(Finding.case_id == case_id, Finding.produced_by == correlation.AGENT)
                      .options(selectinload(Finding.citations))).all()
-    decisions = {_decision_key(o): o.officer_decision for o in old if o.officer_decision != "pending"}
+    decisions = _decisions_of(old)
     for o in old:
         db.delete(o)
     db.flush()
-    carried = 0
-    for nf in new:
-        d = decisions.get(_decision_key(nf))
-        if d:
-            nf.officer_decision, carried = d, carried + 1
-        db.add(nf)
+    carried = sum(_carry_decision(nf, decisions) for nf in new)
+    db.add_all(new)
     return carried
 
 

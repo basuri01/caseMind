@@ -1,0 +1,187 @@
+{
+  "file_id": "0000000000000000000000000000000d",
+  "filename": "call_recording.mp3",
+  "language": "Hindi with English words",
+  "transcript": [
+    {
+      "start": "00:00",
+      "end": "00:03",
+      "start_seconds": 0.0,
+      "end_seconds": 3.0,
+      "speaker": "Operator",
+      "language": "Hindi + English",
+      "text": "112 emergency, बताइए क्या समस्या है?",
+      "text_en": "112 emergency, tell me what the problem is.",
+      "values": [
+        {
+          "spoken": "112",
+          "kind": "number",
+          "normalised": "112",
+          "in_text": true
+        }
+      ]
+    },
+    {
+      "start": "00:03",
+      "end": "00:08",
+      "start_seconds": 3.0,
+      "end_seconds": 8.0,
+      "speaker": "Caller (says his name is Rahul Verma)",
+      "language": "Hindi + English",
+      "text": "Hello, मेरा नाम राहुल वर्मा है। मेरी bike चोरी हो गई है, Market Road, Sector 18 पे।",
+      "text_en": "Hello, my name is Rahul Verma. My bike has been stolen, on Market Road, Sector 18.",
+      "values": [
+        {
+          "spoken": "Sector 18",
+          "kind": "number",
+          "normalised": "18",
+          "in_text": true
+        }
+      ]
+    },
+    {
+      "start": "00:09",
+      "end": "00:10",
+      "start_seconds": 9.0,
+      "end_seconds": 10.0,
+      "speaker": "Operator",
+      "language": "Hindi",
+      "text": "कौन सी गाड़ी है? नंबर बताइए।",
+      "text_en": "Which vehicle is it? Tell me the number.",
+      "values": []
+    },
+    {
+      "start": "00:11",
+      "end": "00:15",
+      "start_seconds": 11.0,
+      "end_seconds": 15.0,
+      "speaker": "Caller (says his name is Rahul Verma)",
+      "language": "Hindi + English",
+      "text": "Hero Splendor, काले रंग की। नंबर है UP16 AB 4521।",
+      "text_en": "Hero Splendor, black. The number is UP16 AB 4521.",
+      "values": [
+        {
+          "spoken": "UP16 AB 4521",
+          "kind": "registration",
+          "normalised": "UP16 AB 4521",
+          "in_text": true
+        }
+      ]
+    },
+    {
+      "start": "00:15",
+      "end": "00:17",
+      "start_seconds": 15.0,
+      "end_seconds": 17.0,
+      "speaker": "Operator",
+      "language": "Hindi",
+      "text": "आपने गाड़ी कितने बजे खड़ी की थी?",
+      "text_en": "What time did you park the vehicle?",
+      "values": []
+    },
+    {
+      "start": "00:17",
+      "end": "00:24",
+      "start_seconds": 17.0,
+      "end_seconds": 24.0,
+      "speaker": "Caller (says his name is Rahul Verma)",
+      "language": "Hindi + English",
+      "text": "लगभग नौ बजे, Sharma General Store के बाहर। Steering lock लगाया था। मैं सवा दस बजे वापस आया तो bike नहीं थी।",
+      "text_en": "At about nine o'clock, outside Sharma General Store. I had put the steering lock on. When I came back at a quarter past ten the bike was not there.",
+      "values": [
+        {
+          "spoken": "लगभग नौ बजे",
+          "kind": "time",
+          "normalised": "21:00",
+          "in_text": true
+        },
+        {
+          "spoken": "सवा दस बजे",
+          "kind": "time",
+          "normalised": "22:15",
+          "in_text": true
+        }
+      ]
+    },
+    {
+      "start": "00:24",
+      "end": "00:25",
+      "start_seconds": 24.0,
+      "end_seconds": 25.0,
+      "speaker": "Operator",
+      "language": "Hindi",
+      "text": "किसी ने कुछ देखा?",
+      "text_en": "Did anyone see anything?",
+      "values": []
+    },
+    {
+      "start": "00:26",
+      "end": "00:30",
+      "start_seconds": 26.0,
+      "end_seconds": 30.0,
+      "speaker": "Caller (says his name is Rahul Verma)",
+      "language": "Hindi + English",
+      "text": "पता नहीं। पर वहाँ पास में petrol pump है, उसका camera शायद सड़क की तरफ है।",
+      "text_en": "I don't know. But there is a petrol pump nearby; its camera probably faces the road.",
+      "values": []
+    },
+    {
+      "start": "00:30",
+      "end": "00:32",
+      "start_seconds": 30.0,
+      "end_seconds": 32.0,
+      "speaker": "Operator",
+      "language": "Hindi",
+      "text": "ठीक है, आपका मोबाइल नंबर?",
+      "text_en": "Okay, your mobile number?",
+      "values": []
+    },
+    {
+      "start": "00:33",
+      "end": "00:36",
+      "start_seconds": 33.0,
+      "end_seconds": 36.0,
+      "speaker": "Caller (says his name is Rahul Verma)",
+      "language": "Hindi",
+      "text": "98756 43210।",
+      "text_en": "98756 43210.",
+      "values": [
+        {
+          "spoken": "98756 43210",
+          "kind": "phone",
+          "normalised": "9875643210",
+          "in_text": true
+        }
+      ]
+    },
+    {
+      "start": "00:36",
+      "end": "00:41",
+      "start_seconds": 36.0,
+      "end_seconds": 41.0,
+      "speaker": "Operator",
+      "language": "Hindi + English",
+      "text": "PCR vehicle भेज रहे हैं। आप Sector 20 थाने जाकर FIR दर्ज करवा दीजिए।",
+      "text_en": "We are sending a PCR vehicle. Please go to the Sector 20 police station and register an FIR.",
+      "values": [
+        {
+          "spoken": "Sector 20",
+          "kind": "number",
+          "normalised": "20",
+          "in_text": true
+        }
+      ]
+    },
+    {
+      "start": "00:41",
+      "end": "00:42",
+      "start_seconds": 41.0,
+      "end_seconds": 42.0,
+      "speaker": "Caller (says his name is Rahul Verma)",
+      "language": "English",
+      "text": "Thank you.",
+      "text_en": "Thank you.",
+      "values": []
+    }
+  ]
+}

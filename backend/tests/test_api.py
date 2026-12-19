@@ -56,9 +56,11 @@ def test_duplicate_and_unsupported_upload(client):
     data = b"same bytes"
     assert client.post(f"/cases/{c['id']}/files", files=[("files", ("a.txt", data, "text/plain"))]).status_code == 201
     r = client.post(f"/cases/{c['id']}/files", files=[("files", ("b.txt", data, "text/plain"))])
-    assert r.status_code == 409 and "a.txt" in r.json()["detail"]
+    err = r.json()["error"]
+    assert r.status_code == 409 and err["code"] == "duplicate_file" and "a.txt" in err["message"]
+    assert err["details"]["existing_filename"] == "a.txt"
     r = client.post(f"/cases/{c['id']}/files", files=[("files", ("x.exe", b"MZ", "application/octet-stream"))])
-    assert r.status_code == 415
+    assert r.status_code == 415 and r.json()["error"]["code"] == "unsupported_file_type"
 
 
 def test_verify_integrity_detects_tampering(client, db):

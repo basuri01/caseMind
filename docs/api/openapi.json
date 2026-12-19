@@ -1,0 +1,4520 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CaseMind AI",
+    "description": "Investigative assistance only. Findings require officer verification.",
+    "version": "0.5.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/system/status": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Status",
+        "operationId": "status_system_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemStatus"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/system/gemini-check": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Gemini Check",
+        "description": "One tiny structured Gemini call (cache bypassed) to confirm the key and model work.\n\ntier=standard checks GEMINI_MODEL, tier=heavy checks GEMINI_MODEL_HEAVY.",
+        "operationId": "gemini_check_system_gemini_check_post",
+        "parameters": [
+          {
+            "name": "tier",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "standard",
+                "heavy"
+              ],
+              "type": "string",
+              "default": "standard",
+              "title": "Tier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "List Cases",
+        "operationId": "list_cases_cases_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Cases Cases Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Create Case",
+        "operationId": "create_case_cases_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Get Case",
+        "operationId": "get_case_cases__case_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Update Case",
+        "operationId": "update_case_cases__case_id__patch",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/audit": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Case Audit",
+        "operationId": "case_audit_cases__case_id__audit_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 500,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditOut"
+                  },
+                  "title": "Response Case Audit Cases  Case Id  Audit Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/files": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "List Files",
+        "operationId": "list_files_cases__case_id__files_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EvidenceFileOut"
+                  },
+                  "title": "Response List Files Cases  Case Id  Files Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Upload Files",
+        "description": "Upload one or more evidence files. Each is hashed (SHA-256) while streaming to write-once storage.",
+        "operationId": "upload_files_cases__case_id__files_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_files_cases__case_id__files_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EvidenceFileOut"
+                  },
+                  "title": "Response Upload Files Cases  Case Id  Files Post"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/files/{file_id}": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Get File",
+        "operationId": "get_file_cases__case_id__files__file_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceFileOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/files/{file_id}/content": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "View File Content",
+        "description": "Stream the original evidence file, unchanged. Supports HTTP Range (206 Partial Content), so audio/video\nplayers can seek. download=true sends Content-Disposition: attachment. A view is audited once per opening\n(requests without Range or starting at byte 0), not for every seek.",
+        "operationId": "view_file_content_cases__case_id__files__file_id__content_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Id"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Download"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The original file bytes",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Partial content (HTTP Range request)"
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/files/{file_id}/clock-offset": {
+      "patch": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Set Clock Offset",
+        "operationId": "set_clock_offset_cases__case_id__files__file_id__clock_offset_patch",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockOffsetUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceFileOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/verify-integrity": {
+      "post": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Verify Integrity",
+        "description": "Re-hash every stored original and compare with the hash saved at upload.",
+        "operationId": "verify_integrity_cases__case_id__verify_integrity_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/findings": {
+      "get": {
+        "tags": [
+          "findings"
+        ],
+        "summary": "List Findings",
+        "description": "All findings with all their citations. include_procedural=false hides record-keeping events\n(reading/signing a statement).",
+        "operationId": "list_findings_cases__case_id__findings_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "finding_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "event",
+                    "entity",
+                    "contradiction",
+                    "gap",
+                    "link"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Finding Type"
+            }
+          },
+          {
+            "name": "include_procedural",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Include Procedural"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FindingOut"
+                  },
+                  "title": "Response List Findings Cases  Case Id  Findings Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/findings/{finding_id}": {
+      "get": {
+        "tags": [
+          "findings"
+        ],
+        "summary": "Get Finding",
+        "operationId": "get_finding_cases__case_id__findings__finding_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "finding_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Finding Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/findings/{finding_id}/decision": {
+      "post": {
+        "tags": [
+          "findings"
+        ],
+        "summary": "Decide",
+        "description": "Officer approves/rejects a finding (or resets it to pending). Always audited.",
+        "operationId": "decide_cases__case_id__findings__finding_id__decision_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "finding_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Finding Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/timeline": {
+      "get": {
+        "tags": [
+          "findings"
+        ],
+        "summary": "Get Timeline",
+        "description": "One sorted timeline across all files (clock offsets applied) + untimed events.\nProcedural events (reading/signing a statement) are hidden unless include_procedural=true.",
+        "operationId": "get_timeline_cases__case_id__timeline_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "include_procedural",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Procedural"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/correlation": {
+      "get": {
+        "tags": [
+          "findings"
+        ],
+        "summary": "Get Correlation",
+        "description": "Contradictions, gaps and possible links (each with all citations), plus which mentioned evidence was\nmatched to an uploaded file and which references can never be gaps.",
+        "operationId": "get_correlation_cases__case_id__correlation_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelationOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/findings/{finding_id}/verify": {
+      "post": {
+        "tags": [
+          "findings"
+        ],
+        "summary": "Verify Finding",
+        "description": "Officer asks to (re)verify one finding's citations. Text: snippet checker. Audio: transcript check.\nmedia=true also re-queries the model with each cited audio/video/image file (1 request per file).",
+        "operationId": "verify_finding_cases__case_id__findings__finding_id__verify_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "finding_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Finding Id"
+            }
+          },
+          {
+            "name": "media",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Media"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/graph": {
+      "get": {
+        "tags": [
+          "graph"
+        ],
+        "summary": "Get Graph",
+        "description": "Evidence + entity nodes and their edges, UI-neutral (no positions or colours).\nedge_type: mentioned_in (entity -> file), relation (entity -> entity, label = predicate),\ncontradiction (file <-> file, from a contradiction finding), possible_link (between entities, or files when\nthe link is between events; from a link finding; an inference, never a merge).",
+        "operationId": "get_graph_cases__case_id__graph_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/pipeline/run": {
+      "post": {
+        "tags": [
+          "pipeline"
+        ],
+        "summary": "Run Pipeline",
+        "description": "Start processing every file in the case. force=true bypasses the Gemini response cache.",
+        "operationId": "run_pipeline_cases__case_id__pipeline_run_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Force"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunStarted"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/pipeline/status": {
+      "get": {
+        "tags": [
+          "pipeline"
+        ],
+        "summary": "Pipeline Status",
+        "operationId": "pipeline_status_cases__case_id__pipeline_status_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineStatus"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/entities": {
+      "get": {
+        "tags": [
+          "pipeline"
+        ],
+        "summary": "List Entities",
+        "operationId": "list_entities_cases__case_id__entities_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityGraph"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/files/{file_id}/text": {
+      "get": {
+        "tags": [
+          "pipeline"
+        ],
+        "summary": "Processed Text",
+        "description": "The numbered text the document agent saw (what page/line citations refer to).",
+        "operationId": "processed_text_cases__case_id__files__file_id__text_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberedTextOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/files/{file_id}/transcript": {
+      "get": {
+        "tags": [
+          "pipeline"
+        ],
+        "summary": "Transcript",
+        "description": "The timestamped transcript the audio agent produced (what audio citations refer to).",
+        "operationId": "transcript_cases__case_id__files__file_id__transcript_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuditOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "target_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Type"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "case_id",
+          "actor",
+          "action",
+          "target_type",
+          "target_id",
+          "details"
+        ],
+        "title": "AuditOut"
+      },
+      "Body_upload_files_cases__case_id__files_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "type": "string",
+              "format": "binary",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "Body_upload_files_cases__case_id__files_post"
+      },
+      "CaseCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "incident_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Date"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "default": "Asia/Kolkata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "CaseCreate"
+      },
+      "CaseOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "incident_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Date"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "file_count": {
+            "type": "integer",
+            "title": "File Count",
+            "default": 0
+          },
+          "finding_count": {
+            "type": "integer",
+            "title": "Finding Count",
+            "default": 0
+          },
+          "pipeline_status": {
+            "type": "string",
+            "enum": [
+              "not_run",
+              "running",
+              "done",
+              "done_with_errors",
+              "failed"
+            ],
+            "title": "Pipeline Status",
+            "description": "Latest pipeline run: not_run | running | done | done_with_errors | failed",
+            "default": "not_run"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "incident_date",
+          "timezone",
+          "created_at"
+        ],
+        "title": "CaseOut"
+      },
+      "CaseUpdate": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "incident_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Date"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          }
+        },
+        "type": "object",
+        "title": "CaseUpdate"
+      },
+      "CitationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "file_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "document",
+                  "image",
+                  "audio",
+                  "video"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Type"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location",
+            "description": "Human-readable location: 'p1 L12-13', 'audio 00:17-00:19', 'video 00:03-00:04', 'image: centre'"
+          },
+          "locator": {
+            "$ref": "#/components/schemas/Locator"
+          },
+          "quoted_snippet": {
+            "type": "string",
+            "title": "Quoted Snippet",
+            "description": "Exact quote from the source (empty for images and video)"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "unverified",
+              "failed"
+            ],
+            "title": "Verification Status"
+          },
+          "verification_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Note"
+          },
+          "claim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim",
+            "description": "For contradictions/gaps/links: what this source says"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "file_id",
+          "location",
+          "locator",
+          "quoted_snippet",
+          "verification_status",
+          "verification_note"
+        ],
+        "title": "CitationOut"
+      },
+      "ClockOffsetUpdate": {
+        "properties": {
+          "clock_offset_seconds": {
+            "type": "integer",
+            "maximum": 604800.0,
+            "minimum": -604800.0,
+            "title": "Clock Offset Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clock_offset_seconds"
+        ],
+        "title": "ClockOffsetUpdate"
+      },
+      "ContradictionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "finding_type": {
+            "type": "string",
+            "enum": [
+              "event",
+              "entity",
+              "contradiction",
+              "gap",
+              "link"
+            ],
+            "title": "Finding Type"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "observation",
+              "inference"
+            ],
+            "title": "Kind"
+          },
+          "certainty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "paraphrase",
+                  "inferred"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certainty",
+            "description": "direct | paraphrase | inferred (when known)"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "unverified",
+              "failed"
+            ],
+            "title": "Verification Status"
+          },
+          "officer_decision": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Officer Decision"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionInfo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who/when of the latest officer decision"
+          },
+          "raw_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Time"
+          },
+          "time_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "wall_clock",
+                  "media_offset",
+                  "on_screen_clock"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Basis"
+          },
+          "media_offset_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Offset Seconds"
+          },
+          "event_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Time"
+          },
+          "time_approximate": {
+            "type": "boolean",
+            "title": "Time Approximate"
+          },
+          "polarity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "affirmative",
+                  "negative"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Polarity"
+          },
+          "procedural": {
+            "type": "boolean",
+            "title": "Procedural",
+            "default": false
+          },
+          "produced_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Produced By"
+          },
+          "extra": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Extra",
+            "description": "Agent-specific details; not part of the stable contract"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationOut"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "aspect": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "time",
+                  "place",
+                  "presence",
+                  "sequence",
+                  "description",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aspect"
+          },
+          "times": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Times",
+            "description": "display_time of each conflicting event, in citation order"
+          },
+          "checks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Checks",
+            "description": "Notes from the code checks (e.g. a time was inferred)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "finding_type",
+          "text",
+          "kind",
+          "confidence",
+          "verification_status",
+          "officer_decision",
+          "raw_time",
+          "time_basis",
+          "media_offset_seconds",
+          "event_time",
+          "time_approximate",
+          "produced_by",
+          "extra",
+          "created_at",
+          "citations",
+          "aspect",
+          "times",
+          "checks"
+        ],
+        "title": "ContradictionOut"
+      },
+      "CorrelationOut": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "contradictions": {
+            "items": {
+              "$ref": "#/components/schemas/ContradictionOut"
+            },
+            "type": "array",
+            "title": "Contradictions"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/GapOut"
+            },
+            "type": "array",
+            "title": "Gaps"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LinkOut"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "covered_references": {
+            "items": {
+              "$ref": "#/components/schemas/CoveredReference"
+            },
+            "type": "array",
+            "title": "Covered References",
+            "description": "Evidence mentioned in a source that IS uploaded (so not a gap), with the matching file"
+          },
+          "excluded_references": {
+            "items": {
+              "$ref": "#/components/schemas/ExcludedReference"
+            },
+            "type": "array",
+            "title": "Excluded References",
+            "description": "Evidence references that can never be gaps (e.g. 'there is no camera'), and why"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "contradictions",
+          "gaps",
+          "links",
+          "covered_references",
+          "excluded_references"
+        ],
+        "title": "CorrelationOut"
+      },
+      "CoveredReference": {
+        "properties": {
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "uploaded_file": {
+            "type": "string",
+            "title": "Uploaded File"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reference",
+          "description",
+          "source",
+          "uploaded_file",
+          "reason"
+        ],
+        "title": "CoveredReference"
+      },
+      "DecisionIn": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected",
+              "pending"
+            ],
+            "title": "Decision"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionIn"
+      },
+      "DecisionInfo": {
+        "properties": {
+          "decided_by": {
+            "type": "string",
+            "title": "Decided By"
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decided At"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decided_by",
+          "decided_at"
+        ],
+        "title": "DecisionInfo"
+      },
+      "EntityGraph": {
+        "properties": {
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/EntityOut"
+            },
+            "type": "array",
+            "title": "Entities"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/EntityLinkOut"
+            },
+            "type": "array",
+            "title": "Links"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entities",
+          "links"
+        ],
+        "title": "EntityGraph"
+      },
+      "EntityLinkOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "entity_id": {
+            "type": "string",
+            "title": "Entity Id"
+          },
+          "target_file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target File Id"
+          },
+          "target_entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Entity Id"
+          },
+          "relation": {
+            "type": "string",
+            "title": "Relation"
+          },
+          "finding_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finding Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "entity_id",
+          "target_file_id",
+          "target_entity_id",
+          "relation",
+          "finding_id"
+        ],
+        "title": "EntityLinkOut"
+      },
+      "EntityOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "entity_type": {
+            "type": "string",
+            "title": "Entity Type"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "aliases": {
+            "items": {},
+            "type": "array",
+            "title": "Aliases"
+          },
+          "attributes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Attributes"
+          },
+          "finding_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finding Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "entity_type",
+          "name",
+          "description",
+          "aliases",
+          "attributes",
+          "finding_id"
+        ],
+        "title": "EntityOut"
+      },
+      "ErrorBody": {
+        "properties": {
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "HTTP status code, repeated here for convenience"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Stable machine-readable code; see API_NOTES.md"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Readable message, safe to show to the officer"
+          },
+          "details": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details",
+            "description": "Extra data (e.g. validation problems), or null"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "EvidenceFileOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "document",
+              "image",
+              "audio",
+              "video"
+            ],
+            "title": "Type"
+          },
+          "mime_type": {
+            "type": "string",
+            "title": "Mime Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "sha256_hash": {
+            "type": "string",
+            "title": "Sha256 Hash"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Uploaded At"
+          },
+          "clock_offset_seconds": {
+            "type": "integer",
+            "title": "Clock Offset Seconds"
+          },
+          "processing_status": {
+            "type": "string",
+            "enum": [
+              "uploaded",
+              "queued",
+              "processing",
+              "rate_limited",
+              "done",
+              "failed",
+              "skipped"
+            ],
+            "title": "Processing Status"
+          },
+          "status_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Message"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "filename",
+          "type",
+          "mime_type",
+          "size_bytes",
+          "sha256_hash",
+          "uploaded_at",
+          "clock_offset_seconds",
+          "processing_status",
+          "status_message",
+          "error_message"
+        ],
+        "title": "EvidenceFileOut"
+      },
+      "ExcludedReference": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "title": "File"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "location",
+          "description",
+          "reason"
+        ],
+        "title": "ExcludedReference"
+      },
+      "FindingOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "finding_type": {
+            "type": "string",
+            "enum": [
+              "event",
+              "entity",
+              "contradiction",
+              "gap",
+              "link"
+            ],
+            "title": "Finding Type"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "observation",
+              "inference"
+            ],
+            "title": "Kind"
+          },
+          "certainty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "paraphrase",
+                  "inferred"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certainty",
+            "description": "direct | paraphrase | inferred (when known)"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "unverified",
+              "failed"
+            ],
+            "title": "Verification Status"
+          },
+          "officer_decision": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Officer Decision"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionInfo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who/when of the latest officer decision"
+          },
+          "raw_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Time"
+          },
+          "time_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "wall_clock",
+                  "media_offset",
+                  "on_screen_clock"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Basis"
+          },
+          "media_offset_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Offset Seconds"
+          },
+          "event_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Time"
+          },
+          "time_approximate": {
+            "type": "boolean",
+            "title": "Time Approximate"
+          },
+          "polarity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "affirmative",
+                  "negative"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Polarity"
+          },
+          "procedural": {
+            "type": "boolean",
+            "title": "Procedural",
+            "default": false
+          },
+          "produced_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Produced By"
+          },
+          "extra": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Extra",
+            "description": "Agent-specific details; not part of the stable contract"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationOut"
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "finding_type",
+          "text",
+          "kind",
+          "confidence",
+          "verification_status",
+          "officer_decision",
+          "raw_time",
+          "time_basis",
+          "media_offset_seconds",
+          "event_time",
+          "time_approximate",
+          "produced_by",
+          "extra",
+          "created_at",
+          "citations"
+        ],
+        "title": "FindingOut"
+      },
+      "GapOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "finding_type": {
+            "type": "string",
+            "enum": [
+              "event",
+              "entity",
+              "contradiction",
+              "gap",
+              "link"
+            ],
+            "title": "Finding Type"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "observation",
+              "inference"
+            ],
+            "title": "Kind"
+          },
+          "certainty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "paraphrase",
+                  "inferred"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certainty",
+            "description": "direct | paraphrase | inferred (when known)"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "unverified",
+              "failed"
+            ],
+            "title": "Verification Status"
+          },
+          "officer_decision": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Officer Decision"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionInfo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who/when of the latest officer decision"
+          },
+          "raw_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Time"
+          },
+          "time_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "wall_clock",
+                  "media_offset",
+                  "on_screen_clock"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Basis"
+          },
+          "media_offset_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Offset Seconds"
+          },
+          "event_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Time"
+          },
+          "time_approximate": {
+            "type": "boolean",
+            "title": "Time Approximate"
+          },
+          "polarity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "affirmative",
+                  "negative"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Polarity"
+          },
+          "procedural": {
+            "type": "boolean",
+            "title": "Procedural",
+            "default": false
+          },
+          "produced_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Produced By"
+          },
+          "extra": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Extra",
+            "description": "Agent-specific details; not part of the stable contract"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationOut"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "references": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "References",
+            "description": "What the sources say exists but was never uploaded"
+          },
+          "evidence_kind": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Kind",
+            "description": "cctv | photo | video | audio | document | other"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "finding_type",
+          "text",
+          "kind",
+          "confidence",
+          "verification_status",
+          "officer_decision",
+          "raw_time",
+          "time_basis",
+          "media_offset_seconds",
+          "event_time",
+          "time_approximate",
+          "produced_by",
+          "extra",
+          "created_at",
+          "citations",
+          "references",
+          "evidence_kind"
+        ],
+        "title": "GapOut"
+      },
+      "GraphEdge": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "edge_type": {
+            "type": "string",
+            "enum": [
+              "mentioned_in",
+              "relation",
+              "contradiction",
+              "possible_link"
+            ],
+            "title": "Edge Type"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "finding_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finding Id",
+            "description": "The finding behind this edge, if any"
+          },
+          "officer_decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Officer Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "target",
+          "edge_type"
+        ],
+        "title": "GraphEdge"
+      },
+      "GraphNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "'file:<file_id>' or 'entity:<entity_id>'"
+          },
+          "node_type": {
+            "type": "string",
+            "enum": [
+              "evidence",
+              "entity"
+            ],
+            "title": "Node Type"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "file_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "document",
+                  "image",
+                  "audio",
+                  "video"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Type",
+            "description": "evidence nodes"
+          },
+          "entity_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Type",
+            "description": "entity nodes: person | vehicle | phone | place | object | organization | other"
+          },
+          "ref_id": {
+            "type": "string",
+            "title": "Ref Id",
+            "description": "file_id or entity_id"
+          },
+          "attributes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Attributes"
+          },
+          "finding_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Finding Ids",
+            "description": "Findings to show in the side panel (mentions, events, analysis)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "node_type",
+          "label",
+          "ref_id"
+        ],
+        "title": "GraphNode"
+      },
+      "GraphOut": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/GraphNode"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/GraphEdge"
+            },
+            "type": "array",
+            "title": "Edges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "nodes",
+          "edges"
+        ],
+        "title": "GraphOut"
+      },
+      "Health": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "mock_gemini": {
+            "type": "boolean",
+            "title": "Mock Gemini"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "mock_gemini"
+        ],
+        "title": "Health"
+      },
+      "IntegrityItem": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "expected_sha256": {
+            "type": "string",
+            "title": "Expected Sha256"
+          },
+          "actual_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "modified",
+              "missing"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_id",
+          "filename",
+          "expected_sha256",
+          "actual_sha256",
+          "status"
+        ],
+        "title": "IntegrityItem"
+      },
+      "IntegrityReport": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "all_ok": {
+            "type": "boolean",
+            "title": "All Ok"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/IntegrityItem"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "checked_at",
+          "all_ok",
+          "files"
+        ],
+        "title": "IntegrityReport"
+      },
+      "LinkOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "finding_type": {
+            "type": "string",
+            "enum": [
+              "event",
+              "entity",
+              "contradiction",
+              "gap",
+              "link"
+            ],
+            "title": "Finding Type"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "observation",
+              "inference"
+            ],
+            "title": "Kind"
+          },
+          "certainty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "paraphrase",
+                  "inferred"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certainty",
+            "description": "direct | paraphrase | inferred (when known)"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "unverified",
+              "failed"
+            ],
+            "title": "Verification Status"
+          },
+          "officer_decision": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Officer Decision"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionInfo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who/when of the latest officer decision"
+          },
+          "raw_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Time"
+          },
+          "time_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "wall_clock",
+                  "media_offset",
+                  "on_screen_clock"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Basis"
+          },
+          "media_offset_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Offset Seconds"
+          },
+          "event_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Time"
+          },
+          "time_approximate": {
+            "type": "boolean",
+            "title": "Time Approximate"
+          },
+          "polarity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "affirmative",
+                  "negative"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Polarity"
+          },
+          "procedural": {
+            "type": "boolean",
+            "title": "Procedural",
+            "default": false
+          },
+          "produced_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Produced By"
+          },
+          "extra": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Extra",
+            "description": "Agent-specific details; not part of the stable contract"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationOut"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "link_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "same_vehicle",
+                  "same_person",
+                  "same_object",
+                  "same_place",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Type"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "Names/descriptions of the items possibly linked"
+          },
+          "entity_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entity Ids",
+            "description": "Entity ids involved (graph nodes)"
+          },
+          "consistent_points": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Consistent Points"
+          },
+          "inconsistent_points": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Inconsistent Points",
+            "description": "Details that differ: show them prominently"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "finding_type",
+          "text",
+          "kind",
+          "confidence",
+          "verification_status",
+          "officer_decision",
+          "raw_time",
+          "time_basis",
+          "media_offset_seconds",
+          "event_time",
+          "time_approximate",
+          "produced_by",
+          "extra",
+          "created_at",
+          "citations",
+          "link_type",
+          "items",
+          "entity_ids",
+          "consistent_points",
+          "inconsistent_points"
+        ],
+        "title": "LinkOut"
+      },
+      "Locator": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "media",
+              "image",
+              "unknown"
+            ],
+            "title": "Kind",
+            "description": "text: page/line in a document; media: seconds in audio/video; image: a region description"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page",
+            "description": "1-based page (text)"
+          },
+          "line_start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Start",
+            "description": "1-based first line on that page (text)"
+          },
+          "line_end": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line End",
+            "description": "1-based last line, inclusive (text)"
+          },
+          "start_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Seconds",
+            "description": "Seconds from the start of the file (media)"
+          },
+          "end_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Seconds",
+            "description": "End of the cited range in seconds (media)"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region",
+            "description": "Image region, e.g. 'centre-right' (image)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "Locator",
+        "description": "The citation location, parsed. Use it to open the source at the cited spot."
+      },
+      "ModelUsage": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "requests": {
+            "type": "integer",
+            "title": "Requests"
+          },
+          "rate_limited": {
+            "type": "integer",
+            "title": "Rate Limited"
+          },
+          "errors": {
+            "type": "integer",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "requests",
+          "rate_limited",
+          "errors"
+        ],
+        "title": "ModelUsage"
+      },
+      "NumberedTextOut": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "text",
+              "pdf_text",
+              "pdf_scanned"
+            ],
+            "title": "Method"
+          },
+          "has_text_layer": {
+            "type": "boolean",
+            "title": "Has Text Layer"
+          },
+          "pages": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Pages",
+            "description": "pages[p-1][l-1] = text of page p, line l (citation numbering)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_id",
+          "filename",
+          "method",
+          "has_text_layer",
+          "pages"
+        ],
+        "title": "NumberedTextOut"
+      },
+      "PipelineStatus": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "running": {
+            "type": "boolean",
+            "title": "Running",
+            "description": "Keep polling while true"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_run",
+              "running",
+              "done",
+              "done_with_errors",
+              "failed"
+            ],
+            "title": "Status",
+            "description": "Overall: not_run | running | done | done_with_errors | failed"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/StageOut"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceFileOut"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "running",
+          "status",
+          "run_id",
+          "stages",
+          "files"
+        ],
+        "title": "PipelineStatus"
+      },
+      "RunStarted": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "force": {
+            "type": "boolean",
+            "title": "Force"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "run_id",
+          "force"
+        ],
+        "title": "RunStarted"
+      },
+      "SpokenValueOut": {
+        "properties": {
+          "spoken": {
+            "type": "string",
+            "title": "Spoken",
+            "description": "Exactly as spoken, e.g. 'सवा दस बजे'"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "time | date | phone | registration | amount | number"
+          },
+          "normalised": {
+            "type": "string",
+            "title": "Normalised",
+            "description": "Normalised form, e.g. '9875643210'; may be empty"
+          },
+          "in_text": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Text",
+            "description": "Whether the spoken form is in the segment text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spoken",
+          "kind",
+          "normalised"
+        ],
+        "title": "SpokenValueOut"
+      },
+      "StageOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "extract",
+              "entities",
+              "timeline",
+              "correlation",
+              "verification"
+            ],
+            "title": "Stage",
+            "description": "extract has one row per file (file_id set); the others are case-wide"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "rate_limited",
+              "done",
+              "failed",
+              "skipped"
+            ],
+            "title": "Status"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "Progress text, e.g. 'rate limited, retrying in 12 s'"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "run_id",
+          "stage",
+          "file_id",
+          "status",
+          "message",
+          "error",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "StageOut"
+      },
+      "SystemStatus": {
+        "properties": {
+          "mock_gemini": {
+            "type": "boolean",
+            "title": "Mock Gemini"
+          },
+          "gemini_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gemini Model"
+          },
+          "gemini_model_heavy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gemini Model Heavy"
+          },
+          "gemini_api_key_configured": {
+            "type": "boolean",
+            "title": "Gemini Api Key Configured"
+          },
+          "gemini_cache_enabled": {
+            "type": "boolean",
+            "title": "Gemini Cache Enabled"
+          },
+          "gemini_cache_entries": {
+            "type": "integer",
+            "title": "Gemini Cache Entries"
+          },
+          "orchestrator": {
+            "type": "string",
+            "title": "Orchestrator"
+          },
+          "gemini_concurrency": {
+            "type": "integer",
+            "title": "Gemini Concurrency"
+          },
+          "quota_day": {
+            "type": "string",
+            "format": "date",
+            "title": "Quota Day"
+          },
+          "usage_today": {
+            "items": {
+              "$ref": "#/components/schemas/ModelUsage"
+            },
+            "type": "array",
+            "title": "Usage Today"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mock_gemini",
+          "gemini_model",
+          "gemini_model_heavy",
+          "gemini_api_key_configured",
+          "gemini_cache_enabled",
+          "gemini_cache_entries",
+          "orchestrator",
+          "gemini_concurrency",
+          "quota_day",
+          "usage_today"
+        ],
+        "title": "SystemStatus"
+      },
+      "TimelineEvent": {
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "title": "Finding Id"
+          },
+          "event_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Time",
+            "description": "UTC; null for untimed events"
+          },
+          "local_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Time",
+            "description": "'YYYY-MM-DD HH:MM:SS' in the case timezone, clock offset applied"
+          },
+          "local_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local End",
+            "description": "End of a time range, same format, or null"
+          },
+          "display_time": {
+            "type": "string",
+            "title": "Display Time",
+            "description": "Ready-made label, e.g. '~2026-12-10 21:10 (±15 min, AM/PM inferred)'"
+          },
+          "approximate": {
+            "type": "boolean",
+            "title": "Approximate"
+          },
+          "tolerance_minutes": {
+            "type": "integer",
+            "title": "Tolerance Minutes"
+          },
+          "time_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "explicit",
+                  "24h",
+                  "context_word",
+                  "surrounding_events",
+                  "on_screen_clock"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Basis",
+            "description": "How the clock time was decided"
+          },
+          "meridiem_inferred": {
+            "type": "boolean",
+            "title": "Meridiem Inferred",
+            "description": "AM/PM was not stated; inferred from a context word or other events"
+          },
+          "time_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Reason",
+            "description": "Why AM/PM was inferred"
+          },
+          "untimed_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Untimed Reason"
+          },
+          "candidates": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidates",
+            "description": "Possible HH:MM values when AM/PM could not be decided"
+          },
+          "raw_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Time",
+            "description": "The time exactly as written/spoken in the source"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "polarity": {
+            "type": "string",
+            "enum": [
+              "affirmative",
+              "negative"
+            ],
+            "title": "Polarity"
+          },
+          "procedural": {
+            "type": "boolean",
+            "title": "Procedural"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "observation",
+              "inference"
+            ],
+            "title": "Kind"
+          },
+          "certainty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "paraphrase",
+                  "inferred"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certainty"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "unverified",
+              "failed"
+            ],
+            "title": "Verification Status"
+          },
+          "officer_decision": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Officer Decision"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "file_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "document",
+                  "image",
+                  "audio",
+                  "video"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Type"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Locator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quoted_snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quoted Snippet"
+          },
+          "entity_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entity Ids",
+            "description": "Entities mentioned at the same source location (same file, overlapping lines or time range); for filtering by person/vehicle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finding_id",
+          "event_time",
+          "local_time",
+          "local_end",
+          "display_time",
+          "approximate",
+          "tolerance_minutes",
+          "time_basis",
+          "meridiem_inferred",
+          "time_reason",
+          "untimed_reason",
+          "candidates",
+          "raw_time",
+          "text",
+          "polarity",
+          "procedural",
+          "kind",
+          "certainty",
+          "confidence",
+          "verification_status",
+          "officer_decision",
+          "file_id",
+          "filename",
+          "file_type",
+          "location",
+          "locator",
+          "quoted_snippet",
+          "entity_ids"
+        ],
+        "title": "TimelineEvent"
+      },
+      "TimelineOut": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "incident_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Date"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEvent"
+            },
+            "type": "array",
+            "title": "Events",
+            "description": "Timed events, sorted by local_time"
+          },
+          "untimed": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEvent"
+            },
+            "type": "array",
+            "title": "Untimed",
+            "description": "Events without a usable time, in source order"
+          },
+          "hidden_procedural": {
+            "type": "integer",
+            "title": "Hidden Procedural",
+            "description": "How many procedural events were left out"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "timezone",
+          "incident_date",
+          "events",
+          "untimed",
+          "hidden_procedural"
+        ],
+        "title": "TimelineOut"
+      },
+      "TranscriptOut": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "transcript": {
+            "items": {
+              "$ref": "#/components/schemas/TranscriptSegment"
+            },
+            "type": "array",
+            "title": "Transcript"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_id",
+          "filename",
+          "language",
+          "transcript"
+        ],
+        "title": "TranscriptOut"
+      },
+      "TranscriptSegment": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "title": "Start",
+            "description": "MM:SS from the start of the recording"
+          },
+          "end": {
+            "type": "string",
+            "title": "End",
+            "description": "MM:SS"
+          },
+          "start_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Seconds",
+            "description": "start in seconds (for player.currentTime)"
+          },
+          "end_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Seconds"
+          },
+          "speaker": {
+            "type": "string",
+            "title": "Speaker",
+            "description": "Role label (Operator, Caller...); a name only if the speaker said it"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "As spoken, original script (Hindi in Devanagari)"
+          },
+          "text_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text En",
+            "description": "English translation"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/SpokenValueOut"
+            },
+            "type": "array",
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "start_seconds",
+          "end_seconds",
+          "speaker",
+          "text"
+        ],
+        "title": "TranscriptSegment"
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Application settings, read from environment / the repo-root .env file."""
+"""Application settings, read from the environment, backend/.env, then the repo-root .env (older setups)."""
 from __future__ import annotations
 
 import os
@@ -10,7 +10,9 @@ from dotenv import load_dotenv
 BACKEND_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BACKEND_DIR.parent
 
-# .env lives at the repo root; never committed.
+# backend/.env (see backend/.env.example); never committed. A repo-root .env is still read as a fallback for
+# values not set in backend/.env. Real environment variables win over both.
+load_dotenv(BACKEND_DIR / ".env")
 load_dotenv(REPO_ROOT / ".env")
 
 

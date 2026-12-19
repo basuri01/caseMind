@@ -123,8 +123,8 @@ This matches the BSA 2023 §63(4) requirement that electronic-evidence certifica
 | 2 | Document, image and entity agents; orchestrator; snippet checker; certainty rules; relation predicates (`phone_of`, `owner_of`, `located_at`, `seen_at`, `possession_of`, `works_at`, `related_to`) | ✅ Done |
 | 3 | Audio and video agents; video sampled at 5 fps, high resolution | ✅ Done |
 | 4 | Time parser (Hindi + English), timeline, correlation, verification | ✅ Done|
-| 5 | **Frontend-ready API**: published contract, example JSON, demo-data seed command, file streaming | Next |
-| 6 | Report agent, export, Ask agent | |
+| 5 | **Frontend-ready API**: published contract, example JSON, demo-data seed command, file streaming | ✅ Done |
+| 6 | Report agent, export, Ask agent | Next |
 | 7 | Demo snapshots (save/load a perfect run), error handling, end-to-end test | |
 | 8 | Google ADK orchestrator (switchable with the plain Python one) | |
 

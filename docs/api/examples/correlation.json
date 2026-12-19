@@ -1,0 +1,778 @@
+{
+  "case_id": "00000000000000000000000000000007",
+  "contradictions": [
+    {
+      "id": "000000000000000000000000000000df",
+      "case_id": "00000000000000000000000000000007",
+      "finding_type": "contradiction",
+      "text": "Witness statement (F6) says the man rode the black motorcycle away at around 9:10 PM, while the shopkeeper (F7) says a black motorcycle was still parked in front of the shop when he closed at 9:30 PM. Both cannot be true of the same motorcycle as stated; the shopkeeper's PM is inferred from 'रात' and the witness's time is approximate.",
+      "kind": "observation",
+      "certainty": "paraphrase",
+      "confidence": 0.75,
+      "verification_status": "verified",
+      "officer_decision": "approved",
+      "decision": {
+        "decided_by": "officer",
+        "decided_at": "2026-12-19T18:46:42.681557Z",
+        "note": "Both statements checked against the originals."
+      },
+      "raw_time": null,
+      "time_basis": null,
+      "media_offset_seconds": null,
+      "event_time": null,
+      "time_approximate": false,
+      "polarity": null,
+      "procedural": false,
+      "produced_by": "correlation",
+      "extra": {
+        "aspect": "presence",
+        "certainty": "paraphrase",
+        "certainty_model": "paraphrase",
+        "event_ids": [
+          "E6",
+          "E8"
+        ],
+        "source_finding_ids": [
+          "00000000000000000000000000000031",
+          "00000000000000000000000000000042"
+        ],
+        "claims": [
+          "The man started the motorcycle and rode it away towards the main crossing, in the direction of the petrol pump",
+          "A black motorcycle was still parked in front of the shop when the shopkeeper was pulling down the shutter"
+        ],
+        "times": [
+          "~2026-12-10 21:10 (±15 min)",
+          "2026-12-10 21:30 (AM/PM inferred)"
+        ],
+        "checks": [
+          "time of E8 was worked out, not stated"
+        ]
+      },
+      "created_at": "2026-12-19T18:46:42.609200Z",
+      "citations": [
+        {
+          "id": "000000000000000000000000000000e6",
+          "file_id": "00000000000000000000000000000009",
+          "filename": "witness_1_statement_en.txt",
+          "file_type": "document",
+          "location": "p1 L14-15",
+          "locator": {
+            "kind": "text",
+            "page": 1,
+            "line_start": 14,
+            "line_end": 15,
+            "start_seconds": null,
+            "end_seconds": null,
+            "region": null
+          },
+          "quoted_snippet": "Then he started the bike and rode it away towards the main crossing",
+          "verification_status": "verified",
+          "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+          "claim": "The man started the motorcycle and rode it away towards the main crossing, in the direction of the petrol pump"
+        },
+        {
+          "id": "000000000000000000000000000000e7",
+          "file_id": "0000000000000000000000000000000a",
+          "filename": "witness_2_shopkeeper_hi.txt",
+          "file_type": "document",
+          "location": "p1 L11-12",
+          "locator": {
+            "kind": "text",
+            "page": 1,
+            "line_start": 11,
+            "line_end": 12,
+            "start_seconds": null,
+            "end_seconds": null,
+            "region": null
+          },
+          "quoted_snippet": "तब दुकान के सामने एक काली मोटरसाइकिल खड़ी थी।",
+          "verification_status": "verified",
+          "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+          "claim": "A black motorcycle was still parked in front of the shop when the shopkeeper was pulling down the shutter"
+        }
+      ],
+      "aspect": "presence",
+      "times": [
+        "~2026-12-10 21:10 (±15 min)",
+        "2026-12-10 21:30 (AM/PM inferred)"
+      ],
+      "checks": [
+        "time of E8 was worked out, not stated"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "000000000000000000000000000000e0",
+      "case_id": "00000000000000000000000000000007",
+      "finding_type": "gap",
+      "text": "Footage from the petrol pump camera at the corner of Market Road is mentioned by the witness and the caller but has not been uploaded.",
+      "kind": "observation",
+      "certainty": null,
+      "confidence": 0.75,
+      "verification_status": "verified",
+      "officer_decision": "pending",
+      "decision": null,
+      "raw_time": null,
+      "time_basis": null,
+      "media_offset_seconds": null,
+      "event_time": null,
+      "time_approximate": false,
+      "polarity": null,
+      "procedural": false,
+      "produced_by": "correlation",
+      "extra": {
+        "reference_ids": [
+          "R1",
+          "R5"
+        ],
+        "references": [
+          "Camera at the petrol pump near Market Road, which may face the road",
+          "Footage from the petrol pump camera at the corner of Market Road"
+        ],
+        "evidence_kind": [
+          "cctv"
+        ],
+        "claims": [
+          "The source mentions Camera at the petrol pump near Market Road, which may face the road",
+          "The source mentions Footage from the petrol pump camera at the corner of Market Road"
+        ]
+      },
+      "created_at": "2026-12-19T18:46:42.609203Z",
+      "citations": [
+        {
+          "id": "000000000000000000000000000000e8",
+          "file_id": "0000000000000000000000000000000d",
+          "filename": "call_recording.mp3",
+          "file_type": "audio",
+          "location": "audio 00:26-00:30",
+          "locator": {
+            "kind": "media",
+            "page": null,
+            "line_start": null,
+            "line_end": null,
+            "start_seconds": 26.0,
+            "end_seconds": 30.0,
+            "region": null
+          },
+          "quoted_snippet": "पर वहाँ पास में petrol pump है, उसका camera शायद सड़क की तरफ है।",
+          "verification_status": "verified",
+          "verification_note": "Re-checked with the audio (supported): The caller says there is a petrol pump nearby and its camera may face the road.",
+          "claim": "The source mentions Camera at the petrol pump near Market Road, which may face the road"
+        },
+        {
+          "id": "000000000000000000000000000000e9",
+          "file_id": "00000000000000000000000000000009",
+          "filename": "witness_1_statement_en.txt",
+          "file_type": "document",
+          "location": "p1 L21-22",
+          "locator": {
+            "kind": "text",
+            "page": 1,
+            "line_start": 21,
+            "line_end": 22,
+            "start_seconds": null,
+            "end_seconds": null,
+            "region": null
+          },
+          "quoted_snippet": "The petrol pump camera at the corner of Market Road faces the road, so it may have recorded him going past.",
+          "verification_status": "verified",
+          "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+          "claim": "The source mentions Footage from the petrol pump camera at the corner of Market Road"
+        }
+      ],
+      "references": [
+        "Camera at the petrol pump near Market Road, which may face the road",
+        "Footage from the petrol pump camera at the corner of Market Road"
+      ],
+      "evidence_kind": [
+        "cctv"
+      ]
+    },
+    {
+      "id": "000000000000000000000000000000e1",
+      "case_id": "00000000000000000000000000000007",
+      "finding_type": "gap",
+      "text": "The Forensic Science Laboratory report on Exhibits A and B is mentioned but has not been uploaded.",
+      "kind": "observation",
+      "certainty": null,
+      "confidence": 0.75,
+      "verification_status": "verified",
+      "officer_decision": "pending",
+      "decision": null,
+      "raw_time": null,
+      "time_basis": null,
+      "media_offset_seconds": null,
+      "event_time": null,
+      "time_approximate": false,
+      "polarity": null,
+      "procedural": false,
+      "produced_by": "correlation",
+      "extra": {
+        "reference_ids": [
+          "R4"
+        ],
+        "references": [
+          "Forensic Science Laboratory report on Exhibits A and B"
+        ],
+        "evidence_kind": [
+          "document"
+        ],
+        "claims": [
+          "The source mentions Forensic Science Laboratory report on Exhibits A and B"
+        ]
+      },
+      "created_at": "2026-12-19T18:46:42.609204Z",
+      "citations": [
+        {
+          "id": "000000000000000000000000000000ea",
+          "file_id": "0000000000000000000000000000000b",
+          "filename": "inspection_report.txt",
+          "file_type": "document",
+          "location": "p1 L22",
+          "locator": {
+            "kind": "text",
+            "page": 1,
+            "line_start": 22,
+            "line_end": 22,
+            "start_seconds": null,
+            "end_seconds": null,
+            "region": null
+          },
+          "quoted_snippet": "Exhibits A and B were sent to the Forensic Science Laboratory for examination.",
+          "verification_status": "verified",
+          "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+          "claim": "The source mentions Forensic Science Laboratory report on Exhibits A and B"
+        }
+      ],
+      "references": [
+        "Forensic Science Laboratory report on Exhibits A and B"
+      ],
+      "evidence_kind": [
+        "document"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "000000000000000000000000000000e2",
+      "case_id": "00000000000000000000000000000007",
+      "finding_type": "link",
+      "text": "Possibly the red synthetic fabric found on the shutter railing (Exhibit B) is from the red cloth tied to the handlebar in the owner's photo.",
+      "kind": "inference",
+      "certainty": null,
+      "confidence": 0.4,
+      "verification_status": "unverified",
+      "officer_decision": "pending",
+      "decision": null,
+      "raw_time": null,
+      "time_basis": null,
+      "media_offset_seconds": null,
+      "event_time": null,
+      "time_approximate": false,
+      "polarity": null,
+      "procedural": false,
+      "produced_by": "correlation",
+      "extra": {
+        "link_type": "same_object",
+        "item_ids": [
+          "X6",
+          "X5"
+        ],
+        "items": [
+          "Red synthetic fabric piece (Exhibit B)",
+          "red cloth tied to the handlebar"
+        ],
+        "entity_ids": [
+          "000000000000000000000000000000a9",
+          "000000000000000000000000000000ae"
+        ],
+        "source_finding_ids": [],
+        "consistent_points": [
+          "both are red cloth or fabric",
+          "the cloth in the photo is frayed"
+        ],
+        "inconsistent_points": [
+          "the photo cannot show whether the cloth is synthetic"
+        ],
+        "claims": [
+          "Object: Red synthetic fabric piece (Exhibit B) (Found on shutter railing about 1 metre above ground)",
+          "Object: red cloth tied to the handlebar (Frayed dark red cloth tied to the right side of the handlebar clamp)"
+        ]
+      },
+      "created_at": "2026-12-19T18:46:42.609205Z",
+      "citations": [
+        {
+          "id": "000000000000000000000000000000eb",
+          "file_id": "0000000000000000000000000000000b",
+          "filename": "inspection_report.txt",
+          "file_type": "document",
+          "location": "p1 L17",
+          "locator": {
+            "kind": "text",
+            "page": 1,
+            "line_start": 17,
+            "line_end": 17,
+            "start_seconds": null,
+            "end_seconds": null,
+            "region": null
+          },
+          "quoted_snippet": "and marked as Exhibit B.",
+          "verification_status": "verified",
+          "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+          "claim": "Object: Red synthetic fabric piece (Exhibit B) (Found on shutter railing about 1 metre above ground)"
+        },
+        {
+          "id": "000000000000000000000000000000ec",
+          "file_id": "0000000000000000000000000000000c",
+          "filename": "owner_photo_motorcycle.jpg",
+          "file_type": "image",
+          "location": "image: centre-right",
+          "locator": {
+            "kind": "image",
+            "page": null,
+            "line_start": null,
+            "line_end": null,
+            "start_seconds": null,
+            "end_seconds": null,
+            "region": "centre-right"
+          },
+          "quoted_snippet": "",
+          "verification_status": "unverified",
+          "verification_note": "Media not re-checked; verify by viewing the cited position",
+          "claim": "Object: red cloth tied to the handlebar (Frayed dark red cloth tied to the right side of the handlebar clamp)"
+        }
+      ],
+      "link_type": "same_object",
+      "items": [
+        "Red synthetic fabric piece (Exhibit B)",
+        "red cloth tied to the handlebar"
+      ],
+      "entity_ids": [
+        "000000000000000000000000000000a9",
+        "000000000000000000000000000000ae"
+      ],
+      "consistent_points": [
+        "both are red cloth or fabric",
+        "the cloth in the photo is frayed"
+      ],
+      "inconsistent_points": [
+        "the photo cannot show whether the cloth is synthetic"
+      ]
+    },
+    {
+      "id": "000000000000000000000000000000e3",
+      "case_id": "00000000000000000000000000000007",
+      "finding_type": "link",
+      "text": "Possibly the dark motorcycle seen on the Gupta Electronics camera at about 21:42 is the reported motorcycle UP16 AB 4521.",
+      "kind": "inference",
+      "certainty": null,
+      "confidence": 0.4,
+      "verification_status": "unverified",
+      "officer_decision": "pending",
+      "decision": null,
+      "raw_time": null,
+      "time_basis": null,
+      "media_offset_seconds": null,
+      "event_time": null,
+      "time_approximate": false,
+      "polarity": null,
+      "procedural": false,
+      "produced_by": "correlation",
+      "extra": {
+        "link_type": "same_vehicle",
+        "item_ids": [
+          "X24",
+          "X20"
+        ],
+        "items": [
+          "dark motorcycle with a white and red front panel",
+          "Black Hero Splendor Plus UP16 AB 4521"
+        ],
+        "entity_ids": [
+          "000000000000000000000000000000a4",
+          "0000000000000000000000000000009e"
+        ],
+        "source_finding_ids": [],
+        "consistent_points": [
+          "dark motorcycle",
+          "one rider",
+          "seen on Market Road after the time the witness says it was ridden away"
+        ],
+        "inconsistent_points": [
+          "the video shows a white panel with a red edge at the front; the owner's photo shows an all-black motorcycle",
+          "no registration plate is readable in the video"
+        ],
+        "claims": [
+          "Vehicle: dark motorcycle with a white and red front panel (Motorcycle with dark frame, forks and wheels; a white panel with a red edge at the front; no readable plate)",
+          "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)",
+          "Vehicle: Hero Splendor UP16 AB 4521 (Black Hero Splendor motorcycle)"
+        ]
+      },
+      "created_at": "2026-12-19T18:46:42.609207Z",
+      "citations": [
+        {
+          "id": "000000000000000000000000000000ed",
+          "file_id": "0000000000000000000000000000000e",
+          "filename": "cctv_market_road.mp4",
+          "file_type": "video",
+          "location": "video 00:00-00:07",
+          "locator": {
+            "kind": "media",
+            "page": null,
+            "line_start": null,
+            "line_end": null,
+            "start_seconds": 0.0,
+            "end_seconds": 7.0,
+            "region": null
+          },
+          "quoted_snippet": "",
+          "verification_status": "unverified",
+          "verification_note": "Media not re-checked; verify by viewing the cited position",
+          "claim": "Vehicle: dark motorcycle with a white and red front panel (Motorcycle with dark frame, forks and wheels; a white panel with a red edge at the front; no readable plate)"
+        },
+        {
+          "id": "000000000000000000000000000000ee",
+          "file_id": "00000000000000000000000000000008",
+          "filename": "fir.pdf",
+          "file_type": "document",
+          "location": "p1 L14",
+          "locator": {
+            "kind": "text",
+            "page": 1,
+            "line_start": 14,
+            "line_end": 14,
+            "start_seconds": null,
+            "end_seconds": null,
+            "region": null
+          },
+          "quoted_snippet": "Registration No.: UP16 AB 4521",
+          "verification_status": "verified",
+          "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+          "claim": "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)"
+        },
+        {
+          "id": "000000000000000000000000000000ef",
+          "file_id": "0000000000000000000000000000000d",
+          "filename": "call_recording.mp3",
+          "file_type": "audio",
+          "location": "audio 00:11-00:15",
+          "locator": {
+            "kind": "media",
+            "page": null,
+            "line_start": null,
+            "line_end": null,
+            "start_seconds": 11.0,
+            "end_seconds": 15.0,
+            "region": null
+          },
+          "quoted_snippet": "Hero Splendor, काले रंग की। नंबर है UP16 AB 4521।",
+          "verification_status": "unverified",
+          "verification_note": "Quote matches the transcript at 00:11 [exact]; the audio itself has not been re-checked",
+          "claim": "Vehicle: Hero Splendor UP16 AB 4521 (Black Hero Splendor motorcycle)"
+        }
+      ],
+      "link_type": "same_vehicle",
+      "items": [
+        "dark motorcycle with a white and red front panel",
+        "Black Hero Splendor Plus UP16 AB 4521"
+      ],
+      "entity_ids": [
+        "000000000000000000000000000000a4",
+        "0000000000000000000000000000009e"
+      ],
+      "consistent_points": [
+        "dark motorcycle",
+        "one rider",
+        "seen on Market Road after the time the witness says it was ridden away"
+      ],
+      "inconsistent_points": [
+        "the video shows a white panel with a red edge at the front; the owner's photo shows an all-black motorcycle",
+        "no registration plate is readable in the video"
+      ]
+    },
+    {
+      "id": "000000000000000000000000000000e4",
+      "case_id": "00000000000000000000000000000007",
+      "finding_type": "link",
+      "text": "Possibly the rider on the camera is the man the witness saw, by clothing only.",
+      "kind": "inference",
+      "certainty": null,
+      "confidence": 0.4,
+      "verification_status": "unverified",
+      "officer_decision": "pending",
+      "decision": null,
+      "raw_time": null,
+      "time_basis": null,
+      "media_offset_seconds": null,
+      "event_time": null,
+      "time_approximate": false,
+      "polarity": null,
+      "procedural": false,
+      "produced_by": "correlation",
+      "extra": {
+        "link_type": "same_person",
+        "item_ids": [
+          "X14",
+          "X11"
+        ],
+        "items": [
+          "rider in dark jacket and black helmet",
+          "Man in dark jacket and black helmet"
+        ],
+        "entity_ids": [
+          "000000000000000000000000000000a5",
+          "000000000000000000000000000000b1"
+        ],
+        "source_finding_ids": [],
+        "consistent_points": [
+          "dark jacket",
+          "helmet"
+        ],
+        "inconsistent_points": [
+          "face not visible in either source"
+        ],
+        "claims": [
+          "Person: rider in dark jacket and black helmet (Rider of the dark motorcycle; dark jacket, black helmet, face not visible)",
+          "Person: man in a dark jacket (Medium height, dark jacket, black helmet; face not seen)"
+        ]
+      },
+      "created_at": "2026-12-19T18:46:42.609208Z",
+      "citations": [
+        {
+          "id": "000000000000000000000000000000f0",
+          "file_id": "0000000000000000000000000000000e",
+          "filename": "cctv_market_road.mp4",
+          "file_type": "video",
+          "location": "video 00:00-00:07",
+          "locator": {
+            "kind": "media",
+            "page": null,
+            "line_start": null,
+            "line_end": null,
+            "start_seconds": 0.0,
+            "end_seconds": 7.0,
+            "region": null
+          },
+          "quoted_snippet": "",
+          "verification_status": "unverified",
+          "verification_note": "Media not re-checked; verify by viewing the cited position",
+          "claim": "Person: rider in dark jacket and black helmet (Rider of the dark motorcycle; dark jacket, black helmet, face not visible)"
+        },
+        {
+          "id": "000000000000000000000000000000f1",
+          "file_id": "00000000000000000000000000000009",
+          "filename": "witness_1_statement_en.txt",
+          "file_type": "document",
+          "location": "p1 L17",
+          "locator": {
+            "kind": "text",
+            "page": 1,
+            "line_start": 17,
+            "line_end": 17,
+            "start_seconds": null,
+            "end_seconds": null,
+            "region": null
+          },
+          "quoted_snippet": "wearing a dark jacket and a black helmet",
+          "verification_status": "verified",
+          "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+          "claim": "Person: man in a dark jacket (Medium height, dark jacket, black helmet; face not seen)"
+        }
+      ],
+      "link_type": "same_person",
+      "items": [
+        "rider in dark jacket and black helmet",
+        "Man in dark jacket and black helmet"
+      ],
+      "entity_ids": [
+        "000000000000000000000000000000a5",
+        "000000000000000000000000000000b1"
+      ],
+      "consistent_points": [
+        "dark jacket",
+        "helmet"
+      ],
+      "inconsistent_points": [
+        "face not visible in either source"
+      ]
+    },
+    {
+      "id": "000000000000000000000000000000e5",
+      "case_id": "00000000000000000000000000000007",
+      "finding_type": "link",
+      "text": "Possibly the black motorcycle both witnesses describe outside the store is the reported motorcycle UP16 AB 4521.",
+      "kind": "inference",
+      "certainty": null,
+      "confidence": 0.4,
+      "verification_status": "unverified",
+      "officer_decision": "pending",
+      "decision": null,
+      "raw_time": null,
+      "time_basis": null,
+      "media_offset_seconds": null,
+      "event_time": null,
+      "time_approximate": false,
+      "polarity": null,
+      "procedural": false,
+      "produced_by": "correlation",
+      "extra": {
+        "link_type": "same_vehicle",
+        "item_ids": [
+          "X21",
+          "X23",
+          "X20"
+        ],
+        "items": [
+          "black motorcycle",
+          "black motorcycle",
+          "Black Hero Splendor Plus UP16 AB 4521"
+        ],
+        "entity_ids": [
+          "000000000000000000000000000000ac",
+          "000000000000000000000000000000b5",
+          "0000000000000000000000000000009e"
+        ],
+        "source_finding_ids": [],
+        "consistent_points": [
+          "black motorcycle",
+          "outside Sharma General Store"
+        ],
+        "inconsistent_points": [
+          "neither witness gives a registration number"
+        ],
+        "claims": [
+          "Vehicle: black motorcycle (Black motorcycle with chrome handlebar and twin round gauges; plate not visible)",
+          "Vehicle: black motorcycle (Black motorcycle parked in front of the shop at 9:30 PM)",
+          "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)",
+          "Vehicle: Hero Splendor UP16 AB 4521 (Black Hero Splendor motorcycle)"
+        ]
+      },
+      "created_at": "2026-12-19T18:46:42.609209Z",
+      "citations": [
+        {
+          "id": "000000000000000000000000000000f2",
+          "file_id": "0000000000000000000000000000000c",
+          "filename": "owner_photo_motorcycle.jpg",
+          "file_type": "image",
+          "location": "image: centre",
+          "locator": {
+            "kind": "image",
+            "page": null,
+            "line_start": null,
+            "line_end": null,
+            "start_seconds": null,
+            "end_seconds": null,
+            "region": "centre"
+          },
+          "quoted_snippet": "",
+          "verification_status": "unverified",
+          "verification_note": "Media not re-checked; verify by viewing the cited position",
+          "claim": "Vehicle: black motorcycle (Black motorcycle with chrome handlebar and twin round gauges; plate not visible)"
+        },
+        {
+          "id": "000000000000000000000000000000f3",
+          "file_id": "0000000000000000000000000000000a",
+          "filename": "witness_2_shopkeeper_hi.txt",
+          "file_type": "document",
+          "location": "p1 L12",
+          "locator": {
+            "kind": "text",
+            "page": 1,
+            "line_start": 12,
+            "line_end": 12,
+            "start_seconds": null,
+            "end_seconds": null,
+            "region": null
+          },
+          "quoted_snippet": "एक काली मोटरसाइकिल",
+          "verification_status": "verified",
+          "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+          "claim": "Vehicle: black motorcycle (Black motorcycle parked in front of the shop at 9:30 PM)"
+        },
+        {
+          "id": "000000000000000000000000000000f4",
+          "file_id": "00000000000000000000000000000008",
+          "filename": "fir.pdf",
+          "file_type": "document",
+          "location": "p1 L14",
+          "locator": {
+            "kind": "text",
+            "page": 1,
+            "line_start": 14,
+            "line_end": 14,
+            "start_seconds": null,
+            "end_seconds": null,
+            "region": null
+          },
+          "quoted_snippet": "Registration No.: UP16 AB 4521",
+          "verification_status": "verified",
+          "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+          "claim": "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)"
+        },
+        {
+          "id": "000000000000000000000000000000f5",
+          "file_id": "0000000000000000000000000000000d",
+          "filename": "call_recording.mp3",
+          "file_type": "audio",
+          "location": "audio 00:11-00:15",
+          "locator": {
+            "kind": "media",
+            "page": null,
+            "line_start": null,
+            "line_end": null,
+            "start_seconds": 11.0,
+            "end_seconds": 15.0,
+            "region": null
+          },
+          "quoted_snippet": "Hero Splendor, काले रंग की। नंबर है UP16 AB 4521।",
+          "verification_status": "unverified",
+          "verification_note": "Quote matches the transcript at 00:11 [exact]; the audio itself has not been re-checked",
+          "claim": "Vehicle: Hero Splendor UP16 AB 4521 (Black Hero Splendor motorcycle)"
+        }
+      ],
+      "link_type": "same_vehicle",
+      "items": [
+        "black motorcycle",
+        "black motorcycle",
+        "Black Hero Splendor Plus UP16 AB 4521"
+      ],
+      "entity_ids": [
+        "000000000000000000000000000000ac",
+        "000000000000000000000000000000b5",
+        "0000000000000000000000000000009e"
+      ],
+      "consistent_points": [
+        "black motorcycle",
+        "outside Sharma General Store"
+      ],
+      "inconsistent_points": [
+        "neither witness gives a registration number"
+      ]
+    }
+  ],
+  "covered_references": [
+    {
+      "reference": "R2",
+      "description": "Complainant's call to the police helpline (call record)",
+      "source": "fir.pdf p1 L23",
+      "uploaded_file": "call_recording.mp3",
+      "reason": "call_recording.mp3 is the complainant's call to the 112 helpline."
+    },
+    {
+      "reference": "R3",
+      "description": "CCTV footage from the Gupta Electronics camera facing the road",
+      "source": "inspection_report.txt p1 L18-20",
+      "uploaded_file": "cctv_market_road.mp4",
+      "reason": "cctv_market_road.mp4 shows the on-screen text CAM 02 GUPTA ELECTRONICS."
+    }
+  ],
+  "excluded_references": [
+    {
+      "file": "witness_2_shopkeeper_hi.txt",
+      "location": "p1 L16",
+      "description": "Camera outside Sharma General Store (the shopkeeper says there is none)",
+      "reason": "status does_not_exist"
+    }
+  ]
+}

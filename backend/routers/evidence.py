@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Request, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from audit import log_event
 from config import settings
 from db import get_db, utcnow
+from errors import api_error
 from models import EvidenceFile, new_id
 from routers.cases import get_case_or_404
 from schemas import ClockOffsetUpdate, EvidenceFileOut, IntegrityItem, IntegrityReport
@@ -19,7 +20,7 @@ router = APIRouter(tags=["evidence"])
 def get_file_or_404(db: Session, case_id: str, file_id: str) -> EvidenceFile:
     ef = db.get(EvidenceFile, file_id)
     if ef is None or ef.case_id != case_id:
-        raise HTTPException(status_code=404, detail=f"Evidence file {file_id} not found in case {case_id}")
+        raise api_error(404, "not_found", f"Evidence file {file_id} not found in case {case_id}")
     return ef
 
 
@@ -36,7 +37,7 @@ def upload_files(case_id: str, files: list[UploadFile] = File(...), db: Session 
     """Upload one or more evidence files. Each is hashed (SHA-256) while streaming to write-once storage."""
     get_case_or_404(db, case_id)
     if not files:
-        raise HTTPException(status_code=400, detail="No files were sent")
+        raise api_error(400, "bad_request", "No files were sent")
     # Validate every file type first so a bad file doesn't leave a half-finished batch.
     classified = []
     for up in files:
@@ -44,7 +45,7 @@ def upload_files(case_id: str, files: list[UploadFile] = File(...), db: Session 
         try:
             classified.append((up, name, *classify(name)))
         except UnsupportedFileType as e:
-            raise HTTPException(status_code=415, detail=f"{name}: {e}") from e
+            raise api_error(415, "unsupported_file_type", f"{name}: {e}", {"filename": name}) from e
 
     created: list[EvidenceFile] = []
     for up, name, etype, mime in classified:
@@ -54,7 +55,8 @@ def upload_files(case_id: str, files: list[UploadFile] = File(...), db: Session 
                 up.file, settings.originals_dir / case_id, file_id, name, settings.max_upload_mb * 1024 * 1024
             )
         except ValueError as e:
-            raise HTTPException(status_code=413, detail=f"{name}: {e}") from e
+            raise api_error(413, "file_too_large", f"{name}: {e}",
+                            {"filename": name, "max_upload_mb": settings.max_upload_mb}) from e
 
         dup = db.scalar(
             select(EvidenceFile).where(EvidenceFile.case_id == case_id, EvidenceFile.sha256_hash == stored.sha256)
@@ -66,10 +68,10 @@ def upload_files(case_id: str, files: list[UploadFile] = File(...), db: Session 
             make_writable(stored.path)
             stored.path.unlink(missing_ok=True)
             db.rollback()
-            raise HTTPException(
-                status_code=409,
-                detail=f"{name} is identical (same SHA-256) to already-uploaded file '{dup.filename}'",
-            )
+            raise api_error(409, "duplicate_file",
+                            f"{name} is identical (same SHA-256) to already-uploaded file '{dup.filename}'",
+                            {"filename": name, "existing_file_id": dup.id, "existing_filename": dup.filename,
+                             "sha256": stored.sha256})
 
         ef = EvidenceFile(
             id=file_id, case_id=case_id, filename=name, type=etype, mime_type=mime, size_bytes=stored.size,
@@ -89,13 +91,21 @@ def get_file(case_id: str, file_id: str, db: Session = Depends(get_db)):
     return get_file_or_404(db, case_id, file_id)
 
 
-@router.get("/cases/{case_id}/files/{file_id}/content")
-def view_file_content(case_id: str, file_id: str, db: Session = Depends(get_db)):
-    """Serve the original evidence file (read-only). Every view is audited."""
+@router.get("/cases/{case_id}/files/{file_id}/content", response_class=FileResponse,
+            responses={200: {"description": "The original file bytes", "content": {"application/octet-stream": {}}},
+                       206: {"description": "Partial content (HTTP Range request)"}})
+def view_file_content(case_id: str, file_id: str, request: Request, download: bool = False,
+                      db: Session = Depends(get_db)):
+    """Stream the original evidence file, unchanged. Supports HTTP Range (206 Partial Content), so audio/video
+    players can seek. download=true sends Content-Disposition: attachment. A view is audited once per opening
+    (requests without Range or starting at byte 0), not for every seek."""
     ef = get_file_or_404(db, case_id, file_id)
-    log_event(db, "view", case_id=case_id, target_type="file", target_id=file_id, details={"filename": ef.filename})
+    rng = request.headers.get("range", "")
+    if not rng or rng.replace(" ", "").startswith("bytes=0-"):
+        log_event(db, "view", case_id=case_id, target_type="file", target_id=file_id,
+                  details={"filename": ef.filename, "download": download})
     return FileResponse(ef.storage_path, media_type=ef.mime_type, filename=ef.filename,
-                        content_disposition_type="inline")
+                        content_disposition_type="attachment" if download else "inline")
 
 
 @router.patch("/cases/{case_id}/files/{file_id}/clock-offset", response_model=EvidenceFileOut)

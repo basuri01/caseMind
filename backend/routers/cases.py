@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from audit import log_event
 from db import get_db
+from errors import api_error
 from models import AuditLog, Case, EvidenceFile, Finding
 from schemas import AuditOut, CaseCreate, CaseOut, CaseUpdate
 
@@ -15,7 +16,7 @@ router = APIRouter(prefix="/cases", tags=["cases"])
 def get_case_or_404(db: Session, case_id: str) -> Case:
     case = db.get(Case, case_id)
     if case is None:
-        raise HTTPException(status_code=404, detail=f"Case {case_id} not found")
+        raise api_error(404, "not_found", f"Case {case_id} not found")
     return case
 
 
@@ -23,6 +24,10 @@ def _case_out(db: Session, case: Case) -> CaseOut:
     out = CaseOut.model_validate(case)
     out.file_count = db.scalar(select(func.count()).select_from(EvidenceFile).where(EvidenceFile.case_id == case.id))
     out.finding_count = db.scalar(select(func.count()).select_from(Finding).where(Finding.case_id == case.id))
+    from agents.orchestrator import is_running
+    from views import case_pipeline_status
+
+    out.pipeline_status = case_pipeline_status(db, case.id, is_running(case.id))
     return out
 
 

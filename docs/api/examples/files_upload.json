@@ -1,0 +1,30 @@
+[
+  {
+    "id": "000000000000000000000000000000f7",
+    "case_id": "000000000000000000000000000000f6",
+    "filename": "witness_1_statement_en.txt",
+    "type": "document",
+    "mime_type": "text/plain",
+    "size_bytes": 1142,
+    "sha256_hash": "9502e190929f81a854f450c8ef17d2dda132b4a76af55f2d35ceb2336971aa5d",
+    "uploaded_at": "2026-12-19T18:46:43.025538Z",
+    "clock_offset_seconds": 0,
+    "processing_status": "uploaded",
+    "status_message": null,
+    "error_message": null
+  },
+  {
+    "id": "000000000000000000000000000000f8",
+    "case_id": "000000000000000000000000000000f6",
+    "filename": "call_recording.mp3",
+    "type": "audio",
+    "mime_type": "audio/mpeg",
+    "size_bytes": 250820,
+    "sha256_hash": "dc41a522288313b24f068198a7f5f7528fb9de6b031ed81762f16422d52d1f83",
+    "uploaded_at": "2026-12-19T18:46:43.029012Z",
+    "clock_offset_seconds": 0,
+    "processing_status": "uploaded",
+    "status_message": null,
+    "error_message": null
+  }
+]

@@ -10,25 +10,28 @@
 
 ## Phase F3 — Timeline Tab, TraceabilityPanel, Officer Decisions & Case Metadata Edit
 
+**Status:** Complete & committed
+
+## Phase F4 — Graph Tab (React Flow) & Contradictions & Gaps Tab
+
 **Status:** Code complete; `tsc --noEmit`, `npm run lint`, and `npm run build` verified
 
 ### Done
-- Added `formatCaseLocalTime` in `frontend/lib/format.ts` to format case-local times in readable 12-hour format (`≈ 9:10 PM` / time ranges) without re-shifting timezone.
-- Updated `frontend/lib/fixtures.ts` so `getTimeline`, `listEntities`, and `verifyFinding` (`finding_verify.json`) handle newly created empty cases, live in-memory `officer_decision`/`verification_status` updates, and updated `incident_date`/`timezone`.
-- Built `frontend/components/timeline/TimelineTab.tsx`:
-  - Chronological vertical timeline (`GET /cases/{case_id}/timeline`) with approximate time markers, `±tolerance`, AM/PM inferred pills (`time_reason`), Devanagari `raw_time`, `SourceChip`, `KindBadge`, `CertaintyBadge`, `StatusBadge` (verification & decision), polarity/procedural indicators, and separate **Untimed Events** section (`untimed_reason` + `candidates`).
-  - Filters by source file, person/vehicle/entity (`GET /cases/{case_id}/entities`), and **Show procedural events** toggle (`include_procedural`, showing hidden count).
-- Upgraded `frontend/components/findings/TraceabilityPanel.tsx`:
-  - Full loading/error states for `GET /cases/{case_id}/findings/{finding_id}`.
-  - On-demand citation re-verification (`POST .../verify?media=false|true`) with AI quota notice and `502` error display.
-  - Wired `DecisionButtons` (`POST .../decision`) with optimistic UI, rollback on error, and immediate timeline sync.
-  - Added `suppressEscape` guard so `Escape` closes `FileViewerDrawer` (`z-50`) first before closing `TraceabilityPanel` (`z-40`).
-- Built `frontend/components/workspace/EditCaseModal.tsx` (`PATCH /cases/{case_id}`) and wired end-to-end Timeline → `TraceabilityPanel` → **Open source** → `FileViewerDrawer` jumping + automatic timeline refresh in `frontend/components/workspace/CaseWorkspace.tsx`.
+- Updated `frontend/lib/fixtures.ts` so `getGraph` and `getCorrelation` handle newly created empty cases and sync live in-memory `officer_decision`, `decision`, and `verification_status` updates across Timeline, Graph edges, and Contradictions & Gaps.
+- Styled React Flow dark chrome (`.react-flow__controls`, `.react-flow__minimap`, `.react-flow__attribution`) in `frontend/app/globals.css`.
+- Built Graph visualization (`frontend/components/graph/`):
+  - `layout.ts`: zero-dependency deterministic layered barycenter auto-layout placing Evidence nodes on the left, primary Entity nodes (`person`, `vehicle`, `phone`, `organization`) in the center, and scene/object Entity nodes (`place`, `object`) on the right.
+  - `GraphNodes.tsx`: distinct dark cards for Evidence vs Entity nodes with monochrome type icons and neutral `"Appearance"` badge when `appearance_only === true`.
+  - `GraphEdges.tsx`: outer left-side curved Bezier arcs for same-column `contradiction` edges (`#E53946` + aspect label) and right-side arcs for same-column entity links so no edge is hidden behind nodes.
+  - `GraphTab.tsx`: `@xyflow/react` dot-grid canvas (`#0E0E12`), edge filter chips (`All edges`, `Contradictions & Links`, `Hide rejected`), `Reset layout` + `fitView`, node inspection side panel resolving `finding_ids[]`, and direct click-to-open `TraceabilityPanel` / `FileViewerDrawer`.
+- Built `frontend/components/correlation/CorrelationTab.tsx` (`GET /cases/{case_id}/correlation`):
+  - Summary metrics strip + ordered sections: **Contradictions** (crimson radial wash + side-by-side conflicting sources + `Open source` + `DecisionButtons`), **Possible Links** (`KindBadge` inference + `consistent_points` vs prominent `inconsistent_points` callout), **Evidence Gaps**, and collapsible **Covered & Excluded References**.
+- Wired `GraphTab` and `CorrelationTab` into `frontend/components/workspace/CaseWorkspace.tsx`.
 
 ### Decisions
-- Avoided nested `<button>` elements on timeline cards by rendering separate sibling interactive controls for **Traceability** and `SourceChip` direct source opening.
-- Layered `FileViewerDrawer` (`z-50`) above `TraceabilityPanel` (`z-40`) with `suppressEscape` so closing the viewer returns focus directly to the finding under inspection.
+- Used a custom 3-column barycenter layout (`layout.ts`) instead of adding `@dagrejs/dagre`, keeping dependencies minimal while separating Evidence, primary entities, and physical objects cleanly at `1366×768`.
+- Built custom cubic Bezier arc edges (`GraphEdges.tsx`) for same-column contradictions so the crimson arc and aspect badge always sit in open space to the left of the Evidence column.
 
 ### Verification & Known Issues
 - **Verified:** `npx tsc --noEmit`, `npm run lint`, and `npm run build` all pass with 0 errors.
-- **Not yet verified in live browser / live backend:** Interactive browser testing of timeline filtering, `TraceabilityPanel` → `FileViewerDrawer` jumping, and live FastAPI `PATCH`/`POST` calls remains to be checked against Chrome and `http://localhost:8000`.
+- **Not yet verified in live browser / live backend:** Interactive browser checks of React Flow pan/zoom/node selection and live FastAPI correlation/graph endpoints remain to be tested against Chrome and `http://localhost:8000`.

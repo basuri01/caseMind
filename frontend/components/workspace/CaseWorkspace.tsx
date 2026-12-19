@@ -52,6 +52,8 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EvidenceTab } from "@/components/evidence/EvidenceTab";
 import { FileViewerDrawer } from "@/components/evidence/FileViewerDrawer";
 import { TraceabilityPanel } from "@/components/findings/TraceabilityPanel";
+import { CorrelationTab } from "@/components/correlation/CorrelationTab";
+import { GraphTab } from "@/components/graph/GraphTab";
 import { TimelineTab } from "@/components/timeline/TimelineTab";
 import { EditCaseModal } from "@/components/workspace/EditCaseModal";
 
@@ -67,11 +69,10 @@ interface TabDef {
 const TABS: TabDef[] = [
   { id: "evidence", label: "Evidence", icon: FileSearch },
   { id: "timeline", label: "Timeline", icon: Clock },
-  { id: "graph", label: "Graph", phase: "F4", icon: Network },
+  { id: "graph", label: "Graph", icon: Network },
   {
     id: "correlation",
     label: "Contradictions & Gaps",
-    phase: "F4",
     icon: AlertTriangle,
   },
   { id: "report", label: "Report", phase: "F5", icon: FileSpreadsheet },
@@ -628,17 +629,38 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                 onSelectFinding={openFindingTraceability}
                 onOpenSourceEvent={handleOpenTimelineEventSource}
               />
+            ) : activeTab === "graph" ? (
+              <GraphTab
+                caseId={caseId}
+                files={files}
+                pipelineStatus={currentPipelineStatus}
+                refreshKey={timelineRefreshKey}
+                onSelectFinding={openFindingTraceability}
+                onOpenFile={(file) => {
+                  setViewerLocator(null);
+                  setViewerFile(file);
+                }}
+              />
+            ) : activeTab === "correlation" ? (
+              <CorrelationTab
+                caseId={caseId}
+                pipelineStatus={currentPipelineStatus}
+                refreshKey={timelineRefreshKey}
+                onSelectFinding={openFindingTraceability}
+                onDecide={handleDecideFinding}
+                onOpenSource={handleOpenCitationSource}
+              />
             ) : (
               <EmptyState
                 title={`${TABS.find((t) => t.id === activeTab)?.label} tab coming in Phase ${TABS.find((t) => t.id === activeTab)?.phase}`}
-                description="Phase F3 includes the Evidence and Timeline workspaces with TraceabilityPanel verification. Upcoming phases will populate Graph, Contradictions & Gaps, Report, and Ask."
+                description="Phase F4 includes Evidence, Timeline, Graph, and Contradictions & Gaps. Phase F5 will add Report and Ask CaseMind."
                 action={
                   <button
                     type="button"
-                    onClick={() => handleSelectTab("timeline")}
+                    onClick={() => handleSelectTab("correlation")}
                     className="rounded-xl border border-[#2E2E38] bg-[#1C1C23] px-4 py-2 text-xs font-medium text-[#F4F4F6] hover:bg-[#24242D]"
                   >
-                    Go to Timeline tab
+                    Go to Contradictions &amp; Gaps
                   </button>
                 }
               />

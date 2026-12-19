@@ -518,12 +518,61 @@ export const fixturesApi = {
 
   async getCorrelation(caseId: string): Promise<CorrelationOut> {
     await this.getCase(caseId);
-    return clone(correlationJson as CorrelationOut);
+    if (caseId !== SAMPLE_CASE_ID) {
+      return {
+        case_id: caseId,
+        contradictions: [],
+        gaps: [],
+        links: [],
+        covered_references: [],
+        excluded_references: [],
+      };
+    }
+
+    const data = clone(correlationJson as CorrelationOut);
+    const syncItem = <T extends FindingOut>(item: T): T => {
+      const f = fixtureFindingsMap.get(item.id);
+      if (!f) return item;
+      return {
+        ...item,
+        officer_decision: f.officer_decision,
+        decision: f.decision,
+        verification_status: f.verification_status,
+        citations: f.citations,
+      };
+    };
+
+    return {
+      ...data,
+      contradictions: data.contradictions.map(syncItem),
+      gaps: data.gaps.map(syncItem),
+      links: data.links.map(syncItem),
+    };
   },
 
   async getGraph(caseId: string): Promise<GraphOut> {
     await this.getCase(caseId);
-    return clone(graphJson as GraphOut);
+    if (caseId !== SAMPLE_CASE_ID) {
+      return {
+        case_id: caseId,
+        nodes: [],
+        edges: [],
+      };
+    }
+
+    const graph = clone(graphJson as GraphOut);
+    return {
+      ...graph,
+      edges: graph.edges.map((edge) => {
+        if (!edge.finding_id) return edge;
+        const f = fixtureFindingsMap.get(edge.finding_id);
+        if (!f) return edge;
+        return {
+          ...edge,
+          officer_decision: f.officer_decision,
+        };
+      }),
+    };
   },
 
   async listEntities(caseId: string): Promise<EntityGraph> {

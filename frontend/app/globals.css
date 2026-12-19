@@ -107,6 +107,47 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+/* React Flow Dark Investigation Console chrome */
+.react-flow__controls {
+  background-color: #141419 !important;
+  border: 1px solid #24242c !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+.react-flow__controls-button {
+  background-color: #141419 !important;
+  border-bottom: 1px solid #24242c !important;
+  color: #f4f4f6 !important;
+  fill: #f4f4f6 !important;
+}
+
+.react-flow__controls-button:hover {
+  background-color: #1c1c23 !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor !important;
+}
+
+.react-flow__minimap {
+  background-color: #141419 !important;
+  border: 1px solid #24242c !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.react-flow__attribution {
+  background-color: rgba(20, 20, 25, 0.85) !important;
+  color: #71717a !important;
+  border-top-left-radius: 6px;
+}
+
+.react-flow__attribution a {
+  color: #a1a1aa !important;
+}
+
 /* Visually hidden utility keeping content in accessibility tree */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;

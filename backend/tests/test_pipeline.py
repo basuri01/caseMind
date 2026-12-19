@@ -71,7 +71,7 @@ def test_mock_pipeline_on_sample_case(client, db):
     red = names["Man in red jacket and black helmet"]
     assert red["attributes"]["appearance_only"] is True
     rels = [l for l in g["links"] if l["target_entity_id"]]
-    assert any(l["relation"] == "owner of" and l["target_entity_id"] == bike["id"] for l in rels)
+    assert any(l["relation"] == "owner_of" and l["target_entity_id"] == bike["id"] for l in rels)
     acts = [a["action"] for a in client.get(f"/cases/{cid}/audit").json()]
     assert "pipeline_run" in acts and "pipeline_complete" in acts
 
@@ -89,7 +89,9 @@ def test_rerun_replaces_findings_and_keeps_decisions(client, db):
     same = [f for f in second if f["text"] == target["text"] and
             f["citations"][0]["location"] == target["citations"][0]["location"]]
     assert len(same) == 1 and same[0]["officer_decision"] == "approved"
-    assert len(db.scalars(select(Entity).where(Entity.case_id == cid)).all()) == 14
+    # 14 canned groups, but the two witnesses' unidentified "black motorcycle" mentions are not merged into
+    # UP16 AB 4521 even though the canned model output groups them -> 16 entities.
+    assert len(db.scalars(select(Entity).where(Entity.case_id == cid)).all()) == 16
 
 
 def test_one_failing_file_does_not_stop_others(client, db, monkeypatch):
@@ -154,5 +156,16 @@ def test_v2_fields_on_sample_case(client):
     g = client.get(f"/cases/{cid}/entities").json()
     names = {e["id"]: e for e in g["entities"]}
     phone_rels = [(names[l["entity_id"]]["entity_type"], l["relation"], names[l["target_entity_id"]]["entity_type"])
-                  for l in g["links"] if l["target_entity_id"] and l["relation"].startswith("phone")]
-    assert phone_rels and all(r == ("phone", "phone number of", "person") for r in phone_rels)
+                  for l in g["links"] if l["target_entity_id"] and l["relation"] == "phone_of"]
+    assert phone_rels and all(r == ("phone", "phone_of", "person") for r in phone_rels)
+
+
+def test_procedural_filter_on_findings_api(client, db):
+    cid = _case_with_sample(client)
+    _run(client, cid)
+    one = db.scalars(select(Finding).where(Finding.case_id == cid, Finding.finding_type == "event")).first()
+    one.extra = {**one.extra, "procedural": True}
+    db.commit()
+    all_ev = client.get(f"/cases/{cid}/findings", params={"finding_type": "event"}).json()
+    shown = client.get(f"/cases/{cid}/findings", params={"finding_type": "event", "include_procedural": False}).json()
+    assert len(shown) == len(all_ev) - 1 and one.id not in {f["id"] for f in shown}

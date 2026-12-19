@@ -139,21 +139,36 @@ class EntityGroup(BaseModel):
                                  "paraphrase = clearly the same but described differently; inferred = deduced")
 
 
+Predicate = Literal["phone_of", "owner_of", "located_at", "resides_at", "works_at", "seen_at", "seen_with",
+                    "possession_of", "related_to"]
+
+PREDICATE_GUIDE = """Allowed predicates (read as: subject PREDICATE object):
+  phone_of       phone -> person/organisation   '+91 98765 43210' phone_of 'Rahul Verma'
+  owner_of       person/organisation -> vehicle/object/place/business
+                                                'Rahul Verma' owner_of 'UP16 AB 4521';
+                                                'Ramesh Kumar Sharma' owner_of 'Sharma General Store'
+  located_at     vehicle/object/organisation -> place
+                                                'UP16 AB 4521' located_at 'Sharma General Store' (it was parked there);
+                                                'Exhibit A' located_at 'Sharma General Store' (it was found there)
+  resides_at     person -> place                'Amit Sharma' resides_at 'Market Road, Sector 18' (lives there)
+  works_at       person -> organisation/place   'SI Pooja Rawat' works_at 'PS Sector 20, Noida'
+  seen_at        person/vehicle -> place        'man in red jacket' seen_at 'Sharma General Store'
+  seen_with      person -> vehicle/object/person 'man in red jacket' seen_with 'black motorcycle'
+  possession_of  person/organisation -> object/vehicle/phone, when the source says it is held but not owned
+                                                'Forensic Science Laboratory' possession_of 'Exhibit A'
+  related_to     anything else the source states; use only when none of the above fits
+Use owner_of for a shopkeeper and their own shop (not resides_at, unless the source says they live there).
+"""
+
+
 class EntityRelation(BaseModel):
     """Read as one sentence: <subject> <predicate> <object>."""
 
-    subject_id: str = Field(description="Candidate id of the SUBJECT. In '+91 98765 43210 -> phone of -> "
-                            "Rahul Verma' the subject is the phone number.")
-    predicate: str = Field(
-        description="Short predicate read left to right as 'subject predicate object'. Examples: "
-        "'+91 98765 43210' phone of 'Rahul Verma' (phone -> person); 'Rahul Verma' owner of 'UP16 AB 4521' "
-        "(person -> vehicle); 'UP16 AB 4521' parked at 'Sharma General Store' (vehicle -> place); "
-        "'man in red jacket' seen near 'black motorcycle' (person -> vehicle); 'Exhibit A' found at "
-        "'Sharma General Store' (object -> place); 'Ramesh Kumar Sharma' owner of 'Sharma General Store' "
-        "(person -> place)."
-    )
-    object_id: str = Field(description="Candidate id of the OBJECT. In '+91 98765 43210 -> phone of -> "
-                           "Rahul Verma' the object is Rahul Verma.")
+    subject_id: str = Field(description="Candidate id of the SUBJECT. In '+91 98765 43210 phone_of Rahul Verma' "
+                            "the subject is the phone number.")
+    predicate: Predicate = Field(description=PREDICATE_GUIDE)
+    object_id: str = Field(description="Candidate id of the OBJECT. In '+91 98765 43210 phone_of Rahul Verma' "
+                           "the object is Rahul Verma.")
     basis_ids: list[str] = Field(description="Candidate ids whose source text supports this relation")
 
 

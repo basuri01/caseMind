@@ -15,14 +15,14 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 
-from agents.common import GUARDRAILS, EntityGroup, EntityResolution
+from agents.common import GUARDRAILS, PREDICATE_GUIDE, EntityGroup, EntityResolution
 from gemini_client import GeminiClient, StatusCallback
 from models import Entity, EntityLink, Finding, new_id
 
 log = logging.getLogger("casemind.entity")
 
 AGENT = "entity"
-PROMPT_VERSION = "entity-v2"
+PROMPT_VERSION = "entity-v3"
 
 INSTRUCTIONS = """Below are entity mentions extracted from different evidence files of one case. Each has an
 id (C1, C2, ...). Group the mentions that refer to the same real-world entity.
@@ -32,37 +32,33 @@ Rules:
 - A person described only by appearance (appearance_only = yes) must never be grouped with a named person.
   Two appearance-only descriptions may be grouped only if the descriptions clearly match; say so in description.
 - Every id must appear in exactly one group; a mention with no match is a group of one.
-- relations: links between entities that the sources state. Each relation reads as one sentence
-  "<subject> <predicate> <object>", for example:
-    +91 98765 43210 -> phone of -> Rahul Verma        (subject = the phone, object = the person)
-    Rahul Verma -> owner of -> UP16 AB 4521           (subject = the person, object = the vehicle)
-    UP16 AB 4521 -> parked at -> Sharma General Store (subject = the vehicle, object = the place)
-  Use candidate ids for subject_id and object_id, and list in basis_ids the candidates whose source text
-  supports the relation. Do not infer guilt or involvement in the offence.
+- relations: links between entities that the sources state, each one sentence "<subject> <predicate>
+  <object>" using only the allowed predicates below. Use candidate ids for subject_id and object_id, and list
+  in basis_ids the candidates whose source text supports the relation. Do not infer guilt or involvement in
+  the offence.
 """
 
 # Direction rules for common predicates: (predicate prefixes, allowed subject types, allowed object types).
 # A relation whose types only fit the other way round is flipped; one that fits neither way is dropped.
 _ANY = frozenset({"person", "vehicle", "phone", "place", "object", "organization"})
+_HOLDERS = frozenset({"person", "organization"})
 RELATION_RULES: list[tuple[tuple[str, ...], frozenset, frozenset]] = [
-    (("phone of", "phone number of", "mobile of", "mobile number of", "contact number of"),
-     frozenset({"phone"}), frozenset({"person", "organization"})),
-    (("owner of", "owns", "runs", "proprietor of", "operates"),
-     frozenset({"person", "organization"}), frozenset({"vehicle", "object", "place", "organization", "phone"})),
-    (("owned by", "belongs to", "run by", "operated by"),
-     frozenset({"vehicle", "object", "place", "organization", "phone"}), frozenset({"person", "organization"})),
-    (("parked at", "located at", "located in", "found at", "found near", "lives at", "resides at", "installed at"),
-     _ANY, frozenset({"place", "organization"})),
-    (("seen near", "seen riding", "seen with", "seen at", "rode", "riding", "used"),
-     frozenset({"person"}), _ANY),
+    (("phone_of",), frozenset({"phone"}), _HOLDERS),
+    (("owner_of",), _HOLDERS, frozenset({"vehicle", "object", "place", "organization", "phone"})),
+    (("possession_of",), _HOLDERS, frozenset({"vehicle", "object", "phone"})),
+    (("located_at",), frozenset({"vehicle", "object", "organization", "phone"}), frozenset({"place"})),
+    (("resides_at",), frozenset({"person"}), frozenset({"place"})),
+    (("works_at",), frozenset({"person"}), frozenset({"organization", "place"})),
+    (("seen_at",), frozenset({"person", "vehicle"}), frozenset({"place"})),
+    (("seen_with",), frozenset({"person"}), frozenset({"vehicle", "object", "person"})),
 ]
 
 
 def check_relation_direction(subject_type: str, predicate: str, object_type: str) -> str:
     """'keep', 'flip' or 'reject' for a subject -> predicate -> object relation."""
-    p = re.sub(r"\s+", " ", predicate.strip().lower())
+    p = re.sub(r"[\s-]+", "_", predicate.strip().lower())
     for prefixes, subj_ok, obj_ok in RELATION_RULES:
-        if any(p == x or p.startswith(x + " ") or p.startswith(x + "(") for x in prefixes):
+        if p in prefixes:
             if subject_type in subj_ok and object_type in obj_ok:
                 return "keep"
             if object_type in subj_ok and subject_type in obj_ok:
@@ -169,6 +165,13 @@ class _UnionFind:
             self.parent[rb] = ra
 
 
+def model_mergeable(c: Candidate) -> bool:
+    """May the model merge this mention with others? Unidentified vehicles: no."""
+    if c.entity_type == "vehicle":
+        return any(k.startswith("plate:") for k in deterministic_keys(c))
+    return True
+
+
 def _compatible(a: Candidate, b: Candidate) -> bool:
     if a.entity_type == "person" or b.entity_type == "person":
         return a.appearance_only == b.appearance_only
@@ -197,7 +200,9 @@ def group_candidates(
     model_groups: list[tuple[EntityGroup, set[str]]] = []
     if resolution:
         for g in resolution.groups:
-            members = [by_id[m] for m in g.member_ids if m in by_id]
+            # Vehicles with no registration plate are never merged by the model ("a black motorcycle" may or
+            # may not be UP16 AB 4521); the correlation agent proposes such links for the officer to approve.
+            members = [by_id[m] for m in g.member_ids if m in by_id and model_mergeable(by_id[m])]
             for subset in ([m for m in members if m.appearance_only], [m for m in members if not m.appearance_only]):
                 for m in subset[1:]:
                     if _compatible(subset[0], m):
@@ -228,7 +233,7 @@ def _prompt(cands: list[Candidate]) -> str:
             + f"; appearance_only: {'yes' if c.appearance_only else 'no'}{ids}; "
             f"source: {c.filename} {c.location}; text: \"{c.snippet}\""
         )
-    return f"{INSTRUCTIONS}\n<mentions>\n" + "\n".join(lines) + "\n</mentions>"
+    return f"{INSTRUCTIONS}\n{PREDICATE_GUIDE}\n<mentions>\n" + "\n".join(lines) + "\n</mentions>"
 
 
 def mock_key_for(filenames: dict[str, str]) -> str:

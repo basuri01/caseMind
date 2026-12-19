@@ -65,3 +65,18 @@ def test_place_key_merges_prefixed_and_suffixed_variants():
           cand("C2", "place", "Sharma General Store"), cand("C3", "place", "Market Road, Sector 18, Noida")]
     groups = {frozenset(c.cid for c in m) for m, _ in group_candidates(cs, None)}
     assert groups == {frozenset({"C1", "C2"}), frozenset({"C3"})}
+
+
+def test_model_cannot_merge_unidentified_vehicle_with_plated_vehicle():
+    cs = [cand("C1", "vehicle", "Hero Splendor", ["UP16 AB 4521"]), cand("C2", "vehicle", "black motorcycle"),
+          cand("C3", "vehicle", "काली मोटरसाइकिल", name_en="black motorcycle"),
+          cand("C4", "vehicle", "bike UP16AB4521")]
+    res = EntityResolution(groups=[EntityGroup(canonical_name="Hero Splendor UP16 AB 4521", entity_type="vehicle",
+                                               member_ids=["C1", "C2", "C3", "C4"], aliases=[], description="",
+                                               certainty="paraphrase")], relations=[])
+    out = group_candidates(cs, res)
+    groups = {frozenset(c.cid for c in m): g for m, g in out}
+    assert set(groups) == {frozenset({"C1", "C4"}), frozenset({"C2"}), frozenset({"C3"})}
+    # The plated pair keeps the model's name; the unidentified ones keep their own.
+    assert groups[frozenset({"C1", "C4"})].canonical_name == "Hero Splendor UP16 AB 4521"
+    assert groups[frozenset({"C2"})] is None

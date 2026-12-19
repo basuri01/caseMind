@@ -27,7 +27,10 @@ def finding_out(f: Finding) -> FindingOut:
 
 
 @router.get("/cases/{case_id}/findings", response_model=list[FindingOut])
-def list_findings(case_id: str, finding_type: str | None = None, db: Session = Depends(get_db)):
+def list_findings(case_id: str, finding_type: str | None = None, include_procedural: bool = True,
+                  db: Session = Depends(get_db)):
+    """include_procedural=false hides record-keeping events (reading/signing a statement); the timeline
+    uses that by default, with a toggle to show them."""
     get_case_or_404(db, case_id)
     q = (
         select(Finding)
@@ -37,7 +40,10 @@ def list_findings(case_id: str, finding_type: str | None = None, db: Session = D
     )
     if finding_type:
         q = q.where(Finding.finding_type == finding_type)
-    return [finding_out(f) for f in db.scalars(q).all()]
+    rows = db.scalars(q).all()
+    if not include_procedural:
+        rows = [f for f in rows if not (f.extra or {}).get("procedural")]
+    return [finding_out(f) for f in rows]
 
 
 @router.get("/cases/{case_id}/findings/{finding_id}", response_model=FindingOut)

@@ -159,7 +159,7 @@
  "relations": [
   {
    "subject_id": "C1",
-   "predicate": "owner of",
+   "predicate": "owner_of",
    "object_id": "C3",
    "basis_ids": [
     "C1",
@@ -168,7 +168,7 @@
   },
   {
    "subject_id": "C2",
-   "predicate": "phone number of",
+   "predicate": "phone_of",
    "object_id": "C1",
    "basis_ids": [
     "C2"
@@ -176,7 +176,7 @@
   },
   {
    "subject_id": "C12",
-   "predicate": "phone number of",
+   "predicate": "phone_of",
    "object_id": "C11",
    "basis_ids": [
     "C12"
@@ -184,7 +184,7 @@
   },
   {
    "subject_id": "C17",
-   "predicate": "owner of",
+   "predicate": "owner_of",
    "object_id": "C19",
    "basis_ids": [
     "C17"
@@ -192,7 +192,7 @@
   },
   {
    "subject_id": "C3",
-   "predicate": "parked at",
+   "predicate": "located_at",
    "object_id": "C4",
    "basis_ids": [
     "C3"
@@ -200,7 +200,7 @@
   },
   {
    "subject_id": "C13",
-   "predicate": "seen riding away (per witness 1)",
+   "predicate": "seen_with",
    "object_id": "C14",
    "basis_ids": [
     "C13"
@@ -208,7 +208,7 @@
   },
   {
    "subject_id": "C6",
-   "predicate": "found at",
+   "predicate": "located_at",
    "object_id": "C8",
    "basis_ids": [
     "C6"
@@ -216,7 +216,7 @@
   },
   {
    "subject_id": "C7",
-   "predicate": "found at",
+   "predicate": "located_at",
    "object_id": "C8",
    "basis_ids": [
     "C7"

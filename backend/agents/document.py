@@ -18,6 +18,7 @@ from agents.common import (
     make_finding,
     text_location,
 )
+from agents.rules import clean_name, is_procedural, rule_certainty
 from db import utcnow
 from snippets import check_citation
 from gemini_client import FileInput, GeminiClient, StatusCallback
@@ -100,27 +101,39 @@ def apply_citation_check(f: Finding, c: TextCitation, src: SourceText) -> None:
 
 
 def to_findings(case_id: str, file: EvidenceFile, ex: DocumentExtraction, src: SourceText) -> list[Finding]:
+    """Model output -> findings, with the deterministic rules applied (see agents/rules.py)."""
     out: list[Finding] = []
     for ev in ex.events:
+        snippet = clean_snippet(ev.citation.quoted_snippet)
+        certainty, reason = rule_certainty(ev.certainty, snippet, raw_time=ev.raw_time, texts=(ev.description,))
         f = make_finding(
-            case_id=case_id, file=file, finding_type="event", text=ev.description, kind=certainty_kind(ev.certainty),
-            confidence=CERTAINTY_CONFIDENCE[ev.certainty], location=text_location(ev.citation),
-            snippet=clean_snippet(ev.citation.quoted_snippet), produced_by=AGENT, raw_time=ev.raw_time,
+            case_id=case_id, file=file, finding_type="event", text=ev.description, kind=certainty_kind(certainty),
+            confidence=CERTAINTY_CONFIDENCE[certainty], location=text_location(ev.citation), snippet=snippet,
+            produced_by=AGENT, raw_time=ev.raw_time,
             extra={"date_text": ev.date_text, "place": ev.place, "participants": ev.participants,
-                   "polarity": ev.polarity, "certainty": ev.certainty, "snippet_en": ev.citation.snippet_en},
+                   "polarity": ev.polarity, "certainty": certainty, "certainty_model": ev.certainty,
+                   "certainty_rule": reason, "snippet_en": ev.citation.snippet_en,
+                   "procedural": is_procedural(ev.description, snippet, ev.citation.snippet_en)},
         )
         apply_citation_check(f, ev.citation, src)
         out.append(f)
     for seq, en in enumerate(ex.entities):
-        label = en.name_en or en.name
-        text = f"{en.entity_type.capitalize()}: {label}" + (f" ({en.description})" if en.description else "")
+        name, fields = clean_name(en.name)
+        name_en, fields_en = clean_name(en.name_en or en.name)
+        snippet = clean_snippet(en.citation.quoted_snippet)
+        certainty, reason = rule_certainty(en.certainty, snippet, texts=tuple(en.identifiers))
+        text = f"{en.entity_type.capitalize()}: {name_en or name}" + (f" ({en.description})" if en.description else "")
+        extra = {"entity_type": en.entity_type, "name": name, "name_en": name_en, "role": en.role,
+                 "identifiers": en.identifiers, "appearance_only": en.appearance_only, "certainty": certainty,
+                 "certainty_model": en.certainty, "certainty_rule": reason,
+                 "description": en.description, "snippet_en": en.citation.snippet_en, "seq": seq}
+        if fields or fields_en:
+            extra["raw_name"] = en.name_en or en.name
+            extra["name_fields"] = fields_en or fields
         f = make_finding(
-            case_id=case_id, file=file, finding_type="entity", text=text, kind=certainty_kind(en.certainty),
-            confidence=CERTAINTY_CONFIDENCE[en.certainty], location=text_location(en.citation),
-            snippet=clean_snippet(en.citation.quoted_snippet), produced_by=AGENT,
-            extra={"entity_type": en.entity_type, "name": en.name, "name_en": en.name_en, "role": en.role,
-                   "identifiers": en.identifiers, "appearance_only": en.appearance_only, "certainty": en.certainty,
-                   "description": en.description, "snippet_en": en.citation.snippet_en, "seq": seq},
+            case_id=case_id, file=file, finding_type="entity", text=text, kind=certainty_kind(certainty),
+            confidence=CERTAINTY_CONFIDENCE[certainty], location=text_location(en.citation), snippet=snippet,
+            produced_by=AGENT, extra=extra,
         )
         apply_citation_check(f, en.citation, src)
         out.append(f)

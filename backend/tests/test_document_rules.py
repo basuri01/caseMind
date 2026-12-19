@@ -51,9 +51,9 @@ def test_markers_stripped_and_multiline_quote_verified():
 
 def test_certainty_levels_map_to_fixed_confidence_and_kind():
     ex = extraction([
-        ev("Rode the bike away", "direct", cit(4, 4, "Then he started the bike and rode it away.")),
-        ev("Man rode away from the store", "paraphrase", cit(4, 4, "rode it away")),
-        ev("The man may have broken the lock", "inferred", cit(4, 4, "started the bike")),
+        ev("Rode the bike away", "direct", cit(4, 4, "Then he started the bike and rode it away."), raw_time=""),
+        ev("Man rode away from the store", "paraphrase", cit(4, 4, "rode it away"), raw_time=""),
+        ev("The man may have broken the lock", "inferred", cit(4, 4, "started the bike"), raw_time=""),
     ])
     fs = document.to_findings("case1", FILE, ex, SRC)
     assert [f.confidence for f in fs] == [0.95, 0.75, 0.5]
@@ -90,11 +90,13 @@ def test_evidence_status_rule_only_existing_evidence_can_be_a_gap():
 
 
 def test_relation_direction_rules():
-    assert check_relation_direction("phone", "phone of", "person") == "keep"
-    assert check_relation_direction("person", "phone of", "phone") == "flip"
-    assert check_relation_direction("vehicle", "owner of", "person") == "flip"
-    assert check_relation_direction("person", "owner of", "vehicle") == "keep"
-    assert check_relation_direction("vehicle", "parked at", "place") == "keep"
-    assert check_relation_direction("place", "parked at", "vehicle") == "flip"
-    assert check_relation_direction("vehicle", "phone of", "object") == "reject"
-    assert check_relation_direction("person", "met", "person") == "keep"  # unknown predicate: unchanged
+    assert check_relation_direction("phone", "phone_of", "person") == "keep"
+    assert check_relation_direction("person", "phone_of", "phone") == "flip"
+    assert check_relation_direction("vehicle", "owner_of", "person") == "flip"
+    assert check_relation_direction("person", "owner_of", "vehicle") == "keep"
+    assert check_relation_direction("person", "owner_of", "place") == "keep"  # shopkeeper owner_of shop
+    assert check_relation_direction("vehicle", "located_at", "place") == "keep"
+    assert check_relation_direction("place", "located_at", "vehicle") == "flip"
+    assert check_relation_direction("person", "works_at", "organization") == "keep"
+    assert check_relation_direction("vehicle", "phone_of", "object") == "reject"
+    assert check_relation_direction("person", "related_to", "person") == "keep"  # no rule: unchanged

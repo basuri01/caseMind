@@ -51,6 +51,51 @@ export function formatIncidentDate(dateStr: string | null): string {
   return dateStr;
 }
 
+function format12HourClock(hhmmss: string): string {
+  const parts = hhmmss.split(":");
+  if (parts.length < 2) return hhmmss;
+  const hour24 = Number(parts[0]);
+  const minute = Number(parts[1]);
+  if (!Number.isFinite(hour24) || !Number.isFinite(minute)) return hhmmss;
+  const period = hour24 >= 12 ? "PM" : "AM";
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  const minStr = String(minute).padStart(2, "0");
+  return `${hour12}:${minStr} ${period}`;
+}
+
+export function formatCaseLocalTime(
+  localTime: string | null,
+  localEnd: string | null,
+  approximate: boolean,
+): { timeLabel: string; dateLabel: string | null } {
+  if (!localTime) {
+    return { timeLabel: "Untimed", dateLabel: null };
+  }
+
+  const [datePart, timePart] = localTime.split(" ");
+  if (!timePart) {
+    return {
+      timeLabel: approximate ? `≈ ${localTime}` : localTime,
+      dateLabel: null,
+    };
+  }
+
+  const startStr = format12HourClock(timePart);
+  let rangeStr = startStr;
+
+  if (localEnd) {
+    const [, endTimePart] = localEnd.split(" ");
+    if (endTimePart) {
+      rangeStr = `${startStr} – ${format12HourClock(endTimePart)}`;
+    }
+  }
+
+  return {
+    timeLabel: approximate ? `≈ ${rangeStr}` : rangeStr,
+    dateLabel: datePart ?? null,
+  };
+}
+
 export function pipelineStatusLabel(status: PipelineStatusCode): string {
   switch (status) {
     case "not_run":

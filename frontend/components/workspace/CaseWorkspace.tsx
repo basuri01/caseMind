@@ -12,23 +12,34 @@ import {
   FileSearch,
   FileSpreadsheet,
   Globe,
+  History,
   MessageSquare,
   Network,
+  Pencil,
   Play,
+  Printer,
   RotateCw,
 } from "lucide-react";
 import type {
   CaseOut,
+  CitationOut,
+  DecisionIn,
   EvidenceFileOut,
+  FindingOut,
   Locator,
   PipelineStatus,
+  TimelineEvent,
 } from "@/lib/api-types";
 import {
   ApiError,
+  decideFinding,
   getCase,
+  getFile,
+  getFinding,
   getPipelineStatus,
   listFiles,
   runPipeline,
+  verifyFinding,
 } from "@/lib/api";
 import { formatIncidentDate, shortenId } from "@/lib/format";
 import {
@@ -42,24 +53,29 @@ import { Spinner } from "@/components/ui/Spinner";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EvidenceTab } from "@/components/evidence/EvidenceTab";
 import { FileViewerDrawer } from "@/components/evidence/FileViewerDrawer";
+import { TraceabilityPanel } from "@/components/findings/TraceabilityPanel";
+import { CorrelationTab } from "@/components/correlation/CorrelationTab";
+import { GraphTab } from "@/components/graph/GraphTab";
+import { TimelineTab } from "@/components/timeline/TimelineTab";
+import { AuditLogDrawer } from "@/components/workspace/AuditLogDrawer";
+import { EditCaseModal } from "@/components/workspace/EditCaseModal";
 
 type WorkspaceTab = Exclude<WorkspaceSection, "cases">;
 
 interface TabDef {
   id: WorkspaceTab;
   label: string;
-  phase: string;
+  phase?: string;
   icon: typeof FileSearch;
 }
 
 const TABS: TabDef[] = [
-  { id: "evidence", label: "Evidence", phase: "F2", icon: FileSearch },
-  { id: "timeline", label: "Timeline", phase: "F3", icon: Clock },
-  { id: "graph", label: "Graph", phase: "F4", icon: Network },
+  { id: "evidence", label: "Evidence", icon: FileSearch },
+  { id: "timeline", label: "Timeline", icon: Clock },
+  { id: "graph", label: "Graph", icon: Network },
   {
     id: "correlation",
     label: "Contradictions & Gaps",
-    phase: "F4",
     icon: AlertTriangle,
   },
   { id: "report", label: "Report", phase: "F5", icon: FileSpreadsheet },
@@ -89,6 +105,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
   const [pipelineStatusData, setPipelineStatusData] =
     useState<PipelineStatus | null>(null);
   const [pollingActive, setPollingActive] = useState(false);
+  const [timelineRefreshKey, setTimelineRefreshKey] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<{
@@ -106,6 +123,23 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
   const [runMenuOpen, setRunMenuOpen] = useState(false);
   const runMenuRef = useRef<HTMLDivElement | null>(null);
 
+  const [editOpen, setEditOpen] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
+
+  // TraceabilityPanel state
+  const [traceabilityOpen, setTraceabilityOpen] = useState(false);
+  const [selectedFindingId, setSelectedFindingId] = useState<string | null>(
+    null,
+  );
+  const [activeFinding, setActiveFinding] = useState<FindingOut | null>(null);
+  const [findingLoading, setFindingLoading] = useState(false);
+  const [findingError, setFindingError] = useState<{
+    message: string;
+    code?: string;
+    status?: number;
+  } | null>(null);
+
+  // FileViewerDrawer state (layered above TraceabilityPanel at z-50)
   const [viewerFile, setViewerFile] = useState<EvidenceFileOut | null>(null);
   const [viewerLocator, setViewerLocator] = useState<Locator | null>(null);
 
@@ -117,6 +151,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
     ]);
     setCaseData(nextCase);
     setFiles(nextFiles);
+    setTimelineRefreshKey((k) => k + 1);
   }, [caseId]);
 
   const loadWorkspace = useCallback(async () => {
@@ -220,7 +255,6 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
       } catch (err) {
         if (cancelled) return;
         if (err instanceof Error && err.name === "AbortError") return;
-        // Back off slightly on transient poll failure while still active
         timerId = setTimeout(poll, 3000);
       }
     }
@@ -267,7 +301,11 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
       }
       setPollingActive(true);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409 && err.code === "pipeline_running") {
+      if (
+        err instanceof ApiError &&
+        err.status === 409 &&
+        err.code === "pipeline_running"
+      ) {
         setPollingActive(true);
         return;
       }
@@ -296,6 +334,76 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
     router.replace(nextUrl, { scroll: false });
   }
 
+  const openFindingTraceability = useCallback(
+    async (findingId: string) => {
+      setAuditOpen(false);
+      setTraceabilityOpen(true);
+      setSelectedFindingId(findingId);
+      setActiveFinding(null);
+      setFindingError(null);
+      setFindingLoading(true);
+      try {
+        const finding = await getFinding(caseId, findingId);
+        setActiveFinding(finding);
+      } catch (err) {
+        if (err instanceof ApiError) {
+          setFindingError({
+            message: err.message,
+            code: err.code,
+            status: err.status || undefined,
+          });
+        } else {
+          setFindingError({
+            message:
+              err instanceof Error
+                ? err.message
+                : "Failed to load finding details.",
+          });
+        }
+      } finally {
+        setFindingLoading(false);
+      }
+    },
+    [caseId],
+  );
+
+  async function handleDecideFinding(findingId: string, payload: DecisionIn) {
+    const updated = await decideFinding(caseId, findingId, payload);
+    setActiveFinding(updated);
+    setTimelineRefreshKey((k) => k + 1);
+  }
+
+  async function handleVerifyFinding(findingId: string, media: boolean) {
+    const updated = await verifyFinding(caseId, findingId, media);
+    setActiveFinding(updated);
+    setTimelineRefreshKey((k) => k + 1);
+  }
+
+  async function openFileByIdAndLocator(
+    fileId: string,
+    locator: Locator | null,
+  ) {
+    let target = files.find((f) => f.id === fileId) ?? null;
+    if (!target) {
+      try {
+        target = await getFile(caseId, fileId);
+      } catch {
+        return;
+      }
+    }
+    setViewerLocator(locator);
+    setViewerFile(target);
+  }
+
+  function handleOpenCitationSource(citation: CitationOut) {
+    openFileByIdAndLocator(citation.file_id, citation.locator);
+  }
+
+  function handleOpenTimelineEventSource(event: TimelineEvent) {
+    if (!event.file_id) return;
+    openFileByIdAndLocator(event.file_id, event.locator ?? null);
+  }
+
   const pipelineRunning =
     pollingActive || Boolean(pipelineStatusData?.running);
   const currentPipelineStatus =
@@ -319,7 +427,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
       ]}
     >
       <div className="mx-auto max-w-7xl space-y-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="no-print flex items-center justify-between gap-3">
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6]"
@@ -347,7 +455,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
         ) : caseData ? (
           <>
             {/* Case Workspace Header */}
-            <header className="rounded-2xl border border-[#24242C] bg-[#141419] p-5">
+            <header className="print-surface rounded-2xl border border-[#24242C] bg-[#141419] p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -360,6 +468,15 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                         kind="pipeline"
                       />
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setEditOpen(true)}
+                      aria-label="Edit case metadata"
+                      className="no-print inline-flex items-center gap-1.5 rounded-lg border border-[#2E2E38] bg-[#1C1C23] px-2.5 py-1 text-xs font-medium text-[#A1A1AA] transition-colors hover:bg-[#24242D] hover:text-[#F4F4F6]"
+                    >
+                      <Pencil className="h-3 w-3" aria-hidden="true" />
+                      <span>Edit date / tz</span>
+                    </button>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#A1A1AA]">
@@ -386,8 +503,31 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                   </div>
                 </div>
 
-                {/* Primary Run analysis split button */}
-                <div ref={runMenuRef} className="relative inline-flex">
+                {/* Action cluster: Audit log, Print view, and Run analysis */}
+                <div className="no-print flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTraceabilityOpen(false);
+                      setAuditOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#2E2E38] bg-[#1C1C23] px-3 py-2 text-xs font-medium text-[#F4F4F6] transition-colors hover:bg-[#24242D]"
+                  >
+                    <History className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                    <span>Audit log</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#2E2E38] bg-[#1C1C23] px-3 py-2 text-xs font-medium text-[#F4F4F6] transition-colors hover:bg-[#24242D]"
+                  >
+                    <Printer className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                    <span>Print view</span>
+                  </button>
+
+                  {/* Primary Run analysis split button */}
+                  <div ref={runMenuRef} className="relative inline-flex">
                   <button
                     type="button"
                     disabled={startingRun || pipelineRunning || files.length === 0}
@@ -446,6 +586,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                       </button>
                     </div>
                   )}
+                  </div>
                 </div>
               </div>
 
@@ -465,7 +606,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
             {/* Single-row Tab Navigation */}
             <nav
               aria-label="Case workspace tabs"
-              className="flex overflow-x-auto border-b border-[#22222A]"
+              className="no-print flex overflow-x-auto border-b border-[#22222A]"
             >
               {TABS.map((tab) => {
                 const Icon = tab.icon;
@@ -484,7 +625,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                     <span>{tab.label}</span>
-                    {tab.id !== "evidence" && (
+                    {tab.phase && (
                       <span className="rounded bg-[#1C1C23] px-1.5 py-0.5 font-mono text-[10px] text-[#71717A]">
                         {tab.phase}
                       </span>
@@ -508,17 +649,47 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                   setViewerFile(file);
                 }}
               />
+            ) : activeTab === "timeline" ? (
+              <TimelineTab
+                caseId={caseId}
+                files={files}
+                pipelineStatus={currentPipelineStatus}
+                refreshKey={timelineRefreshKey}
+                onSelectFinding={openFindingTraceability}
+                onOpenSourceEvent={handleOpenTimelineEventSource}
+              />
+            ) : activeTab === "graph" ? (
+              <GraphTab
+                caseId={caseId}
+                files={files}
+                pipelineStatus={currentPipelineStatus}
+                refreshKey={timelineRefreshKey}
+                onSelectFinding={openFindingTraceability}
+                onOpenFile={(file) => {
+                  setViewerLocator(null);
+                  setViewerFile(file);
+                }}
+              />
+            ) : activeTab === "correlation" ? (
+              <CorrelationTab
+                caseId={caseId}
+                pipelineStatus={currentPipelineStatus}
+                refreshKey={timelineRefreshKey}
+                onSelectFinding={openFindingTraceability}
+                onDecide={handleDecideFinding}
+                onOpenSource={handleOpenCitationSource}
+              />
             ) : (
               <EmptyState
-                title={`${TABS.find((t) => t.id === activeTab)?.label} tab coming in Phase ${TABS.find((t) => t.id === activeTab)?.phase}`}
-                description="Phase F2 implements the Evidence workspace, SHA-256 verification, pipeline polling, and File Viewer. Upcoming phases will populate this tab."
+                title={`${TABS.find((t) => t.id === activeTab)?.label} tab awaiting backend Phase 6`}
+                description="This tab requires the Phase 6 Report / Ask endpoints not yet published in docs/api/openapi.json (v0.5.0). Requested contract shapes are documented in frontend/API_REQUESTS.md."
                 action={
                   <button
                     type="button"
-                    onClick={() => handleSelectTab("evidence")}
+                    onClick={() => handleSelectTab("correlation")}
                     className="rounded-xl border border-[#2E2E38] bg-[#1C1C23] px-4 py-2 text-xs font-medium text-[#F4F4F6] hover:bg-[#24242D]"
                   >
-                    Return to Evidence tab
+                    Go to Contradictions &amp; Gaps
                   </button>
                 }
               />
@@ -526,6 +697,41 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
           </>
         ) : null}
       </div>
+
+      {editOpen && caseData && (
+        <EditCaseModal
+          caseData={caseData}
+          onClose={() => setEditOpen(false)}
+          onUpdated={(updated) => {
+            setCaseData(updated);
+            setEditOpen(false);
+            setTimelineRefreshKey((k) => k + 1);
+          }}
+        />
+      )}
+
+      <TraceabilityPanel
+        open={traceabilityOpen}
+        finding={activeFinding}
+        loading={findingLoading}
+        error={findingError}
+        onRetryLoad={
+          selectedFindingId
+            ? () => openFindingTraceability(selectedFindingId)
+            : undefined
+        }
+        onClose={() => {
+          setTraceabilityOpen(false);
+          setSelectedFindingId(null);
+          setActiveFinding(null);
+          setFindingError(null);
+        }}
+        onDecide={handleDecideFinding}
+        onVerify={handleVerifyFinding}
+        onOpenSource={handleOpenCitationSource}
+        suppressEscape={Boolean(viewerFile)}
+        timezone={caseData?.timezone}
+      />
 
       <FileViewerDrawer
         caseId={caseId}
@@ -536,6 +742,17 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
           setViewerLocator(null);
         }}
       />
+
+      {caseData && (
+        <AuditLogDrawer
+          open={auditOpen}
+          caseId={caseId}
+          timezone={caseData.timezone}
+          refreshKey={timelineRefreshKey}
+          suppressEscape={Boolean(viewerFile || traceabilityOpen)}
+          onClose={() => setAuditOpen(false)}
+        />
+      )}
     </ConsoleShell>
   );
 }

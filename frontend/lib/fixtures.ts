@@ -31,6 +31,7 @@ import fileTextJson from "../../docs/api/examples/file_text.json";
 import fileTranscriptJson from "../../docs/api/examples/file_transcript.json";
 import filesListJson from "../../docs/api/examples/files_list.json";
 import findingGetJson from "../../docs/api/examples/finding_get.json";
+import findingVerifyJson from "../../docs/api/examples/finding_verify.json";
 import findingsListJson from "../../docs/api/examples/findings_list.json";
 import graphJson from "../../docs/api/examples/graph.json";
 import healthJson from "../../docs/api/examples/health.json";
@@ -77,6 +78,31 @@ const fixtureFilesByCase = new Map<string, EvidenceFileOut[]>([
 
 // Tracks active simulated pipeline runs in fixtures mode (caseId -> remaining running polls)
 const fixtureRunPollsRemaining = new Map<string, number>();
+
+// In-memory audit log overlay per case so fixtures mode reflects new actions live
+const fixtureAuditByCase = new Map<string, AuditOut[]>([
+  [
+    SAMPLE_CASE_ID,
+    clone(caseAuditJson as AuditOut[]).filter(
+      (entry) => entry.case_id === SAMPLE_CASE_ID,
+    ),
+  ],
+]);
+let nextAuditId = 1000;
+
+function appendFixtureAudit(
+  caseId: string,
+  entry: Omit<AuditOut, "id" | "timestamp" | "case_id">,
+) {
+  const existing = fixtureAuditByCase.get(caseId) ?? [];
+  const next: AuditOut = {
+    id: nextAuditId++,
+    timestamp: new Date().toISOString(),
+    case_id: caseId,
+    ...entry,
+  };
+  fixtureAuditByCase.set(caseId, [next, ...existing]);
+}
 
 export function makeFixtureNotFound(message: string) {
   return {
@@ -149,6 +175,22 @@ export const fixturesApi = {
     };
     fixtureCases = [created, ...fixtureCases];
     fixtureFilesByCase.set(created.id, []);
+    fixtureAuditByCase.set(created.id, [
+      {
+        id: nextAuditId++,
+        timestamp: created.created_at,
+        case_id: created.id,
+        actor: "officer",
+        action: "create_case",
+        target_type: "case",
+        target_id: created.id,
+        details: {
+          title: created.title,
+          incident_date: created.incident_date,
+          timezone: created.timezone,
+        },
+      },
+    ]);
     return clone(created);
   },
 
@@ -173,15 +215,23 @@ export const fixturesApi = {
       timezone: payload.timezone !== undefined && payload.timezone !== null ? payload.timezone : current.timezone,
     };
     fixtureCases[idx] = updated;
+    appendFixtureAudit(caseId, {
+      actor: "officer",
+      action: "update_case",
+      target_type: "case",
+      target_id: caseId,
+      details: {
+        incident_date: updated.incident_date,
+        timezone: updated.timezone,
+      },
+    });
     return clone(updated);
   },
 
   async getCaseAudit(caseId: string, limit = 500): Promise<AuditOut[]> {
     await this.getCase(caseId);
-    const items = clone(caseAuditJson as AuditOut[]).filter(
-      (entry) => entry.case_id === caseId || entry.case_id === null,
-    );
-    return items.slice(0, limit);
+    const items = fixtureAuditByCase.get(caseId) ?? [];
+    return clone(items.slice(0, limit));
   },
 
   async listFiles(caseId: string): Promise<EvidenceFileOut[]> {
@@ -266,11 +316,23 @@ export const fixturesApi = {
     if (idx === -1) {
       throw makeFixtureNotFound(`File ${fileId} not found`);
     }
+    const previousOffset = files[idx].clock_offset_seconds;
     files[idx] = {
       ...files[idx],
       clock_offset_seconds: clockOffsetSeconds,
     };
     fixtureFilesByCase.set(caseId, files);
+    appendFixtureAudit(caseId, {
+      actor: "officer",
+      action: "clock_offset",
+      target_type: "file",
+      target_id: fileId,
+      details: {
+        filename: files[idx].filename,
+        old_seconds: previousOffset,
+        new_seconds: clockOffsetSeconds,
+      },
+    });
     return clone(files[idx]);
   },
 
@@ -311,6 +373,16 @@ export const fixturesApi = {
     };
 
     const run = clone(pipelineRunJson as RunStarted);
+    appendFixtureAudit(caseId, {
+      actor: "officer",
+      action: "pipeline_run",
+      target_type: "case",
+      target_id: caseId,
+      details: {
+        run_id: run.run_id,
+        force,
+      },
+    });
     return { ...run, case_id: caseId, force };
   },
 
@@ -454,31 +526,143 @@ export const fixturesApi = {
             },
     };
     fixtureFindingsMap.set(findingId, updated);
+    appendFixtureAudit(caseId, {
+      actor: "officer",
+      action: "decision",
+      target_type: "finding",
+      target_id: findingId,
+      details: {
+        old: found.officer_decision,
+        new: payload.decision,
+        note: payload.note ?? null,
+        finding_type: found.finding_type,
+      },
+    });
     return clone(updated);
   },
 
-  async verifyFinding(caseId: string, findingId: string): Promise<FindingOut> {
+  async verifyFinding(
+    caseId: string,
+    findingId: string,
+  ): Promise<FindingOut> {
+    await this.getCase(caseId);
+    const verifiedExample = clone(findingVerifyJson as FindingOut);
+    if (findingId === verifiedExample.id) {
+      const existing = fixtureFindingsMap.get(findingId);
+      const merged: FindingOut = existing
+        ? {
+            ...verifiedExample,
+            officer_decision: existing.officer_decision,
+            decision: existing.decision,
+          }
+        : verifiedExample;
+      fixtureFindingsMap.set(findingId, merged);
+      return clone(merged);
+    }
     return this.getFinding(caseId, findingId);
   },
 
   async getTimeline(caseId: string, includeProcedural = false): Promise<TimelineOut> {
-    await this.getCase(caseId);
-    const source = includeProcedural ? timelineWithProceduralJson : timelineJson;
-    return clone(source as TimelineOut);
+    const c = await this.getCase(caseId);
+    if (caseId !== SAMPLE_CASE_ID) {
+      return {
+        case_id: caseId,
+        timezone: c.timezone,
+        incident_date: c.incident_date,
+        events: [],
+        untimed: [],
+        hidden_procedural: 0,
+      };
+    }
+    const source = clone(
+      (includeProcedural
+        ? timelineWithProceduralJson
+        : timelineJson) as TimelineOut,
+    );
+
+    const applyFindingState = (ev: TimelineOut["events"][number]) => {
+      const f = fixtureFindingsMap.get(ev.finding_id);
+      if (!f) return ev;
+      return {
+        ...ev,
+        officer_decision: f.officer_decision,
+        verification_status: f.verification_status,
+      };
+    };
+
+    return {
+      ...source,
+      timezone: c.timezone,
+      incident_date: c.incident_date,
+      events: source.events.map(applyFindingState),
+      untimed: source.untimed.map(applyFindingState),
+    };
   },
 
   async getCorrelation(caseId: string): Promise<CorrelationOut> {
     await this.getCase(caseId);
-    return clone(correlationJson as CorrelationOut);
+    if (caseId !== SAMPLE_CASE_ID) {
+      return {
+        case_id: caseId,
+        contradictions: [],
+        gaps: [],
+        links: [],
+        covered_references: [],
+        excluded_references: [],
+      };
+    }
+
+    const data = clone(correlationJson as CorrelationOut);
+    const syncItem = <T extends FindingOut>(item: T): T => {
+      const f = fixtureFindingsMap.get(item.id);
+      if (!f) return item;
+      return {
+        ...item,
+        officer_decision: f.officer_decision,
+        decision: f.decision,
+        verification_status: f.verification_status,
+        citations: f.citations,
+      };
+    };
+
+    return {
+      ...data,
+      contradictions: data.contradictions.map(syncItem),
+      gaps: data.gaps.map(syncItem),
+      links: data.links.map(syncItem),
+    };
   },
 
   async getGraph(caseId: string): Promise<GraphOut> {
     await this.getCase(caseId);
-    return clone(graphJson as GraphOut);
+    if (caseId !== SAMPLE_CASE_ID) {
+      return {
+        case_id: caseId,
+        nodes: [],
+        edges: [],
+      };
+    }
+
+    const graph = clone(graphJson as GraphOut);
+    return {
+      ...graph,
+      edges: graph.edges.map((edge) => {
+        if (!edge.finding_id) return edge;
+        const f = fixtureFindingsMap.get(edge.finding_id);
+        if (!f) return edge;
+        return {
+          ...edge,
+          officer_decision: f.officer_decision,
+        };
+      }),
+    };
   },
 
   async listEntities(caseId: string): Promise<EntityGraph> {
     await this.getCase(caseId);
+    if (caseId !== SAMPLE_CASE_ID) {
+      return { entities: [], links: [] };
+    }
     return clone(entitiesJson as EntityGraph);
   },
 };

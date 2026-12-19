@@ -258,7 +258,7 @@ export function FileViewerDrawer({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end">
+    <div className="no-print fixed inset-0 z-50 flex justify-end">
       <div
         className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
         aria-hidden="true"

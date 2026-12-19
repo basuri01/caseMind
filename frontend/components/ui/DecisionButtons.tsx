@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -61,11 +62,10 @@ export function DecisionButtons({
           disabled={saving}
           aria-pressed={displayedDecision === "approved"}
           onClick={() => handleSelect("approved")}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
-            displayedDecision === "approved"
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${displayedDecision === "approved"
               ? "border-[rgba(34,197,94,0.45)] bg-[rgba(34,197,94,0.18)] text-[#4ADE80]"
               : "border-[#2E2E38] bg-[#1C1C23] text-[#F4F4F6] hover:bg-[#24242D]"
-          }`}
+            }`}
         >
           <Check className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{displayedDecision === "approved" ? "Approved" : "Approve"}</span>
@@ -76,11 +76,10 @@ export function DecisionButtons({
           disabled={saving}
           aria-pressed={displayedDecision === "rejected"}
           onClick={() => handleSelect("rejected")}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
-            displayedDecision === "rejected"
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${displayedDecision === "rejected"
               ? "border-[rgba(229,57,70,0.50)] bg-[rgba(229,57,70,0.20)] text-[#FF6B76]"
               : "border-[#2E2E38] bg-[#1C1C23] text-[#F4F4F6] hover:bg-[#24242D]"
-          }`}
+            }`}
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{displayedDecision === "rejected" ? "Rejected" : "Reject"}</span>

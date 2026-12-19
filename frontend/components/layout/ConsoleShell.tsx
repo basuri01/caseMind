@@ -13,9 +13,10 @@ import {
   Search,
 } from "lucide-react";
 import type { Health, PipelineStatusCode } from "@/lib/api-types";
-import { getHealth, USE_FIXTURES } from "@/lib/api";
+import { getHealth } from "@/lib/api";
 import { shortenId } from "@/lib/format";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { SystemStatusPopover } from "@/components/layout/SystemStatusPopover";
 
 export type WorkspaceSection =
   | "cases"
@@ -266,45 +267,7 @@ export function ConsoleShell({
               </search>
             )}
 
-            {USE_FIXTURES && (
-              <span
-                title="Serving example responses from docs/api/examples/"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(245,185,66,0.35)] bg-[rgba(245,185,66,0.14)] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-[#F5B942]"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F5B942]" aria-hidden="true" />
-                FIXTURES MODE
-              </span>
-            )}
-
-            {!USE_FIXTURES && (
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
-                  healthError
-                    ? "border-[rgba(229,57,70,0.35)] bg-[rgba(229,57,70,0.14)] text-[#FF6B76]"
-                    : health?.ok
-                      ? "border-[rgba(34,197,94,0.30)] bg-[rgba(34,197,94,0.12)] text-[#4ADE80]"
-                      : "border-[#2E2E38] bg-[#1F1F27] text-[#A1A1AA]"
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    healthError
-                      ? "bg-[#E53946]"
-                      : health?.ok
-                        ? "bg-[#22C55E]"
-                        : "bg-[#71717A]"
-                  }`}
-                  aria-hidden="true"
-                />
-                {healthError
-                  ? "API offline"
-                  : health?.ok
-                    ? health.mock_gemini
-                      ? "Live API (Mock Gemini)"
-                      : "Live API"
-                    : "Connecting…"}
-              </span>
-            )}
+            <SystemStatusPopover health={health} healthError={healthError} />
           </div>
         </header>
 

@@ -271,7 +271,7 @@ export function CorrelationTab({
                   <button
                     type="button"
                     onClick={() => onSelectFinding(item.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#2E2E38] bg-[#1C1C23] px-3 py-1.5 text-xs font-medium text-[#F4F4F6] hover:bg-[#24242D]"
+                    className="no-print inline-flex items-center gap-1.5 rounded-lg border border-[#2E2E38] bg-[#1C1C23] px-3 py-1.5 text-xs font-medium text-[#F4F4F6] hover:bg-[#24242D]"
                   >
                     <PanelRightOpen className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Traceability</span>
@@ -364,7 +364,7 @@ export function CorrelationTab({
                   ))}
                 </div>
 
-                <div className="mt-4 border-t border-[#24242C] pt-3.5">
+                <div className="no-print mt-4 border-t border-[#24242C] pt-3.5">
                   <DecisionButtons
                     decision={item.officer_decision}
                     onDecide={(payload) => onDecide(item.id, payload)}
@@ -540,7 +540,7 @@ export function CorrelationTab({
                   </div>
                 )}
 
-                <div className="mt-4 border-t border-[#22222A] pt-3.5">
+                <div className="no-print mt-4 border-t border-[#22222A] pt-3.5">
                   <DecisionButtons
                     decision={link.officer_decision}
                     onDecide={(payload) => onDecide(link.id, payload)}
@@ -658,7 +658,7 @@ export function CorrelationTab({
                   </div>
                 )}
 
-                <div className="mt-4 border-t border-[#22222A] pt-3.5">
+                <div className="no-print mt-4 border-t border-[#22222A] pt-3.5">
                   <DecisionButtons
                     decision={gap.officer_decision}
                     onDecide={(payload) => onDecide(gap.id, payload)}

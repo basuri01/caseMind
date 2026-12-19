@@ -174,10 +174,32 @@ dialog::backdrop {
     display: none !important;
   }
 
-  .print-surface {
+  main {
+    padding: 0 !important;
+  }
+
+  .print-surface,
+  main header,
+  main article,
+  main section > div,
+  main table {
     background: #ffffff !important;
     color: #111111 !important;
     border-color: #d4d4d8 !important;
     box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .contradiction-wash {
+    background: #ffffff !important;
+    border-color: #dc2626 !important;
+  }
+
+  main * {
+    color: #111111 !important;
+  }
+
+  main .devanagari-text {
+    font-family: var(--font-devanagari), var(--font-inter), sans-serif !important;
   }
 }

@@ -12,10 +12,12 @@ import {
   FileSearch,
   FileSpreadsheet,
   Globe,
+  History,
   MessageSquare,
   Network,
   Pencil,
   Play,
+  Printer,
   RotateCw,
 } from "lucide-react";
 import type {
@@ -55,6 +57,7 @@ import { TraceabilityPanel } from "@/components/findings/TraceabilityPanel";
 import { CorrelationTab } from "@/components/correlation/CorrelationTab";
 import { GraphTab } from "@/components/graph/GraphTab";
 import { TimelineTab } from "@/components/timeline/TimelineTab";
+import { AuditLogDrawer } from "@/components/workspace/AuditLogDrawer";
 import { EditCaseModal } from "@/components/workspace/EditCaseModal";
 
 type WorkspaceTab = Exclude<WorkspaceSection, "cases">;
@@ -121,6 +124,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
   const runMenuRef = useRef<HTMLDivElement | null>(null);
 
   const [editOpen, setEditOpen] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
 
   // TraceabilityPanel state
   const [traceabilityOpen, setTraceabilityOpen] = useState(false);
@@ -332,6 +336,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
 
   const openFindingTraceability = useCallback(
     async (findingId: string) => {
+      setAuditOpen(false);
       setTraceabilityOpen(true);
       setSelectedFindingId(findingId);
       setActiveFinding(null);
@@ -422,7 +427,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
       ]}
     >
       <div className="mx-auto max-w-7xl space-y-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="no-print flex items-center justify-between gap-3">
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6]"
@@ -450,7 +455,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
         ) : caseData ? (
           <>
             {/* Case Workspace Header */}
-            <header className="rounded-2xl border border-[#24242C] bg-[#141419] p-5">
+            <header className="print-surface rounded-2xl border border-[#24242C] bg-[#141419] p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -467,7 +472,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                       type="button"
                       onClick={() => setEditOpen(true)}
                       aria-label="Edit case metadata"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#2E2E38] bg-[#1C1C23] px-2.5 py-1 text-xs font-medium text-[#A1A1AA] transition-colors hover:bg-[#24242D] hover:text-[#F4F4F6]"
+                      className="no-print inline-flex items-center gap-1.5 rounded-lg border border-[#2E2E38] bg-[#1C1C23] px-2.5 py-1 text-xs font-medium text-[#A1A1AA] transition-colors hover:bg-[#24242D] hover:text-[#F4F4F6]"
                     >
                       <Pencil className="h-3 w-3" aria-hidden="true" />
                       <span>Edit date / tz</span>
@@ -498,8 +503,31 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                   </div>
                 </div>
 
-                {/* Primary Run analysis split button */}
-                <div ref={runMenuRef} className="relative inline-flex">
+                {/* Action cluster: Audit log, Print view, and Run analysis */}
+                <div className="no-print flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTraceabilityOpen(false);
+                      setAuditOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#2E2E38] bg-[#1C1C23] px-3 py-2 text-xs font-medium text-[#F4F4F6] transition-colors hover:bg-[#24242D]"
+                  >
+                    <History className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                    <span>Audit log</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#2E2E38] bg-[#1C1C23] px-3 py-2 text-xs font-medium text-[#F4F4F6] transition-colors hover:bg-[#24242D]"
+                  >
+                    <Printer className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                    <span>Print view</span>
+                  </button>
+
+                  {/* Primary Run analysis split button */}
+                  <div ref={runMenuRef} className="relative inline-flex">
                   <button
                     type="button"
                     disabled={startingRun || pipelineRunning || files.length === 0}
@@ -558,6 +586,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                       </button>
                     </div>
                   )}
+                  </div>
                 </div>
               </div>
 
@@ -577,7 +606,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
             {/* Single-row Tab Navigation */}
             <nav
               aria-label="Case workspace tabs"
-              className="flex overflow-x-auto border-b border-[#22222A]"
+              className="no-print flex overflow-x-auto border-b border-[#22222A]"
             >
               {TABS.map((tab) => {
                 const Icon = tab.icon;
@@ -652,8 +681,8 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
               />
             ) : (
               <EmptyState
-                title={`${TABS.find((t) => t.id === activeTab)?.label} tab coming in Phase ${TABS.find((t) => t.id === activeTab)?.phase}`}
-                description="Phase F4 includes Evidence, Timeline, Graph, and Contradictions & Gaps. Phase F5 will add Report and Ask CaseMind."
+                title={`${TABS.find((t) => t.id === activeTab)?.label} tab awaiting backend Phase 6`}
+                description="This tab requires the Phase 6 Report / Ask endpoints not yet published in docs/api/openapi.json (v0.5.0). Requested contract shapes are documented in frontend/API_REQUESTS.md."
                 action={
                   <button
                     type="button"
@@ -713,6 +742,17 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
           setViewerLocator(null);
         }}
       />
+
+      {caseData && (
+        <AuditLogDrawer
+          open={auditOpen}
+          caseId={caseId}
+          timezone={caseData.timezone}
+          refreshKey={timelineRefreshKey}
+          suppressEscape={Boolean(viewerFile || traceabilityOpen)}
+          onClose={() => setAuditOpen(false)}
+        />
+      )}
     </ConsoleShell>
   );
 }

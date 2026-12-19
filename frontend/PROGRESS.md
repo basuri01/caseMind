@@ -1,37 +1,34 @@
 # CaseMind Frontend — Build Progress
 
 ## Phase F1 — App Shell, Design Tokens, API Client & Cases List
-
 **Status:** Complete & committed
 
 ## Phase F2 — Case Workspace Shell, Evidence Tab & File Viewer
-
 **Status:** Complete & committed
 
 ## Phase F3 — Timeline Tab, TraceabilityPanel, Officer Decisions & Case Metadata Edit
-
 **Status:** Complete & committed
 
 ## Phase F4 — Graph Tab (React Flow) & Contradictions & Gaps Tab
+**Status:** Complete & committed
 
+## Phase F5a — v0.5.0 Polish Pass (Audit Log, System Status, Print View & API Requests)
 **Status:** Code complete; `tsc --noEmit`, `npm run lint`, and `npm run build` verified
 
 ### Done
-- Updated `frontend/lib/fixtures.ts` so `getGraph` and `getCorrelation` handle newly created empty cases and sync live in-memory `officer_decision`, `decision`, and `verification_status` updates across Timeline, Graph edges, and Contradictions & Gaps.
-- Styled React Flow dark chrome (`.react-flow__controls`, `.react-flow__minimap`, `.react-flow__attribution`) in `frontend/app/globals.css`.
-- Built Graph visualization (`frontend/components/graph/`):
-  - `layout.ts`: zero-dependency deterministic layered barycenter auto-layout placing Evidence nodes on the left, primary Entity nodes (`person`, `vehicle`, `phone`, `organization`) in the center, and scene/object Entity nodes (`place`, `object`) on the right.
-  - `GraphNodes.tsx`: distinct dark cards for Evidence vs Entity nodes with monochrome type icons and neutral `"Appearance"` badge when `appearance_only === true`.
-  - `GraphEdges.tsx`: outer left-side curved Bezier arcs for same-column `contradiction` edges (`#E53946` + aspect label) and right-side arcs for same-column entity links so no edge is hidden behind nodes.
-  - `GraphTab.tsx`: `@xyflow/react` dot-grid canvas (`#0E0E12`), edge filter chips (`All edges`, `Contradictions & Links`, `Hide rejected`), `Reset layout` + `fitView`, node inspection side panel resolving `finding_ids[]`, and direct click-to-open `TraceabilityPanel` / `FileViewerDrawer`.
-- Built `frontend/components/correlation/CorrelationTab.tsx` (`GET /cases/{case_id}/correlation`):
-  - Summary metrics strip + ordered sections: **Contradictions** (crimson radial wash + side-by-side conflicting sources + `Open source` + `DecisionButtons`), **Possible Links** (`KindBadge` inference + `consistent_points` vs prominent `inconsistent_points` callout), **Evidence Gaps**, and collapsible **Covered & Excluded References**.
-- Wired `GraphTab` and `CorrelationTab` into `frontend/components/workspace/CaseWorkspace.tsx`.
+- Updated `frontend/API_REQUESTS.md` with proposed JSON shapes for backend Phase 6–7 features not yet in `docs/api/openapi.json` v0.5.0 (Report JSON + Markdown export, Ask Q&A + citations + uncited flag, and Demo Snapshot load).
+- Updated `frontend/lib/fixtures.ts` so `getCaseAudit` handles empty newly created cases safely and records live in-memory audit events for `create_case`, `update_case`, `clock_offset`, `pipeline_run`, and `decision`.
+- Built `frontend/components/layout/SystemStatusPopover.tsx` (`GET /system/status`) triggered from the top command bar status pill in `ConsoleShell.tsx`.
+- Built `frontend/components/workspace/AuditLogDrawer.tsx` (`GET /cases/{case_id}/audit?limit=500`) with actor/action filters (`All`, `Decisions`, `Pipeline`, `Files`, `Views`), `Escape` guard, and focus restoration.
+- Added **Print view** (`window.print()`) and refined `@media print` rules in `frontend/app/globals.css`, `DisclaimerBanner.tsx`, `CaseWorkspace.tsx`, `TimelineTab.tsx`, `CorrelationTab.tsx`, `TraceabilityPanel.tsx`, and `FileViewerDrawer.tsx` so printed views switch cleanly to `#FFFFFF` / `#111111` with `Noto Sans Devanagari` preserved and `DisclaimerBanner` visible.
+- Kept `/` clean of uncontracted Phase 7 snapshot buttons and pointed Report / Ask placeholders at `frontend/API_REQUESTS.md`.
 
-### Decisions
-- Used a custom 3-column barycenter layout (`layout.ts`) instead of adding `@dagrejs/dagre`, keeping dependencies minimal while separating Evidence, primary entities, and physical objects cleanly at `1366×768`.
-- Built custom cubic Bezier arc edges (`GraphEdges.tsx`) for same-column contradictions so the crimson arc and aspect badge always sit in open space to the left of the Evidence column.
-
-### Verification & Known Issues
-- **Verified:** `npx tsc --noEmit`, `npm run lint`, and `npm run build` all pass with 0 errors.
-- **Not yet verified in live browser / live backend:** Interactive browser checks of React Flow pan/zoom/node selection and live FastAPI correlation/graph endpoints remain to be tested against Chrome and `http://localhost:8000`.
+### Verification & Live-Backend Checklist
+- **Verified locally (build-time):** `npx tsc --noEmit`, `npm run lint`, and `npm run build` all pass with 0 errors.
+- **Pending live-browser / live-backend verification (`NEXT_PUBLIC_USE_FIXTURES=false`, FastAPI on `:8000`):**
+  1. Seed backend (`python scripts/seed.py`) and start `uvicorn main:app --reload --port 8000`; set `NEXT_PUBLIC_USE_FIXTURES=false` in `frontend/.env.local`.
+  2. Verify `/` loads seeded sample case, `Live API (Mock Gemini)` pill opens `SystemStatusPopover` with `GET /system/status`, and `New case` creates a case (`422` validation check on blank title).
+  3. Verify Evidence tab: multi-file upload (`409` duplicate, `413` size limit, `415` unsupported extension), `Verify integrity` (`all_ok`), `clock_offset_seconds` edit, `Run analysis` / `Force re-run` 2-second polling (`rate_limited` amber status), and `FileViewerDrawer` (PDF `#page=N`, numbered Devanagari lines, image zoom, audio/video Range seeking).
+  4. Verify Timeline tab (`≈ 9:10 PM`, AM/PM inferred pill, Untimed section, procedural toggle, file/entity filters), `TraceabilityPanel` → `Open source` jump, `Approve`/`Reject` optimistic persistence, `Re-verify text`/`media`, and `Edit date / tz` (`PATCH /cases/{case_id}`).
+  5. Verify Graph tab (React Flow dark chrome, crimson contradiction arc, dashed possible links, node inspector) and Contradictions & Gaps tab (side-by-side Hindi/English snippets, consistent vs inconsistent points, gaps, covered/excluded refs).
+  6. Verify `AuditLogDrawer` reflects live `view`/`decision`/`pipeline_run` entries and `Print view` (`Ctrl+P`) produces a clean white/black Devanagari-intact printout with `DisclaimerBanner`.

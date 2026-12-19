@@ -210,7 +210,7 @@ function TimelineEventCard({
             <button
               type="button"
               onClick={() => onSelectFinding(event.finding_id)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#2E2E38] bg-[#1C1C23] px-2.5 py-1 text-xs font-medium text-[#F4F4F6] transition-colors hover:bg-[#24242D]"
+              className="no-print inline-flex items-center gap-1.5 rounded-lg border border-[#2E2E38] bg-[#1C1C23] px-2.5 py-1 text-xs font-medium text-[#F4F4F6] transition-colors hover:bg-[#24242D]"
             >
               <PanelRightOpen className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Traceability</span>
@@ -407,7 +407,7 @@ export function TimelineTab({
       {/* Filter & Controls Bar */}
       <section
         aria-label="Timeline filters"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#24242C] bg-[#141419] p-4"
+        className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#24242C] bg-[#141419] p-4"
       >
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA]">

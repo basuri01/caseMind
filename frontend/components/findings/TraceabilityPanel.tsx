@@ -126,7 +126,7 @@ export function TraceabilityPanel({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end">
+    <div className="no-print fixed inset-0 z-40 flex justify-end">
       <div
         className="fixed inset-0 bg-black/65 backdrop-blur-[2px]"
         aria-hidden="true"

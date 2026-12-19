@@ -79,6 +79,31 @@ const fixtureFilesByCase = new Map<string, EvidenceFileOut[]>([
 // Tracks active simulated pipeline runs in fixtures mode (caseId -> remaining running polls)
 const fixtureRunPollsRemaining = new Map<string, number>();
 
+// In-memory audit log overlay per case so fixtures mode reflects new actions live
+const fixtureAuditByCase = new Map<string, AuditOut[]>([
+  [
+    SAMPLE_CASE_ID,
+    clone(caseAuditJson as AuditOut[]).filter(
+      (entry) => entry.case_id === SAMPLE_CASE_ID,
+    ),
+  ],
+]);
+let nextAuditId = 1000;
+
+function appendFixtureAudit(
+  caseId: string,
+  entry: Omit<AuditOut, "id" | "timestamp" | "case_id">,
+) {
+  const existing = fixtureAuditByCase.get(caseId) ?? [];
+  const next: AuditOut = {
+    id: nextAuditId++,
+    timestamp: new Date().toISOString(),
+    case_id: caseId,
+    ...entry,
+  };
+  fixtureAuditByCase.set(caseId, [next, ...existing]);
+}
+
 export function makeFixtureNotFound(message: string) {
   return {
     status: 404,
@@ -150,6 +175,22 @@ export const fixturesApi = {
     };
     fixtureCases = [created, ...fixtureCases];
     fixtureFilesByCase.set(created.id, []);
+    fixtureAuditByCase.set(created.id, [
+      {
+        id: nextAuditId++,
+        timestamp: created.created_at,
+        case_id: created.id,
+        actor: "officer",
+        action: "create_case",
+        target_type: "case",
+        target_id: created.id,
+        details: {
+          title: created.title,
+          incident_date: created.incident_date,
+          timezone: created.timezone,
+        },
+      },
+    ]);
     return clone(created);
   },
 
@@ -174,15 +215,23 @@ export const fixturesApi = {
       timezone: payload.timezone !== undefined && payload.timezone !== null ? payload.timezone : current.timezone,
     };
     fixtureCases[idx] = updated;
+    appendFixtureAudit(caseId, {
+      actor: "officer",
+      action: "update_case",
+      target_type: "case",
+      target_id: caseId,
+      details: {
+        incident_date: updated.incident_date,
+        timezone: updated.timezone,
+      },
+    });
     return clone(updated);
   },
 
   async getCaseAudit(caseId: string, limit = 500): Promise<AuditOut[]> {
     await this.getCase(caseId);
-    const items = clone(caseAuditJson as AuditOut[]).filter(
-      (entry) => entry.case_id === caseId || entry.case_id === null,
-    );
-    return items.slice(0, limit);
+    const items = fixtureAuditByCase.get(caseId) ?? [];
+    return clone(items.slice(0, limit));
   },
 
   async listFiles(caseId: string): Promise<EvidenceFileOut[]> {
@@ -267,11 +316,23 @@ export const fixturesApi = {
     if (idx === -1) {
       throw makeFixtureNotFound(`File ${fileId} not found`);
     }
+    const previousOffset = files[idx].clock_offset_seconds;
     files[idx] = {
       ...files[idx],
       clock_offset_seconds: clockOffsetSeconds,
     };
     fixtureFilesByCase.set(caseId, files);
+    appendFixtureAudit(caseId, {
+      actor: "officer",
+      action: "clock_offset",
+      target_type: "file",
+      target_id: fileId,
+      details: {
+        filename: files[idx].filename,
+        old_seconds: previousOffset,
+        new_seconds: clockOffsetSeconds,
+      },
+    });
     return clone(files[idx]);
   },
 
@@ -312,6 +373,16 @@ export const fixturesApi = {
     };
 
     const run = clone(pipelineRunJson as RunStarted);
+    appendFixtureAudit(caseId, {
+      actor: "officer",
+      action: "pipeline_run",
+      target_type: "case",
+      target_id: caseId,
+      details: {
+        run_id: run.run_id,
+        force,
+      },
+    });
     return { ...run, case_id: caseId, force };
   },
 
@@ -455,6 +526,18 @@ export const fixturesApi = {
             },
     };
     fixtureFindingsMap.set(findingId, updated);
+    appendFixtureAudit(caseId, {
+      actor: "officer",
+      action: "decision",
+      target_type: "finding",
+      target_id: findingId,
+      details: {
+        old: found.officer_decision,
+        new: payload.decision,
+        note: payload.note ?? null,
+        finding_type: found.finding_type,
+      },
+    });
     return clone(updated);
   },
 

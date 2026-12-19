@@ -112,3 +112,4 @@ All settings come from `.env` (see `.env.example`). The API key lives only there
 - Gemini responses are cached on disk (`backend/storage/gemini_cache/`), keyed by file SHA-256 + agent + model +
   prompt version, so re-running unchanged files costs no requests. Set `GEMINI_CACHE=false` to disable.
 - `GET /system/status` shows how many real Gemini requests each model has made today (Pacific-time quota day).
+  

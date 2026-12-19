@@ -31,6 +31,7 @@ import fileTextJson from "../../docs/api/examples/file_text.json";
 import fileTranscriptJson from "../../docs/api/examples/file_transcript.json";
 import filesListJson from "../../docs/api/examples/files_list.json";
 import findingGetJson from "../../docs/api/examples/finding_get.json";
+import findingVerifyJson from "../../docs/api/examples/finding_verify.json";
 import findingsListJson from "../../docs/api/examples/findings_list.json";
 import graphJson from "../../docs/api/examples/graph.json";
 import healthJson from "../../docs/api/examples/health.json";
@@ -457,14 +458,62 @@ export const fixturesApi = {
     return clone(updated);
   },
 
-  async verifyFinding(caseId: string, findingId: string): Promise<FindingOut> {
+  async verifyFinding(
+    caseId: string,
+    findingId: string,
+  ): Promise<FindingOut> {
+    await this.getCase(caseId);
+    const verifiedExample = clone(findingVerifyJson as FindingOut);
+    if (findingId === verifiedExample.id) {
+      const existing = fixtureFindingsMap.get(findingId);
+      const merged: FindingOut = existing
+        ? {
+            ...verifiedExample,
+            officer_decision: existing.officer_decision,
+            decision: existing.decision,
+          }
+        : verifiedExample;
+      fixtureFindingsMap.set(findingId, merged);
+      return clone(merged);
+    }
     return this.getFinding(caseId, findingId);
   },
 
   async getTimeline(caseId: string, includeProcedural = false): Promise<TimelineOut> {
-    await this.getCase(caseId);
-    const source = includeProcedural ? timelineWithProceduralJson : timelineJson;
-    return clone(source as TimelineOut);
+    const c = await this.getCase(caseId);
+    if (caseId !== SAMPLE_CASE_ID) {
+      return {
+        case_id: caseId,
+        timezone: c.timezone,
+        incident_date: c.incident_date,
+        events: [],
+        untimed: [],
+        hidden_procedural: 0,
+      };
+    }
+    const source = clone(
+      (includeProcedural
+        ? timelineWithProceduralJson
+        : timelineJson) as TimelineOut,
+    );
+
+    const applyFindingState = (ev: TimelineOut["events"][number]) => {
+      const f = fixtureFindingsMap.get(ev.finding_id);
+      if (!f) return ev;
+      return {
+        ...ev,
+        officer_decision: f.officer_decision,
+        verification_status: f.verification_status,
+      };
+    };
+
+    return {
+      ...source,
+      timezone: c.timezone,
+      incident_date: c.incident_date,
+      events: source.events.map(applyFindingState),
+      untimed: source.untimed.map(applyFindingState),
+    };
   },
 
   async getCorrelation(caseId: string): Promise<CorrelationOut> {
@@ -479,6 +528,9 @@ export const fixturesApi = {
 
   async listEntities(caseId: string): Promise<EntityGraph> {
     await this.getCase(caseId);
+    if (caseId !== SAMPLE_CASE_ID) {
+      return { entities: [], links: [] };
+    }
     return clone(entitiesJson as EntityGraph);
   },
 };

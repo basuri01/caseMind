@@ -6,30 +6,29 @@
 
 ## Phase F2 — Case Workspace Shell, Evidence Tab & File Viewer
 
+**Status:** Complete & committed
+
+## Phase F3 — Timeline Tab, TraceabilityPanel, Officer Decisions & Case Metadata Edit
+
 **Status:** Code complete; `tsc --noEmit`, `npm run lint`, and `npm run build` verified
 
 ### Done
-- Enhanced `frontend/lib/fixtures.ts` and `frontend/lib/api.ts` for Phase F2:
-  - Added `AbortSignal` support to `getPipelineStatus` for clean non-overlapping polling.
-  - Wired `fixtures.ts` to `verify_integrity.json`, `pipeline_status_running.json` → `pipeline_status.json` simulated run progression, `file_text.json`, `file_transcript.json`, `error_400_wrong_file_type.json`, `error_409_pipeline_running.json`, and in-memory `clock_offset_seconds` updates.
-- Built `frontend/components/workspace/CaseWorkspace.tsx` and updated `frontend/app/cases/[id]/page.tsx`:
-  - Workspace header with case metadata, `StatusBadge`, split **Run analysis** / **Force re-run (bypass cache)** button, `409 pipeline_running` handling, persistent `DisclaimerBanner`, single-row tab navigation (`?tab=` synced with `ConsoleShell` rail), and recursive 2-second `AbortController`-guarded polling.
-- Built `frontend/components/evidence/EvidenceTab.tsx`:
-  - Multi-file drag-and-drop upload zone mapping `409 duplicate_file`, `413 file_too_large`, `415 unsupported_file_type`, and `400 bad_request` (with automatic file-list re-fetch on `409`/`413`).
-  - **Verify integrity** card (`POST .../verify-integrity`) with `all_ok` summary and per-file `ok` / `modified` / `missing` badges.
-  - Pipeline stage progress panel showing amber `rate_limited` retry messages and partial/failed stage errors.
-  - Evidence table with `HashDisplay`, processing status, and inline `clock_offset_seconds` editor (`PATCH .../clock-offset`).
-- Built `frontend/components/evidence/FileViewerDrawer.tsx`:
-  - Numbered document text viewer (`GET .../text`) with Devanagari support, page switcher, `line_start`–`line_end` highlighting + auto-scroll, and PDF toggle / scanned-PDF fallback (`.../content#page=N`).
-  - Image viewer with cited region badge and fit/actual-size toggle.
-  - Audio player + timestamped Devanagari/English transcript (`GET .../transcript`) with `SpokenValueOut` chips, active segment highlighting, and immediate seek (`readyState >= 1` + `onLoadedMetadata`).
-  - Video player (`.../content` HTTP Range seeking) with immediate seek support.
-  - Option (A) fixtures-mode notice for binary `/content` media while keeping `file_text.json` and `file_transcript.json` interactive.
+- Added `formatCaseLocalTime` in `frontend/lib/format.ts` to format case-local times in readable 12-hour format (`≈ 9:10 PM` / time ranges) without re-shifting timezone.
+- Updated `frontend/lib/fixtures.ts` so `getTimeline`, `listEntities`, and `verifyFinding` (`finding_verify.json`) handle newly created empty cases, live in-memory `officer_decision`/`verification_status` updates, and updated `incident_date`/`timezone`.
+- Built `frontend/components/timeline/TimelineTab.tsx`:
+  - Chronological vertical timeline (`GET /cases/{case_id}/timeline`) with approximate time markers, `±tolerance`, AM/PM inferred pills (`time_reason`), Devanagari `raw_time`, `SourceChip`, `KindBadge`, `CertaintyBadge`, `StatusBadge` (verification & decision), polarity/procedural indicators, and separate **Untimed Events** section (`untimed_reason` + `candidates`).
+  - Filters by source file, person/vehicle/entity (`GET /cases/{case_id}/entities`), and **Show procedural events** toggle (`include_procedural`, showing hidden count).
+- Upgraded `frontend/components/findings/TraceabilityPanel.tsx`:
+  - Full loading/error states for `GET /cases/{case_id}/findings/{finding_id}`.
+  - On-demand citation re-verification (`POST .../verify?media=false|true`) with AI quota notice and `502` error display.
+  - Wired `DecisionButtons` (`POST .../decision`) with optimistic UI, rollback on error, and immediate timeline sync.
+  - Added `suppressEscape` guard so `Escape` closes `FileViewerDrawer` (`z-50`) first before closing `TraceabilityPanel` (`z-40`).
+- Built `frontend/components/workspace/EditCaseModal.tsx` (`PATCH /cases/{case_id}`) and wired end-to-end Timeline → `TraceabilityPanel` → **Open source** → `FileViewerDrawer` jumping + automatic timeline refresh in `frontend/components/workspace/CaseWorkspace.tsx`.
 
 ### Decisions
-- Used recursive `setTimeout` (2000 ms) with `AbortController` in `CaseWorkspace.tsx` instead of `setInterval` so slow responses never overlap and unmount/case switches abort cleanly.
-- Deferred inline case metadata edit (`PATCH /cases/{case_id}`) to Phase F3 as agreed.
+- Avoided nested `<button>` elements on timeline cards by rendering separate sibling interactive controls for **Traceability** and `SourceChip` direct source opening.
+- Layered `FileViewerDrawer` (`z-50`) above `TraceabilityPanel` (`z-40`) with `suppressEscape` so closing the viewer returns focus directly to the finding under inspection.
 
 ### Verification & Known Issues
 - **Verified:** `npx tsc --noEmit`, `npm run lint`, and `npm run build` all pass with 0 errors.
-- **Not yet verified in live browser / live backend:** Interactive browser testing of upload, Range seeking, and live backend polling remains to be checked against the running FastAPI server (`http://localhost:8000`) and Chrome.
+- **Not yet verified in live browser / live backend:** Interactive browser testing of timeline filtering, `TraceabilityPanel` → `FileViewerDrawer` jumping, and live FastAPI `PATCH`/`POST` calls remains to be checked against Chrome and `http://localhost:8000`.

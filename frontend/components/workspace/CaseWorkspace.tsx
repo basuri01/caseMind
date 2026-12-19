@@ -14,21 +14,30 @@ import {
   Globe,
   MessageSquare,
   Network,
+  Pencil,
   Play,
   RotateCw,
 } from "lucide-react";
 import type {
   CaseOut,
+  CitationOut,
+  DecisionIn,
   EvidenceFileOut,
+  FindingOut,
   Locator,
   PipelineStatus,
+  TimelineEvent,
 } from "@/lib/api-types";
 import {
   ApiError,
+  decideFinding,
   getCase,
+  getFile,
+  getFinding,
   getPipelineStatus,
   listFiles,
   runPipeline,
+  verifyFinding,
 } from "@/lib/api";
 import { formatIncidentDate, shortenId } from "@/lib/format";
 import {
@@ -42,19 +51,22 @@ import { Spinner } from "@/components/ui/Spinner";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EvidenceTab } from "@/components/evidence/EvidenceTab";
 import { FileViewerDrawer } from "@/components/evidence/FileViewerDrawer";
+import { TraceabilityPanel } from "@/components/findings/TraceabilityPanel";
+import { TimelineTab } from "@/components/timeline/TimelineTab";
+import { EditCaseModal } from "@/components/workspace/EditCaseModal";
 
 type WorkspaceTab = Exclude<WorkspaceSection, "cases">;
 
 interface TabDef {
   id: WorkspaceTab;
   label: string;
-  phase: string;
+  phase?: string;
   icon: typeof FileSearch;
 }
 
 const TABS: TabDef[] = [
-  { id: "evidence", label: "Evidence", phase: "F2", icon: FileSearch },
-  { id: "timeline", label: "Timeline", phase: "F3", icon: Clock },
+  { id: "evidence", label: "Evidence", icon: FileSearch },
+  { id: "timeline", label: "Timeline", icon: Clock },
   { id: "graph", label: "Graph", phase: "F4", icon: Network },
   {
     id: "correlation",
@@ -89,6 +101,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
   const [pipelineStatusData, setPipelineStatusData] =
     useState<PipelineStatus | null>(null);
   const [pollingActive, setPollingActive] = useState(false);
+  const [timelineRefreshKey, setTimelineRefreshKey] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<{
@@ -106,6 +119,22 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
   const [runMenuOpen, setRunMenuOpen] = useState(false);
   const runMenuRef = useRef<HTMLDivElement | null>(null);
 
+  const [editOpen, setEditOpen] = useState(false);
+
+  // TraceabilityPanel state
+  const [traceabilityOpen, setTraceabilityOpen] = useState(false);
+  const [selectedFindingId, setSelectedFindingId] = useState<string | null>(
+    null,
+  );
+  const [activeFinding, setActiveFinding] = useState<FindingOut | null>(null);
+  const [findingLoading, setFindingLoading] = useState(false);
+  const [findingError, setFindingError] = useState<{
+    message: string;
+    code?: string;
+    status?: number;
+  } | null>(null);
+
+  // FileViewerDrawer state (layered above TraceabilityPanel at z-50)
   const [viewerFile, setViewerFile] = useState<EvidenceFileOut | null>(null);
   const [viewerLocator, setViewerLocator] = useState<Locator | null>(null);
 
@@ -117,6 +146,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
     ]);
     setCaseData(nextCase);
     setFiles(nextFiles);
+    setTimelineRefreshKey((k) => k + 1);
   }, [caseId]);
 
   const loadWorkspace = useCallback(async () => {
@@ -220,7 +250,6 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
       } catch (err) {
         if (cancelled) return;
         if (err instanceof Error && err.name === "AbortError") return;
-        // Back off slightly on transient poll failure while still active
         timerId = setTimeout(poll, 3000);
       }
     }
@@ -267,7 +296,11 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
       }
       setPollingActive(true);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409 && err.code === "pipeline_running") {
+      if (
+        err instanceof ApiError &&
+        err.status === 409 &&
+        err.code === "pipeline_running"
+      ) {
         setPollingActive(true);
         return;
       }
@@ -294,6 +327,75 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
     const nextUrl =
       tab === "evidence" ? `/cases/${caseId}` : `/cases/${caseId}?tab=${tab}`;
     router.replace(nextUrl, { scroll: false });
+  }
+
+  const openFindingTraceability = useCallback(
+    async (findingId: string) => {
+      setTraceabilityOpen(true);
+      setSelectedFindingId(findingId);
+      setActiveFinding(null);
+      setFindingError(null);
+      setFindingLoading(true);
+      try {
+        const finding = await getFinding(caseId, findingId);
+        setActiveFinding(finding);
+      } catch (err) {
+        if (err instanceof ApiError) {
+          setFindingError({
+            message: err.message,
+            code: err.code,
+            status: err.status || undefined,
+          });
+        } else {
+          setFindingError({
+            message:
+              err instanceof Error
+                ? err.message
+                : "Failed to load finding details.",
+          });
+        }
+      } finally {
+        setFindingLoading(false);
+      }
+    },
+    [caseId],
+  );
+
+  async function handleDecideFinding(findingId: string, payload: DecisionIn) {
+    const updated = await decideFinding(caseId, findingId, payload);
+    setActiveFinding(updated);
+    setTimelineRefreshKey((k) => k + 1);
+  }
+
+  async function handleVerifyFinding(findingId: string, media: boolean) {
+    const updated = await verifyFinding(caseId, findingId, media);
+    setActiveFinding(updated);
+    setTimelineRefreshKey((k) => k + 1);
+  }
+
+  async function openFileByIdAndLocator(
+    fileId: string,
+    locator: Locator | null,
+  ) {
+    let target = files.find((f) => f.id === fileId) ?? null;
+    if (!target) {
+      try {
+        target = await getFile(caseId, fileId);
+      } catch {
+        return;
+      }
+    }
+    setViewerLocator(locator);
+    setViewerFile(target);
+  }
+
+  function handleOpenCitationSource(citation: CitationOut) {
+    openFileByIdAndLocator(citation.file_id, citation.locator);
+  }
+
+  function handleOpenTimelineEventSource(event: TimelineEvent) {
+    if (!event.file_id) return;
+    openFileByIdAndLocator(event.file_id, event.locator ?? null);
   }
 
   const pipelineRunning =
@@ -360,6 +462,15 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                         kind="pipeline"
                       />
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setEditOpen(true)}
+                      aria-label="Edit case metadata"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#2E2E38] bg-[#1C1C23] px-2.5 py-1 text-xs font-medium text-[#A1A1AA] transition-colors hover:bg-[#24242D] hover:text-[#F4F4F6]"
+                    >
+                      <Pencil className="h-3 w-3" aria-hidden="true" />
+                      <span>Edit date / tz</span>
+                    </button>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#A1A1AA]">
@@ -484,7 +595,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                     <span>{tab.label}</span>
-                    {tab.id !== "evidence" && (
+                    {tab.phase && (
                       <span className="rounded bg-[#1C1C23] px-1.5 py-0.5 font-mono text-[10px] text-[#71717A]">
                         {tab.phase}
                       </span>
@@ -508,17 +619,26 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                   setViewerFile(file);
                 }}
               />
+            ) : activeTab === "timeline" ? (
+              <TimelineTab
+                caseId={caseId}
+                files={files}
+                pipelineStatus={currentPipelineStatus}
+                refreshKey={timelineRefreshKey}
+                onSelectFinding={openFindingTraceability}
+                onOpenSourceEvent={handleOpenTimelineEventSource}
+              />
             ) : (
               <EmptyState
                 title={`${TABS.find((t) => t.id === activeTab)?.label} tab coming in Phase ${TABS.find((t) => t.id === activeTab)?.phase}`}
-                description="Phase F2 implements the Evidence workspace, SHA-256 verification, pipeline polling, and File Viewer. Upcoming phases will populate this tab."
+                description="Phase F3 includes the Evidence and Timeline workspaces with TraceabilityPanel verification. Upcoming phases will populate Graph, Contradictions & Gaps, Report, and Ask."
                 action={
                   <button
                     type="button"
-                    onClick={() => handleSelectTab("evidence")}
+                    onClick={() => handleSelectTab("timeline")}
                     className="rounded-xl border border-[#2E2E38] bg-[#1C1C23] px-4 py-2 text-xs font-medium text-[#F4F4F6] hover:bg-[#24242D]"
                   >
-                    Return to Evidence tab
+                    Go to Timeline tab
                   </button>
                 }
               />
@@ -526,6 +646,41 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
           </>
         ) : null}
       </div>
+
+      {editOpen && caseData && (
+        <EditCaseModal
+          caseData={caseData}
+          onClose={() => setEditOpen(false)}
+          onUpdated={(updated) => {
+            setCaseData(updated);
+            setEditOpen(false);
+            setTimelineRefreshKey((k) => k + 1);
+          }}
+        />
+      )}
+
+      <TraceabilityPanel
+        open={traceabilityOpen}
+        finding={activeFinding}
+        loading={findingLoading}
+        error={findingError}
+        onRetryLoad={
+          selectedFindingId
+            ? () => openFindingTraceability(selectedFindingId)
+            : undefined
+        }
+        onClose={() => {
+          setTraceabilityOpen(false);
+          setSelectedFindingId(null);
+          setActiveFinding(null);
+          setFindingError(null);
+        }}
+        onDecide={handleDecideFinding}
+        onVerify={handleVerifyFinding}
+        onOpenSource={handleOpenCitationSource}
+        suppressEscape={Boolean(viewerFile)}
+        timezone={caseData?.timezone}
+      />
 
       <FileViewerDrawer
         caseId={caseId}

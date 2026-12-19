@@ -59,6 +59,10 @@ class Settings:
     gemini_backoff_max: float = field(default_factory=lambda: _float("GEMINI_BACKOFF_MAX", 90.0))
     gemini_file_timeout: int = field(default_factory=lambda: _int("GEMINI_FILE_TIMEOUT", 300))
     gemini_inline_max_mb: int = field(default_factory=lambda: _int("GEMINI_INLINE_MAX_MB", 15))
+    # Video sampling for the video agent (API default is 1 fps at 70 tokens/frame; "high" = 280 tokens/frame).
+    gemini_video_fps: float = field(default_factory=lambda: _float("GEMINI_VIDEO_FPS", 5.0))
+    gemini_video_resolution: str = field(
+        default_factory=lambda: os.getenv("GEMINI_VIDEO_RESOLUTION", "high").strip().lower())
     orchestrator: str = field(default_factory=lambda: _str("ORCHESTRATOR", "python").lower())
     max_upload_mb: int = field(default_factory=lambda: _int("MAX_UPLOAD_MB", 500))
     cors_origins: list[str] = field(

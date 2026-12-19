@@ -1,6 +1,7 @@
 {
  "summary": "[MOCK] A vehicle passes through the frame.",
  "camera_view": "[MOCK] Fixed camera over a road.",
+ "overlay_text": "",
  "clock_readings": [],
  "events": [
   {"start": "00:01", "end": "00:03", "clock_text": "", "description": "[MOCK] A vehicle moves across the frame", "subjects": ["vehicle"], "region": "centre", "direction": "left to right", "certainty": "direct"}

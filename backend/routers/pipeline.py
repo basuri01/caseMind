@@ -62,7 +62,7 @@ def pipeline_status(case_id: str, db: Session = Depends(get_db)):
                         .order_by(PipelineStage.updated_at.desc()).limit(1)).first()
     run_id = latest.run_id if latest else None
     stages = db.scalars(select(PipelineStage).where(PipelineStage.run_id == run_id)).all() if run_id else []
-    order = {"extract": 0, "entities": 1}
+    order = {"extract": 0, "entities": 1, "timeline": 2, "correlation": 3, "verification": 4}
     stages = sorted(stages, key=lambda s: (order.get(s.stage, 9), s.started_at or s.updated_at))
     files = db.scalars(select(EvidenceFile).where(EvidenceFile.case_id == case_id)
                        .order_by(EvidenceFile.uploaded_at)).all()

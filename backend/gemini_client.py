@@ -60,6 +60,10 @@ class FileInput:
     mime_type: str
     display_name: str | None = None
     sha256: str | None = None  # used to reuse uploads within this process
+    # Video sampling (sent per part): frames per second (API default 1, max 24) and media resolution
+    # ("low" | "medium" | "high"; for video low = medium = 70 tokens/frame, high = 280, docs: media-resolution).
+    fps: float | None = None
+    media_resolution: str | None = None
 
 
 def parse_retry_delay(err: Any) -> float | None:
@@ -156,6 +160,9 @@ class GeminiClient:
             "system": hashlib.sha256((system_instruction or "").encode("utf-8")).hexdigest(),
             "schema": hashlib.sha256(json.dumps(schema.model_json_schema(), sort_keys=True).encode()).hexdigest(),
         }
+        media = [[f.fps, f.media_resolution] for f in files]
+        if any(fps is not None or res for fps, res in media):  # only when set, so older keys stay valid
+            payload["media"] = media
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
     def generate_structured(
@@ -330,8 +337,22 @@ class GeminiClient:
             if size <= inline_max and not f.mime_type.startswith(("audio/", "video/")):
                 parts.append(types.Part.from_bytes(data=f.path.read_bytes(), mime_type=f.mime_type))
             else:
-                parts.append(self.upload_file(f, on_status))
+                parts.append(self._media_part(self.upload_file(f, on_status), f))
         return parts
+
+    @staticmethod
+    def _media_part(uploaded: Any, f: FileInput) -> Any:
+        """The uploaded file as-is, or wrapped in a Part carrying fps / media resolution when those are set."""
+        if f.fps is None and not f.media_resolution:
+            return uploaded
+        from google.genai import types
+
+        return types.Part(
+            file_data=types.FileData(file_uri=uploaded.uri, mime_type=uploaded.mime_type or f.mime_type),
+            video_metadata=types.VideoMetadata(fps=f.fps) if f.fps is not None else None,
+            media_resolution=(types.PartMediaResolution(level=f"MEDIA_RESOLUTION_{f.media_resolution.upper()}")
+                              if f.media_resolution else None),
+        )
 
     def upload_file(self, f: FileInput, on_status: StatusCallback | None = None):
         """Upload via the Files API and wait until ACTIVE. Reuses uploads of the same content in-process."""

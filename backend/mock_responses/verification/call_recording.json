@@ -1,0 +1,9 @@
+{
+ "checks": [
+  {
+   "claim_id": "Q1",
+   "verdict": "supported",
+   "observed": "The caller says there is a petrol pump nearby and its camera may face the road."
+  }
+ ]
+}

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from audit import log_event
 from db import get_db
-from models import Finding, FindingCitation
+from models import EvidenceFile, Finding, FindingCitation
 from routers.cases import get_case_or_404
 from schemas import CitationOut, DecisionIn, FindingOut
 
@@ -66,5 +66,47 @@ def decide(case_id: str, finding_id: str, body: DecisionIn, db: Session = Depend
     log_event(db, "decision", case_id=case_id, target_type="finding", target_id=finding_id,
               details={"old": old, "new": body.decision, "note": body.note, "finding_type": f.finding_type},
               commit=False)
+    db.commit()
+    return finding_out(f)
+
+
+@router.get("/cases/{case_id}/timeline")
+def get_timeline(case_id: str, include_procedural: bool = False, db: Session = Depends(get_db)):
+    """One sorted timeline across all files (clock offsets applied) + untimed events.
+    Procedural events (reading/signing a statement) are hidden unless include_procedural=true."""
+    from agents import timeline
+    from agents.orchestrator import refresh_timeline
+
+    case = get_case_or_404(db, case_id)
+    events = db.scalars(select(Finding).where(Finding.case_id == case_id, Finding.finding_type == "event")
+                        .options(selectinload(Finding.citations))).all()
+    if any("time" not in (e.extra or {}) for e in events):  # never resolved (e.g. before Phase 4): do it now
+        refresh_timeline(db, case_id)
+        db.commit()
+    files = {f.id: f for f in db.scalars(select(EvidenceFile).where(EvidenceFile.case_id == case_id))}
+    return timeline.build_view(case, files, list(events), include_procedural=include_procedural)
+
+
+@router.post("/cases/{case_id}/findings/{finding_id}/verify", response_model=FindingOut)
+def verify_finding(case_id: str, finding_id: str, media: bool = True, db: Session = Depends(get_db)):
+    """Officer asks to (re)verify one finding's citations. Text: snippet checker. Audio: transcript check.
+    media=true also re-queries the model with each cited audio/video/image file (1 request per file)."""
+    from agents import verification
+    from config import settings
+    from gemini_client import GeminiError, get_client
+
+    f = db.get(Finding, finding_id)
+    if f is None or f.case_id != case_id:
+        raise HTTPException(status_code=404, detail=f"Finding {finding_id} not found")
+    files = {x.id: x for x in db.scalars(select(EvidenceFile).where(EvidenceFile.case_id == case_id))}
+    try:
+        stats = verification.verify([f], files, get_client(), settings.processed_dir,
+                                    media_types=(f.finding_type,) if media else ())
+    except GeminiError as e:
+        db.rollback()
+        raise HTTPException(status_code=502, detail=e.message) from e
+    log_event(db, "verify", case_id=case_id, target_type="finding", target_id=finding_id,
+              details={"status": f.verification_status, "media": media, "media_requests": stats["media_requests"],
+                       "errors": stats["errors"]}, commit=False)
     db.commit()
     return finding_out(f)

@@ -2,11 +2,11 @@
  "language": "[MOCK] Hindi",
  "summary": "[MOCK] Short recording of a caller reporting a stolen vehicle.",
  "transcript": [
-  {"start": "00:00", "end": "00:04", "speaker": "Operator", "language": "Hindi", "text": "[MOCK] बताइए क्या समस्या है?", "text_en": "[MOCK] Tell me the problem."},
-  {"start": "00:04", "end": "00:08", "speaker": "Caller", "language": "Hindi", "text": "[MOCK] मेरी गाड़ी चोरी हो गई है।", "text_en": "[MOCK] My vehicle has been stolen."}
+  {"start": "00:00", "end": "00:04", "speaker": "Operator", "language": "Hindi", "text": "[MOCK] बताइए क्या समस्या है?", "text_en": "[MOCK] Tell me the problem.", "values": []},
+  {"start": "00:04", "end": "00:08", "speaker": "Caller", "language": "Hindi", "text": "[MOCK] मेरी गाड़ी चोरी हो गई है।", "text_en": "[MOCK] My vehicle has been stolen.", "values": []}
  ],
  "events": [
-  {"description": "[MOCK] Caller reports a stolen vehicle", "raw_time": "", "date_text": "", "place": "", "participants": ["caller"], "polarity": "affirmative", "certainty": "direct", "citation": {"start": "00:04", "end": "00:08", "quote": "[MOCK] मेरी गाड़ी चोरी हो गई है।"}}
+  {"description": "[MOCK] Caller reports a stolen vehicle", "raw_time": "", "date_text": "", "place": "", "participants": ["caller"], "polarity": "affirmative", "certainty": "direct", "citation": {"start": "00:04", "end": "00:08", "quote": "[MOCK] मेरी गाड़ी चोरी हो गई है।"}, "time_normalised": ""}
  ],
  "entities": [],
  "evidence_references": []

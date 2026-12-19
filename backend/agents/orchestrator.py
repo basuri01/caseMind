@@ -1,6 +1,7 @@
 """Orchestrator: runs the pipeline for a case and tracks status per file and per stage.
 
-Stages: extract (one per file: document, image, audio or video agent) -> entities.
+Stages: extract (one per file: document, image, audio or video agent) -> entities -> timeline (code) ->
+correlation (contradictions, gaps, possible links) -> verification (re-checks their citations).
 Files are processed with at most GEMINI_CONCURRENCY at a time. One file failing never stops the others;
 every failure is stored on the file and the stage with a readable message.
 Re-runs reuse the Gemini disk cache unless force=True. Officer decisions on findings that come back
@@ -18,16 +19,18 @@ from dataclasses import dataclass
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
-from agents import audio, document, entity, image, video
+from agents import audio, correlation, document, entity, image, timeline, verification, video
 from audit import log_event
 from config import settings
 from db import SessionLocal, utcnow
 from gemini_client import GeminiClient, GeminiError, get_client
-from models import Entity, EntityLink, EvidenceFile, Finding, FindingCitation, PipelineStage, new_id
+from models import Case, Entity, EntityLink, EvidenceFile, Finding, FindingCitation, PipelineStage, new_id
 from storage import processed_path
 
 log = logging.getLogger("casemind.orchestrator")
 
+POST_STAGES = ("entities", "timeline", "correlation", "verification")
+DERIVED_TYPES = ("contradiction", "gap", "link")
 EXTRACTION_AGENTS = {"document": "document", "image": "image", "audio": "audio", "video": "video"}
 
 _running: set[str] = set()
@@ -65,7 +68,8 @@ def start_run(db: Session, case_id: str, *, force: bool = False) -> RunRequest:
             f.processing_status = "queued"
             f.status_message = None
             f.error_message = None
-        db.add(PipelineStage(case_id=case_id, run_id=run_id, stage="entities", status="pending"))
+        for stage in POST_STAGES:
+            db.add(PipelineStage(case_id=case_id, run_id=run_id, stage=stage, status="pending"))
         log_event(db, "pipeline_run", case_id=case_id, target_type="case", target_id=case_id,
                   details={"run_id": run_id, "force": force, "files": len(files)}, commit=False)
         db.commit()
@@ -87,6 +91,9 @@ def execute(req: RunRequest, client: GeminiClient | None = None) -> None:
         with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="extract") as pool:
             list(pool.map(lambda fid: _process_file(req, fid, client), file_ids))
         _run_entities(req, client)
+        _run_timeline(req)
+        _run_correlation(req, client)
+        _run_verification(req, client)
     except Exception as e:  # pragma: no cover - last-resort guard
         log.exception("Pipeline run %s crashed", req.run_id)
         with SessionLocal() as db:
@@ -271,3 +278,134 @@ def _source_texts(case_id: str, files: list[EvidenceFile]) -> dict[str, str]:
         except Exception:  # a missing or old processed file only disables the rule for that file
             log.exception("Could not read processed text of %s", f.filename)
     return out
+
+
+# ---------------- timeline, correlation, verification ----------------
+def _case_events(db: Session, case_id: str) -> list[Finding]:
+    return list(db.scalars(select(Finding).where(Finding.case_id == case_id, Finding.finding_type == "event")
+                           .options(selectinload(Finding.citations))).all())
+
+
+def refresh_timeline(db: Session, case_id: str) -> dict:
+    """Recompute every event's time (no API): after extraction, a clock-offset or an incident-date change.
+    Returns the timeline view (procedural events included, so callers can filter). Caller commits."""
+    case = db.get(Case, case_id)
+    files = {f.id: f for f in db.scalars(select(EvidenceFile).where(EvidenceFile.case_id == case_id))}
+    events = _case_events(db, case_id)
+    timeline.apply(case, files, events)
+    return timeline.build_view(case, files, events, include_procedural=True)
+
+
+def _run_timeline(req: RunRequest) -> None:
+    with SessionLocal() as db:
+        st = _stage(db, req.run_id, "timeline")
+        st.status, st.started_at = "running", utcnow()
+        db.commit()
+        try:
+            view = refresh_timeline(db, req.case_id)
+            st = _stage(db, req.run_id, "timeline")
+            st.status, st.finished_at = "done", utcnow()
+            st.message = f"{len(view['events'])} timed events, {len(view['untimed'])} untimed"
+            db.commit()
+        except Exception as e:
+            log.exception("Timeline stage failed")
+            _stage_fail(db, req.run_id, "timeline", f"timeline error: {type(e).__name__}: {e}")
+
+
+def correlation_input(db: Session, case_id: str) -> correlation.CorrelationInput:
+    case = db.get(Case, case_id)
+    files = list(db.scalars(select(EvidenceFile).where(EvidenceFile.case_id == case_id)))
+    fmap = {f.id: f for f in files}
+    events = _case_events(db, case_id)
+    view = timeline.build_view(case, fmap, events, include_procedural=False)
+    by_id = {e.id: e for e in events}
+    ordered = [by_id[x["finding_id"]] for x in (*view["events"], *view["untimed"])]
+    mentions = list(db.scalars(select(Finding).where(Finding.case_id == case_id, Finding.finding_type == "entity")
+                               .options(selectinload(Finding.citations))))
+    entities = list(db.scalars(select(Entity).where(Entity.case_id == case_id)))
+    refs = {f.id: correlation.load_references(f, settings.processed_dir) for f in files}
+    summaries = {f.id: correlation.file_summary(f, settings.processed_dir) for f in files}
+    return correlation.build_input(files, ordered, entities, mentions, refs, summaries)
+
+
+def _replace_derived(db: Session, case_id: str, new: list[Finding]) -> int:
+    """Replace the case's previous correlation findings, carrying over officer decisions. Returns carried count."""
+    old = db.scalars(select(Finding).where(Finding.case_id == case_id, Finding.produced_by == correlation.AGENT)
+                     .options(selectinload(Finding.citations))).all()
+    decisions = {_decision_key(o): o.officer_decision for o in old if o.officer_decision != "pending"}
+    for o in old:
+        db.delete(o)
+    db.flush()
+    carried = 0
+    for nf in new:
+        d = decisions.get(_decision_key(nf))
+        if d:
+            nf.officer_decision, carried = d, carried + 1
+        db.add(nf)
+    return carried
+
+
+def _run_correlation(req: RunRequest, client: GeminiClient) -> None:
+    with SessionLocal() as db:
+        st = _stage(db, req.run_id, "correlation")
+        st.status, st.started_at, st.message = "running", utcnow(), "Comparing evidence across files"
+        db.commit()
+        try:
+            inp = correlation_input(db, req.case_id)
+            if len(inp.files) < 2 or not inp.events:
+                st = _stage(db, req.run_id, "correlation")
+                st.status, st.finished_at = "skipped", utcnow()
+                st.message = "Needs events from at least two files"
+                db.commit()
+                return
+            out = correlation.run(inp, client, force=req.force,
+                                  on_status=_status_callback(req.run_id, "correlation", None))
+            new, report = correlation.to_findings(req.case_id, inp, out)
+            carried = _replace_derived(db, req.case_id, new)
+            case_dir = settings.processed_dir / req.case_id
+            case_dir.mkdir(parents=True, exist_ok=True)
+            (case_dir / "correlation.json").write_text(json.dumps(
+                {"model_output": out.model_dump(mode="json"), "checks": report,
+                 "ids": {"files": {k: f.filename for k, f in inp.files.items()},
+                         "events": {k: e.id for k, e in inp.events.items()},
+                         "items": {k: e.name for k, (e, _) in inp.items.items()},
+                         "references": {k: f"{r.file.filename} {r.location}: {r.description}"
+                                        for k, r in inp.refs.items()}}},
+                ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+            counts = {t: sum(1 for f in new if f.finding_type == t) for t in DERIVED_TYPES}
+            st = _stage(db, req.run_id, "correlation")
+            st.status, st.finished_at = "done", utcnow()
+            st.message = (f"{counts['contradiction']} contradictions, {counts['gap']} gaps, {counts['link']} possible "
+                          f"links; {len(report['dropped'])} model items rejected by checks"
+                          + (f"; {carried} officer decisions carried over" if carried else ""))
+            db.commit()
+        except GeminiError as e:
+            _stage_fail(db, req.run_id, "correlation", e.message)
+        except Exception as e:
+            log.exception("Correlation stage failed")
+            _stage_fail(db, req.run_id, "correlation", f"correlation agent error: {type(e).__name__}: {e}")
+
+
+def _run_verification(req: RunRequest, client: GeminiClient) -> None:
+    with SessionLocal() as db:
+        st = _stage(db, req.run_id, "verification")
+        st.status, st.started_at, st.message = "running", utcnow(), "Re-checking citations"
+        db.commit()
+        try:
+            findings = list(db.scalars(select(Finding).where(
+                Finding.case_id == req.case_id, Finding.finding_type.in_(DERIVED_TYPES))
+                .options(selectinload(Finding.citations))))
+            files = {f.id: f for f in db.scalars(select(EvidenceFile).where(EvidenceFile.case_id == req.case_id))}
+            stats = verification.verify(findings, files, client, settings.processed_dir, force=req.force,
+                                        on_status=_status_callback(req.run_id, "verification", None))
+            st = _stage(db, req.run_id, "verification")
+            st.status, st.finished_at = "done", utcnow()
+            st.message = (f"{len(findings)} findings: " + ", ".join(f"{v} {k}" for k, v in sorted(stats["by_status"].items()))
+                          + f"; {stats['text_checked']} text and {stats['transcript_checked']} transcript citations "
+                          f"checked, {stats['media_requests']} media re-checks ({stats['media_claims']} claims)")
+            if stats["errors"]:
+                st.error = "; ".join(stats["errors"])
+            db.commit()
+        except Exception as e:
+            log.exception("Verification stage failed")
+            _stage_fail(db, req.run_id, "verification", f"verification error: {type(e).__name__}: {e}")

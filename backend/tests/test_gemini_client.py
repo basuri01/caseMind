@@ -241,6 +241,40 @@ def test_cache_key_changes_with_file_model_and_prompt_version(tmp_path):
     assert k != c.cache_key(**{**base, "prompt": "different derived input"})
 
 
+def test_cache_key_includes_video_sampling_only_when_set(tmp_path):
+    from dataclasses import replace as dc_replace
+
+    f = _file(tmp_path, "clip.mp4", b"video")
+    c, _, _ = _cached_client(tmp_path, [])
+    base = dict(agent="video", model="m1", prompt_version="v1", files=[f], prompt="p", system_instruction=None,
+                schema=Out)
+    plain = c.cache_key(**base)
+    unset = dc_replace(f, fps=None, media_resolution=None)
+    assert c.cache_key(**{**base, "files": [unset]}) == plain  # unchanged keys for files without settings
+    k5 = c.cache_key(**{**base, "files": [dc_replace(f, fps=5.0)]})
+    assert k5 != plain
+    assert k5 != c.cache_key(**{**base, "files": [dc_replace(f, fps=2.0)]})
+    assert c.cache_key(**{**base, "files": [dc_replace(f, fps=5.0, media_resolution="high")]}) != k5
+
+
+def test_media_part_carries_fps_and_resolution(tmp_path):
+    from dataclasses import replace as dc_replace
+
+    from google.genai import types
+
+    f = _file(tmp_path, "clip.mp4", b"video")
+    uploaded = SimpleNamespace(uri="https://files/abc", mime_type="video/mp4")
+    assert GeminiClient._media_part(uploaded, f) is uploaded  # no settings: the File object as before
+    part = GeminiClient._media_part(uploaded, dc_replace(f, fps=5.0, media_resolution="high"))
+    assert isinstance(part, types.Part)
+    assert part.file_data.file_uri == "https://files/abc" and part.file_data.mime_type == "video/mp4"
+    assert part.video_metadata.fps == 5.0
+    assert part.media_resolution.level == types.PartMediaResolutionLevel.MEDIA_RESOLUTION_HIGH
+    only_res = GeminiClient._media_part(uploaded, dc_replace(f, media_resolution="medium"))
+    assert only_res.video_metadata is None
+    assert only_res.media_resolution.level == types.PartMediaResolutionLevel.MEDIA_RESOLUTION_MEDIUM
+
+
 def test_failed_calls_are_not_cached(tmp_path):
     c, models, _ = _cached_client(tmp_path, ["{}", "{}", "{}", json.dumps({"answer": "ok", "score": 1})])
     with pytest.raises(GeminiError):

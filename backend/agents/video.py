@@ -29,7 +29,7 @@ from gemini_client import FileInput, GeminiClient, StatusCallback
 from models import EvidenceFile, Finding
 
 AGENT = "video"
-PROMPT_VERSION = "video-v1"
+PROMPT_VERSION = "video-v2"
 CLOCK_TOLERANCE_SECONDS = 2.0
 UNVERIFIED_NOTE = "Footage not re-checked in code; verify by watching the cited time"
 
@@ -49,6 +49,8 @@ Focus on vehicles and on what people do with vehicles or other relevant objects:
 - Positions: start and end of each event as MM:SS from the start of the video.
 - On-screen clock: if the video shows a date/time overlay, copy it exactly as shown, character for character,
   as clock_text at the start of each event, and give clock_readings at the start, middle and end of the clip.
+- Other on-screen text: copy any fixed overlay (camera name, channel number, location label) exactly as shown
+  into overlay_text.
 Only report what is visible. If something is unclear, say so and use certainty "inferred".
 """
 
@@ -60,7 +62,8 @@ def run(
         agent=AGENT, schema=VideoExtraction, prompt=f"{INSTRUCTIONS}\nVideo file name: {file.filename}",
         system_instruction=GUARDRAILS,
         files=[FileInput(path=Path(file.storage_path), mime_type=file.mime_type, display_name=file.filename,
-                         sha256=file.sha256_hash)],
+                         sha256=file.sha256_hash, fps=client.cfg.gemini_video_fps or None,
+                         media_resolution=client.cfg.gemini_video_resolution or None)],
         mock_key=Path(file.filename).stem, on_status=on_status, prompt_version=PROMPT_VERSION, force=force,
     )
 

@@ -139,6 +139,18 @@ class MediaQuote(BaseModel):
                                    "(same language and script)")
 
 
+SpokenValueKind = Literal["time", "date", "phone", "registration", "amount", "number"]
+
+
+class SpokenValue(BaseModel):
+    spoken: str = Field(description="Exactly as it appears in the segment text (words stay words)")
+    kind: SpokenValueKind
+    normalised: str = Field(description="time: HH:MM 24-hour, using context such as morning/evening/night; "
+                                        "date: YYYY-MM-DD; phone and number: digits only; registration: "
+                                        "uppercase with spaces, e.g. 'DL 3C AB 1234'; amount: digits only. "
+                                        "Empty if it cannot be worked out")
+
+
 class AudioSegment(BaseModel):
     start: str = Field(description=MEDIA_TIME_HELP)
     end: str = Field(description=MEDIA_TIME_HELP)
@@ -146,14 +158,20 @@ class AudioSegment(BaseModel):
                                      "if the speaker states it, as 'Caller (says his name is X)'")
     language: str = Field(description="Language(s) of this segment, e.g. 'Hindi', 'Hindi + English'")
     text: str = Field(description="Exactly what was said, in the original language and script: Hindi in "
-                                  "Devanagari, English words in Latin script as spoken, numbers as digits "
-                                  "exactly as spoken. Do not correct, complete or translate.")
+                                  "Devanagari, English words in Latin script as spoken. Numbers and times exactly "
+                                  "as spoken: words stay words, digits only if spoken digit by digit. Do not "
+                                  "correct, complete or translate.")
     text_en: str = Field(description="English translation of this segment")
+    values: list[SpokenValue] = Field(description="Every number, time, date, phone number, registration number "
+                                                  "and amount said in this segment")
 
 
 class AudioEvent(BaseModel):
     description: str = Field(description="One action, observation or statement, in neutral English")
-    raw_time: str = Field(description="Clock time stated by the speaker, copied exactly as spoken, or empty")
+    raw_time: str = Field(description="Clock time stated by the speaker, exactly as spoken (words stay words), "
+                                      "or empty")
+    time_normalised: str = Field(description="raw_time as HH:MM 24-hour, using context such as "
+                                             "morning/evening/night; empty if no time or it cannot be worked out")
     date_text: str = Field(description="Date stated by the speaker exactly as spoken, or empty")
     place: str
     participants: list[str]
@@ -168,7 +186,10 @@ class AudioEntity(BaseModel):
     name_en: str = Field(description="English / Latin-script form")
     description: str
     role: str = Field(description="Role in the recording, e.g. caller, operator, complainant; never suspect")
-    identifiers: list[str] = Field(description="Registration numbers or phone numbers exactly as spoken")
+    identifiers_spoken: list[str] = Field(description="Registration or phone numbers exactly as spoken in the "
+                                                      "transcript (words stay words)")
+    identifiers: list[str] = Field(description="The same identifiers normalised, in the same order: phone numbers "
+                                               "as digits, registrations uppercase with spaces")
     certainty: Certainty
     citation: MediaQuote
 
@@ -218,6 +239,8 @@ class VideoEntity(BaseModel):
 class VideoExtraction(BaseModel):
     summary: str
     camera_view: str = Field(description="Camera position and what the scene is, in one or two sentences")
+    overlay_text: str = Field(description="Fixed text burned into the picture other than the clock (camera "
+                                          "name, channel, location label), exactly as shown; empty if none")
     clock_readings: list[ClockReading] = Field(description="The on-screen clock at the start, middle and end "
                                                            "of the clip, exactly as shown; empty if none")
     events: list[VideoEvent]

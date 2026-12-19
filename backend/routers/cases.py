@@ -62,6 +62,11 @@ def update_case(case_id: str, body: CaseUpdate, db: Session = Depends(get_db)):
         setattr(case, k, v)
     log_event(db, "case_update", case_id=case.id, target_type="case", target_id=case.id,
               details={k: str(v) for k, v in changes.items()}, commit=False)
+    if {"incident_date", "timezone"} & changes.keys():
+        from agents.orchestrator import refresh_timeline
+
+        db.flush()
+        refresh_timeline(db, case.id)  # date-less times anchor to the incident date
     db.commit()
     return _case_out(db, case)
 

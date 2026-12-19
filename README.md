@@ -15,6 +15,9 @@ Being built in phases. Done so far:
 - **Phase 2**: document, image and entity agents; pipeline orchestrator with per-file/per-stage status.
 - **Phase 3**: audio agent (timestamped Hindi/English transcript, events, entities) and video agent (vehicle
   events with the on-screen clock, people by appearance only).
+- **Phase 4**: timeline across all files (spoken English/Hindi times, AM/PM from context, approximate times,
+  clock offsets), correlation agent (contradictions, gaps, possible links for the officer to check) and
+  verification of their citations.
 See `CLAUDE.md` for the phase plan and current state.
 
 ## Requirements
@@ -53,7 +56,11 @@ curl "http://localhost:8000/cases/<case_id>/pipeline/status"
 curl "http://localhost:8000/cases/<case_id>/findings"
 curl "http://localhost:8000/cases/<case_id>/entities"
 curl "http://localhost:8000/cases/<case_id>/files/<file_id>/transcript"       # audio files
+curl "http://localhost:8000/cases/<case_id>/timeline"                         # ?include_procedural=true
+curl "http://localhost:8000/cases/<case_id>/findings?finding_type=contradiction"   # also gap, link
+curl -X POST "http://localhost:8000/cases/<case_id>/findings/<finding_id>/verify"  # ?media=false: no API
 ```
+Stages: extract (per file) -> entities -> timeline -> correlation -> verification.
 
 ## Regenerating sample media
 ```bash

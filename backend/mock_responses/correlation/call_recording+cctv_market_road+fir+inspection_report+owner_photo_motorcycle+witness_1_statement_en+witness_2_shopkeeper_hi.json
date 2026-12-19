@@ -1,0 +1,120 @@
+{
+ "contradictions": [
+  {
+   "event_ids": [
+    "E6",
+    "E8"
+   ],
+   "aspect": "presence",
+   "description": "Witness statement (F6) says the man rode the black motorcycle away at around 9:10 PM, while the shopkeeper (F7) says a black motorcycle was still parked in front of the shop when he closed at 9:30 PM. Both cannot be true of the same motorcycle as stated; the shopkeeper's PM is inferred from 'रात' and the witness's time is approximate.",
+   "certainty": "paraphrase"
+  }
+ ],
+ "reference_checks": [
+  {
+   "reference_id": "R1",
+   "uploaded_file_id": "",
+   "reason": "No uploaded file is from a petrol pump camera; the only video is labelled CAM 02 GUPTA ELECTRONICS."
+  },
+  {
+   "reference_id": "R2",
+   "uploaded_file_id": "F1",
+   "reason": "call_recording.mp3 is the complainant's call to the 112 helpline."
+  },
+  {
+   "reference_id": "R3",
+   "uploaded_file_id": "F2",
+   "reason": "cctv_market_road.mp4 shows the on-screen text CAM 02 GUPTA ELECTRONICS."
+  },
+  {
+   "reference_id": "R4",
+   "uploaded_file_id": "",
+   "reason": "No laboratory report is among the files."
+  },
+  {
+   "reference_id": "R5",
+   "uploaded_file_id": "",
+   "reason": "Same petrol pump camera as R1; not uploaded."
+  }
+ ],
+ "gaps": [
+  {
+   "reference_ids": [
+    "R1",
+    "R5"
+   ],
+   "description": "Footage from the petrol pump camera at the corner of Market Road is mentioned by the witness and the caller but has not been uploaded."
+  },
+  {
+   "reference_ids": [
+    "R4"
+   ],
+   "description": "The Forensic Science Laboratory report on Exhibits A and B is mentioned but has not been uploaded."
+  }
+ ],
+ "possible_links": [
+  {
+   "link_type": "same_object",
+   "item_ids": [
+    "X6",
+    "X5"
+   ],
+   "description": "Possibly the red synthetic fabric found on the shutter railing (Exhibit B) is from the red cloth tied to the handlebar in the owner's photo.",
+   "consistent_points": [
+    "both are red cloth or fabric",
+    "the cloth in the photo is frayed"
+   ],
+   "inconsistent_points": [
+    "the photo cannot show whether the cloth is synthetic"
+   ]
+  },
+  {
+   "link_type": "same_vehicle",
+   "item_ids": [
+    "X24",
+    "X20"
+   ],
+   "description": "Possibly the dark motorcycle seen on the Gupta Electronics camera at about 21:42 is the reported motorcycle UP16 AB 4521.",
+   "consistent_points": [
+    "dark motorcycle",
+    "one rider",
+    "seen on Market Road after the time the witness says it was ridden away"
+   ],
+   "inconsistent_points": [
+    "the video shows a white panel with a red edge at the front; the owner's photo shows an all-black motorcycle",
+    "no registration plate is readable in the video"
+   ]
+  },
+  {
+   "link_type": "same_person",
+   "item_ids": [
+    "X14",
+    "X11"
+   ],
+   "description": "Possibly the rider on the camera is the man the witness saw, by clothing only.",
+   "consistent_points": [
+    "dark jacket",
+    "helmet"
+   ],
+   "inconsistent_points": [
+    "face not visible in either source"
+   ]
+  },
+  {
+   "link_type": "same_vehicle",
+   "item_ids": [
+    "X21",
+    "X23",
+    "X20"
+   ],
+   "description": "Possibly the black motorcycle both witnesses describe outside the store is the reported motorcycle UP16 AB 4521.",
+   "consistent_points": [
+    "black motorcycle",
+    "outside Sharma General Store"
+   ],
+   "inconsistent_points": [
+    "neither witness gives a registration number"
+   ]
+  }
+ ]
+}

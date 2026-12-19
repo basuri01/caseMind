@@ -197,7 +197,8 @@ def test_phase3_audio_and_video_on_sample_case(client):
     returned = [f for f in aud if f["raw_time"] == "सवा दस बजे"]
     assert returned and returned[0]["media_offset_seconds"] == 20.0
     phone = [f for f in aud if f["finding_type"] == "entity" and f["extra"]["entity_type"] == "phone"]
-    assert phone[0]["extra"]["identifiers"] == ["98756 43210"]
+    assert phone[0]["extra"]["identifiers"] == ["9875643210"]  # normalised (audio-v2)
+    assert phone[0]["extra"]["identifiers_spoken"] == ["98756 43210"]
     fid = by_name["call_recording.mp3"]["id"]
     tr = client.get(f"/cases/{cid}/files/{fid}/transcript").json()["transcript"]
     assert len(tr) == 12 and tr[9]["text"].startswith("98756 43210")
@@ -234,3 +235,73 @@ def test_evidence_reference_line_ranges_are_checked_and_corrected(client):
     data = json.loads(processed_path(settings.processed_dir, cid, f["id"], "document.json").read_text(encoding="utf-8"))
     ref = data["evidence_references"][0]
     assert ref["citation_check"]["status"] == "verified"
+
+
+def test_phase4_timeline_correlation_verification_on_sample_case(client):
+    cid = _case_with_sample(client)
+    st = _run(client, cid)
+    post = {s["stage"]: s for s in st["stages"] if not s["file_id"]}
+    assert [s["stage"] for s in st["stages"] if not s["file_id"]] == ["entities", "timeline", "correlation",
+                                                                      "verification"]
+    assert all(s["status"] == "done" for s in post.values()), post
+
+    tl = client.get(f"/cases/{cid}/timeline").json()
+    times = [e["local_time"] for e in tl["events"]]
+    assert times == sorted(times) and tl["untimed"] and tl["hidden_procedural"] == 0
+    shop = [e for e in tl["events"] if e["raw_time"] == "रात 9:30 बजे"][0]
+    assert shop["local_time"] == "2026-12-10 21:30:00" and shop["meridiem_inferred"]
+    call = [e for e in tl["events"] if e["raw_time"] and "सवा दस" in e["raw_time"]][0]
+    assert call["local_time"] == "2026-12-10 22:15:00" and call["time_basis"] == "surrounding_events"
+    w1 = [e for e in tl["events"] if e["filename"] == "witness_1_statement_en.txt"][0]
+    assert w1["approximate"] and w1["tolerance_minutes"] == 15
+
+    fs = client.get(f"/cases/{cid}/findings").json()
+    con = [f for f in fs if f["finding_type"] == "contradiction"]
+    assert len(con) == 1
+    assert {c["filename"] for c in con[0]["citations"]} == {"witness_1_statement_en.txt", "witness_2_shopkeeper_hi.txt"}
+    assert con[0]["verification_status"] == "verified"
+    gaps = [f for f in fs if f["finding_type"] == "gap"]
+    gap_files = sorted({c["filename"] for g in gaps for c in g["citations"]})
+    assert gap_files == ["call_recording.mp3", "inspection_report.txt", "witness_1_statement_en.txt"]
+    assert not any("Gupta" in g["text"] for g in gaps)  # the uploaded CCTV is not a gap
+    pump = [g for g in gaps if "petrol pump" in g["text"]][0]
+    assert pump["verification_status"] == "verified"  # text checked + audio re-check (mock: supported)
+    links = [f for f in fs if f["finding_type"] == "link"]
+    assert len(links) == 4 and all(l["kind"] == "inference" and l["confidence"] <= 0.5 for l in links)
+    cctv = [l for l in links if l["extra"]["link_type"] == "same_vehicle" and
+            any(c["file_type"] == "video" for c in l["citations"])][0]
+    assert any("white panel" in p for p in cctv["extra"]["inconsistent_points"])
+    assert cctv["verification_status"] == "unverified"  # links are not re-queried with media
+    # no merge: the visual motorcycle stays its own entity
+    ents = client.get(f"/cases/{cid}/entities").json()["entities"]
+    assert any(e["name"] == "dark motorcycle with a white and red front panel" for e in ents)
+
+    # officer verify endpoint (mock media re-check) and decisions survive a re-run
+    r = client.post(f"/cases/{cid}/findings/{cctv['id']}/verify", params={"media": False})
+    assert r.status_code == 200 and r.json()["verification_status"] == "unverified"
+    client.post(f"/cases/{cid}/findings/{con[0]['id']}/decision", json={"decision": "approved"})
+    _run(client, cid)
+    con2 = [f for f in client.get(f"/cases/{cid}/findings").json() if f["finding_type"] == "contradiction"]
+    assert con2[0]["officer_decision"] == "approved"
+
+
+def test_clock_offset_and_incident_date_refresh_timeline(client):
+    cid = _case_with_sample(client)
+    _run(client, cid)
+    cam = [f for f in client.get(f"/cases/{cid}/files").json() if f["filename"] == "cctv_market_road.mp4"][0]
+    r = client.patch(f"/cases/{cid}/files/{cam["id"]}/clock-offset", json={"clock_offset_seconds": -60})
+    assert r.status_code == 200, r.text
+    tl = client.get(f"/cases/{cid}/timeline").json()
+    cctv = [e for e in tl["events"] if e["filename"] == "cctv_market_road.mp4"]
+    assert cctv[0]["local_time"] == "2026-12-10 21:41:02"
+    # The call's word times have no date: they move to the new incident date, where no other event is timed,
+    # so AM/PM can no longer be decided and they go to the untimed list with both candidates.
+    client.patch(f"/cases/{cid}", json={"incident_date": "2026-12-09"})
+    tl = client.get(f"/cases/{cid}/timeline").json()
+    assert not [e for e in tl["events"] if e["filename"] == "call_recording.mp3"]
+    sawa = [e for e in tl["untimed"] if e["raw_time"] and "सवा दस" in e["raw_time"]][0]
+    assert sawa["candidates"] == ["10:15", "22:15"]
+    client.patch(f"/cases/{cid}", json={"incident_date": "2026-12-10"})
+    tl = client.get(f"/cases/{cid}/timeline").json()
+    assert [e["local_time"] for e in tl["events"] if e["raw_time"] and "सवा दस" in e["raw_time"]] == [
+        "2026-12-10 22:15:00"]

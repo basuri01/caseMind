@@ -105,8 +105,10 @@ def set_clock_offset(case_id: str, file_id: str, body: ClockOffsetUpdate, db: Se
     ef.clock_offset_seconds = body.clock_offset_seconds
     log_event(db, "clock_offset", case_id=case_id, target_type="file", target_id=file_id,
               details={"old": old, "new": body.clock_offset_seconds}, commit=False)
+    from agents.orchestrator import refresh_timeline
+
+    refresh_timeline(db, case_id)  # event times recomputed without re-calling Gemini
     db.commit()
-    # Phase 4: timeline is recomputed here without re-calling Gemini.
     return ef
 
 

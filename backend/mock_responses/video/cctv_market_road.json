@@ -1,6 +1,7 @@
 {
  "summary": "Overhead night view of a busy market lane. A dark motorcycle with one rider in a dark jacket and black helmet comes down the lane from the top of the frame, passes the centre at about 00:03 and leaves at the bottom right at about 00:07. A white scooter with a rider is near the camera at the start.",
  "camera_view": "Fixed camera looking down on a market lane at night, lit vegetable and snack stalls on both sides, many pedestrians walking. Date/time overlay at top left, 'CAM 02 GUPTA ELECTRONICS' at bottom right.",
+ "overlay_text": "CAM 02 GUPTA ELECTRONICS",
  "clock_readings": [
   {"at": "00:00", "text": "10-12-2026 21:42:02"},
   {"at": "00:07", "text": "10-12-2026 21:42:09"},

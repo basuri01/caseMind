@@ -34,7 +34,8 @@ def test_media_location_normalises_times():
 # ---------------- audio quotes vs the agent's own transcript ----------------
 def _audio(*segs):
     return AudioExtraction(language="hi", summary="", events=[], entities=[], evidence_references=[],
-                           transcript=[AudioSegment(start=a, end=b, speaker="S", language="hi", text=t, text_en="")
+                           transcript=[AudioSegment(start=a, end=b, speaker="S", language="hi", text=t, text_en="",
+                                                    values=[])
                                        for a, b, t in segs])
 
 
@@ -55,6 +56,64 @@ def test_audio_quote_at_wrong_time_or_missing_fails():
     assert status == "failed" and "not in the transcript" in note
 
 
+# ---------------- audio-v2: spoken vs normalised numbers and times ----------------
+@pytest.mark.parametrize("raw,out,noted", [
+    ("22:15", "22:15", False), ("9:00", "09:00", False), ("२२:१५", "22:15", False), ("21.30", "21:30", False),
+    ("", "", False), ("10:15 PM", "", True), ("25:00", "", True), ("सवा दस", "", True),
+])
+def test_clean_hhmm(raw, out, noted):
+    value, note = audio.clean_hhmm(raw)
+    assert value == out and (note is not None) == noted
+
+
+def test_spoken_in_text_words_and_digit_spacing():
+    seg = "लगभग नौ बजे, Sharma General Store के बाहर। मैं सवा दस बजे वापस आया। नंबर 98756 43210।"
+    assert audio.spoken_in_text("सवा दस बजे", seg)
+    assert audio.spoken_in_text("9875643210", seg)       # digit string: spacing ignored
+    assert not audio.spoken_in_text("10:15 बजे", seg)    # converted form is not what was said
+    assert not audio.spoken_in_text("9876543210", seg)
+    assert not audio.spoken_in_text("", seg)
+
+
+def _aud_ex(entity_spoken, quote):
+    from agents.common import AudioEntity, AudioEvent
+    seg = AudioSegment(start="00:17", end="00:24", speaker="Caller", language="hi", text_en="",
+                       text="मैं सवा दस बजे वापस आया। नंबर नौ आठ सात पाँच छह", values=[])
+    ev = AudioEvent(description="Caller came back", raw_time="सवा दस बजे", time_normalised="22:15", date_text="",
+                    place="", participants=[], polarity="affirmative", certainty="direct",
+                    citation=MediaQuote(start="00:17", end="00:24", quote="मैं सवा दस बजे वापस आया"))
+    en = AudioEntity(entity_type="phone", name="x", name_en="x", description="", role="caller",
+                     identifiers_spoken=[entity_spoken], identifiers=["98756"], certainty="direct",
+                     citation=MediaQuote(start="00:17", end="00:24", quote=quote))
+    return AudioExtraction(language="hi", summary="", transcript=[seg], events=[ev], entities=[en],
+                           evidence_references=[])
+
+
+def test_audio_v2_findings_keep_spoken_time_and_normalised_value():
+    ex = _aud_ex("नौ आठ सात पाँच छह", "नंबर नौ आठ सात पाँच छह")
+    ev, en = audio.to_findings("c1", SimpleNamespace(id="f1"), ex)
+    assert ev.raw_time == "सवा दस बजे" and ev.extra["time_normalised"] == "22:15"
+    assert ev.extra["certainty"] == "direct"           # spoken time is in the quote
+    # spoken identifier is in the quote -> stays direct although the digits are not
+    assert en.extra["certainty"] == "direct"
+    assert en.extra["identifiers"] == ["98756"] and en.extra["identifiers_spoken"] == ["नौ आठ सात पाँच छह"]
+
+
+def test_audio_v2_entity_downgraded_when_spoken_identifier_not_in_quote():
+    ex = _aud_ex("नौ आठ सात पाँच छह", "नंबर")
+    _, en = audio.to_findings("c1", SimpleNamespace(id="f1"), ex)
+    assert en.extra["certainty"] == "paraphrase" and "not in the quoted text" in en.extra["certainty_rule"]
+
+
+def test_audio_checked_dump_marks_values_found_in_segment_text():
+    from agents.common import SpokenValue
+    ex = _aud_ex("x", "x")
+    ex.transcript[0].values = [SpokenValue(spoken="सवा दस बजे", kind="time", normalised="22:15"),
+                               SpokenValue(spoken="10:15", kind="time", normalised="22:15")]
+    vals = audio.checked_dump(ex)["transcript"][0]["values"]
+    assert [v["in_text"] for v in vals] == [True, False]
+
+
 # ---------------- video on-screen clock ----------------
 @pytest.mark.parametrize("text,dt", [
     ("10-12-2026 21:42:05", datetime(2026, 12, 10, 21, 42, 5)),
@@ -68,7 +127,7 @@ def test_parse_clock_text(text, dt):
 
 
 def _video(readings, events=()):
-    return VideoExtraction(summary="", camera_view="", entities=[], events=list(events),
+    return VideoExtraction(summary="", camera_view="", overlay_text="", entities=[], events=list(events),
                            clock_readings=[ClockReading(at=a, text=t) for a, t in readings])
 
 

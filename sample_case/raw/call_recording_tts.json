@@ -1,0 +1,17 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+    "O": {
+      "speaker": "Operator",
+      "voice": "Kore",
+      "style": "calm, clear police emergency helpline operator, steady pace"
+    },
+    "R": {
+      "speaker": "Rahul",
+      "voice": "Fenrir",
+      "style": "worried caller reporting his stolen motorcycle, slightly hurried"
+    }
+  },
+  "turns": 12,
+  "created_at": "2026-12-19T13:20:34.486220+00:00"
+}

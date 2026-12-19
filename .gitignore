@@ -28,3 +28,7 @@ frontend/next-env.d.ts
 Thumbs.db
 .vscode/
 .idea/
+
+# sample media sources (stock downloads may have licence limits; large files)
+sample_case/raw/*
+!sample_case/raw/*.json

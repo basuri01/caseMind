@@ -52,6 +52,14 @@ curl "http://localhost:8000/cases/<case_id>/findings"
 curl "http://localhost:8000/cases/<case_id>/entities"
 ```
 
+## Regenerating sample media
+```bash
+pip install -r backend/requirements-dev.txt                     # bundled ffmpeg (imageio-ffmpeg)
+backend/.venv/Scripts/python sample_case/make_call_recording.py --effect-only   # redo phone effect, no API call
+```
+`make_call_recording.py` without `--effect-only` spends one TTS request and refuses to run if
+`sample_case/raw/call_recording_tts.wav` already exists.
+
 ## Tests
 ```bash
 cd backend
@@ -68,7 +76,8 @@ Tests use a temporary database and storage folder and always run in mock mode.
 | `witness_1_statement_en.txt` | Witness saw a man in a red jacket ride the bike away at around 9:10 PM. Mentions the petrol pump camera. |
 | `witness_2_shopkeeper_hi.txt` | Shopkeeper (Hindi): bike was still parked when he closed at 9:30 PM. |
 | `inspection_report.txt` | Broken steering lock found at the spot. |
-| `call_recording_script.md` | Script for you to record as `call_recording.mp3`. |
+| `call_recording.mp3` | Helpline call (Hindi/English, two voices), generated from `call_recording_script.md` with Gemini TTS (`gemini-3.8-flash-tts`) by `make_call_recording.py`, with a phone-line effect (300-3400 Hz band-pass, mono, 16 kHz). |
+| `call_recording_script.md` | The script the call recording was generated from. |
 | `cctv_scene_description.md` | Shot list for you to film as `cctv_market_road.mp4` (on-screen clock shows the bike leaving at 21:42). |
 
 Built-in contradiction: 9:10 PM (witness 1) vs 9:30 PM still parked (shopkeeper) vs 9:42 PM leaving (CCTV).

@@ -3,7 +3,7 @@
   "info": {
     "title": "CaseMind AI",
     "description": "Investigative assistance only. Findings require officer verification.",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "paths": {
     "/health": {
@@ -5146,7 +5146,17 @@
           },
           "orchestrator": {
             "type": "string",
-            "title": "Orchestrator"
+            "enum": [
+              "python",
+              "adk"
+            ],
+            "title": "Orchestrator",
+            "description": "Orchestrator that runs the pipeline: ORCHESTRATOR from .env, or python when adk cannot be used"
+          },
+          "orchestrator_detail": {
+            "type": "string",
+            "title": "Orchestrator Detail",
+            "description": "What the active orchestrator is, or why adk fell back to python"
           },
           "gemini_concurrency": {
             "type": "integer",
@@ -5174,6 +5184,7 @@
           "gemini_cache_enabled",
           "gemini_cache_entries",
           "orchestrator",
+          "orchestrator_detail",
           "gemini_concurrency",
           "quota_day",
           "usage_today"

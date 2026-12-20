@@ -80,7 +80,7 @@ Supported upload extensions:
 | Traceability panel | `GET /cases/{case_id}/findings/{finding_id}`, `POST .../findings/{finding_id}/decision`, `POST .../findings/{finding_id}/verify` |
 | All findings | `GET /cases/{case_id}/findings?finding_type=&include_procedural=` |
 | Audit | `GET /cases/{case_id}/audit?limit=500` |
-| System | `GET /health`, `GET /system/status` (mock mode, models, today's API usage) |
+| System | `GET /health`, `GET /system/status` (mock mode, models, today's API usage, active orchestrator: `orchestrator` is `python` or `adk`, `orchestrator_detail` is a one-line description you can show as-is) |
 
 Other changes take effect immediately, with no pipeline re-run:
 - **Clock offset:** changing it re-computes the timeline at once.

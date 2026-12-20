@@ -185,7 +185,9 @@ class SystemStatus(BaseModel):
     gemini_api_key_configured: bool
     gemini_cache_enabled: bool
     gemini_cache_entries: int
-    orchestrator: str
+    orchestrator: Literal["python", "adk"] = Field(
+        description="Orchestrator that runs the pipeline: ORCHESTRATOR from .env, or python when adk cannot be used")
+    orchestrator_detail: str = Field(description="What the active orchestrator is, or why adk fell back to python")
     gemini_concurrency: int
     quota_day: date  # Pacific time; free-tier daily quotas reset at midnight PT
     usage_today: list[ModelUsage]

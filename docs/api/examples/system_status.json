@@ -6,6 +6,7 @@
   "gemini_cache_enabled": true,
   "gemini_cache_entries": 0,
   "orchestrator": "python",
+  "orchestrator_detail": "Plain Python: a thread pool extracts the files, then the stages run in order",
   "gemini_concurrency": 1,
   "quota_day": "2026-12-20",
   "usage_today": []

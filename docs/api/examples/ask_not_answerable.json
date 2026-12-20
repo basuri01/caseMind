@@ -1,35 +1,42 @@
 {
   "id": "000000000000000000000000000000f9",
   "case_id": "00000000000000000000000000000007",
-  "created_at": "2026-12-19T19:34:21.198843Z",
+  "created_at": "2026-12-20T08:56:17.862355Z",
   "question": "What colour was the thief's shoes?",
   "answer": "The evidence does not describe the shoes of the person; witness 1 mentions only a dark jacket and a helmet.",
   "answerable": "no",
   "cited": true,
+  "uncited": false,
   "warnings": [
     "Loaded wording in the answer was replaced with neutral wording."
   ],
+  "finding_ids": [
+    "0000000000000000000000000000002f"
+  ],
   "citations": [
     {
-      "finding_id": "00000000000000000000000000000031",
-      "citation_id": "0000000000000000000000000000003a",
+      "id": "00000000000000000000000000000038",
       "file_id": "00000000000000000000000000000009",
       "filename": "witness_1_statement_en.txt",
       "file_type": "document",
-      "location": "p1 L14-15",
+      "location": "p1 L12-13",
       "locator": {
         "kind": "text",
         "page": 1,
-        "line_start": 14,
-        "line_end": 15,
+        "line_start": 12,
+        "line_end": 13,
         "start_seconds": null,
         "end_seconds": null,
         "region": null
       },
-      "quoted_snippet": "Then he started the bike and rode it away towards the main crossing",
+      "quoted_snippet": "At around 9:10 PM I saw a man in a dark jacket wearing a helmet near the black motorcycle",
       "verification_status": "verified",
-      "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+      "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+      "claim": null,
+      "finding_id": "0000000000000000000000000000002f",
+      "citation_id": "00000000000000000000000000000038"
     }
   ],
+  "conflicts": [],
   "model": "mock"
 }

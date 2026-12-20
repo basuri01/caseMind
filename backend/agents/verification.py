@@ -105,7 +105,7 @@ def build_media_prompt(kind: str, claims: list[Claim]) -> str:
 
 
 def requery_media(file: EvidenceFile, claims: list[Claim], client: GeminiClient, *, force: bool = False,
-                  on_status: StatusCallback | None = None) -> dict[str, ClaimCheck]:
+                  on_status: StatusCallback | None = None, max_retries: int | None = None) -> dict[str, ClaimCheck]:
     cfg = client.cfg
     fi = FileInput(path=Path(file.storage_path), mime_type=file.mime_type, display_name=file.filename,
                    sha256=file.sha256_hash,
@@ -114,7 +114,7 @@ def requery_media(file: EvidenceFile, claims: list[Claim], client: GeminiClient,
     out = client.generate_structured(
         agent=AGENT, schema=MediaVerification, prompt=build_media_prompt(file.type, claims),
         system_instruction=GUARDRAILS, files=[fi], mock_key=Path(file.filename).stem, on_status=on_status,
-        prompt_version=PROMPT_VERSION, force=force, tier="heavy",
+        prompt_version=PROMPT_VERSION, force=force, tier="heavy", max_retries=max_retries,
     )
     return {c.claim_id.strip(): c for c in out.checks}
 
@@ -124,7 +124,7 @@ _VERDICT_STATUS = {"supported": "verified", "not_supported": "failed", "unclear"
 
 def verify(findings: list[Finding], files: dict[str, EvidenceFile], client: GeminiClient, processed_dir: Path, *,
            media_types: tuple[str, ...] = MEDIA_REQUERY_TYPES, force: bool = False,
-           on_status: StatusCallback | None = None) -> dict:
+           on_status: StatusCallback | None = None, max_retries: int | None = None) -> dict:
     """Re-check every citation of the given findings in place. Returns counts for the stage message/report."""
     stats = {"text_checked": 0, "transcript_checked": 0, "media_requests": 0, "media_claims": 0,
              "by_status": {}, "errors": []}
@@ -152,7 +152,7 @@ def verify(findings: list[Finding], files: dict[str, EvidenceFile], client: Gemi
     for file_id, claims in media_claims.items():
         file = files[file_id]
         try:
-            results = requery_media(file, claims, client, force=force, on_status=on_status)
+            results = requery_media(file, claims, client, force=force, on_status=on_status, max_retries=max_retries)
         except Exception as e:  # one file failing must not stop the others; the citation stays as it was
             stats["errors"].append(f"{file.filename}: {getattr(e, 'message', None) or e}")
             continue

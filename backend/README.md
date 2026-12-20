@@ -103,6 +103,19 @@ Then add a dated entry to `docs/api/CHANGELOG.md`.
 quota. Responses are cached in `storage\gemini_cache\`, so re-runs on unchanged files are free.
 `python scripts\seed.py --allow-real` seeds with real AI.
 
+## Demo snapshots
+
+A snapshot is a saved, fully analysed case in `snapshots\<name>\` (repo root, not in git). Loading one makes a
+new case at once, with no Gemini call; every file's hash is checked. See `docs\DEMO_RUNBOOK.md` for the demo.
+
+```powershell
+.venv\Scripts\python scripts\snapshot.py export <case_id> market-road-demo   # save a case
+.venv\Scripts\python scripts\snapshot.py list
+.venv\Scripts\python scripts\snapshot.py verify market-road-demo
+.venv\Scripts\python scripts\snapshot.py import market-road-demo             # load as a new case
+.venv\Scripts\python scripts\demo_reset.py      # load the demo snapshot, removing earlier demo copies
+```
+
 ## Where things are
 
 | Path | What |

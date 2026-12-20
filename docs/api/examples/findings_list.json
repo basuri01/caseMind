@@ -44,7 +44,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.643344Z",
+    "created_at": "2026-12-20T08:56:17.192100Z",
     "citations": [
       {
         "id": "00000000000000000000000000000025",
@@ -113,7 +113,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.643350Z",
+    "created_at": "2026-12-20T08:56:17.192105Z",
     "citations": [
       {
         "id": "00000000000000000000000000000026",
@@ -182,7 +182,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.643353Z",
+    "created_at": "2026-12-20T08:56:17.192107Z",
     "citations": [
       {
         "id": "00000000000000000000000000000027",
@@ -251,7 +251,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.643356Z",
+    "created_at": "2026-12-20T08:56:17.192108Z",
     "citations": [
       {
         "id": "00000000000000000000000000000028",
@@ -318,7 +318,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.643359Z",
+    "created_at": "2026-12-20T08:56:17.192110Z",
     "citations": [
       {
         "id": "00000000000000000000000000000029",
@@ -376,7 +376,7 @@
       "seq": 0,
       "entity_id": "0000000000000000000000000000009d"
     },
-    "created_at": "2026-12-19T19:34:20.643362Z",
+    "created_at": "2026-12-20T08:56:17.192112Z",
     "citations": [
       {
         "id": "0000000000000000000000000000002a",
@@ -436,7 +436,7 @@
       "seq": 1,
       "entity_id": "0000000000000000000000000000009f"
     },
-    "created_at": "2026-12-19T19:34:20.643365Z",
+    "created_at": "2026-12-20T08:56:17.192114Z",
     "citations": [
       {
         "id": "0000000000000000000000000000002b",
@@ -496,7 +496,7 @@
       "seq": 2,
       "entity_id": "0000000000000000000000000000009e"
     },
-    "created_at": "2026-12-19T19:34:20.643368Z",
+    "created_at": "2026-12-20T08:56:17.192116Z",
     "citations": [
       {
         "id": "0000000000000000000000000000002c",
@@ -554,7 +554,7 @@
       "seq": 3,
       "entity_id": "000000000000000000000000000000a0"
     },
-    "created_at": "2026-12-19T19:34:20.643373Z",
+    "created_at": "2026-12-20T08:56:17.192117Z",
     "citations": [
       {
         "id": "0000000000000000000000000000002d",
@@ -612,7 +612,7 @@
       "seq": 4,
       "entity_id": "000000000000000000000000000000a7"
     },
-    "created_at": "2026-12-19T19:34:20.643376Z",
+    "created_at": "2026-12-20T08:56:17.192119Z",
     "citations": [
       {
         "id": "0000000000000000000000000000002e",
@@ -682,7 +682,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.662373Z",
+    "created_at": "2026-12-20T08:56:17.211115Z",
     "citations": [
       {
         "id": "00000000000000000000000000000038",
@@ -751,7 +751,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.662377Z",
+    "created_at": "2026-12-20T08:56:17.211122Z",
     "citations": [
       {
         "id": "00000000000000000000000000000039",
@@ -820,7 +820,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.662379Z",
+    "created_at": "2026-12-20T08:56:17.211126Z",
     "citations": [
       {
         "id": "0000000000000000000000000000003a",
@@ -878,7 +878,7 @@
       "seq": 0,
       "entity_id": "000000000000000000000000000000af"
     },
-    "created_at": "2026-12-19T19:34:20.662381Z",
+    "created_at": "2026-12-20T08:56:17.211128Z",
     "citations": [
       {
         "id": "0000000000000000000000000000003b",
@@ -938,7 +938,7 @@
       "seq": 1,
       "entity_id": "000000000000000000000000000000b0"
     },
-    "created_at": "2026-12-19T19:34:20.662383Z",
+    "created_at": "2026-12-20T08:56:17.211131Z",
     "citations": [
       {
         "id": "0000000000000000000000000000003c",
@@ -996,7 +996,7 @@
       "seq": 2,
       "entity_id": "000000000000000000000000000000b1"
     },
-    "created_at": "2026-12-19T19:34:20.662385Z",
+    "created_at": "2026-12-20T08:56:17.211133Z",
     "citations": [
       {
         "id": "0000000000000000000000000000003d",
@@ -1054,7 +1054,7 @@
       "seq": 3,
       "entity_id": "000000000000000000000000000000b2"
     },
-    "created_at": "2026-12-19T19:34:20.662387Z",
+    "created_at": "2026-12-20T08:56:17.211136Z",
     "citations": [
       {
         "id": "0000000000000000000000000000003e",
@@ -1112,7 +1112,7 @@
       "seq": 4,
       "entity_id": "000000000000000000000000000000a0"
     },
-    "created_at": "2026-12-19T19:34:20.662389Z",
+    "created_at": "2026-12-20T08:56:17.211138Z",
     "citations": [
       {
         "id": "0000000000000000000000000000003f",
@@ -1170,7 +1170,7 @@
       "seq": 5,
       "entity_id": "000000000000000000000000000000b3"
     },
-    "created_at": "2026-12-19T19:34:20.662393Z",
+    "created_at": "2026-12-20T08:56:17.211141Z",
     "citations": [
       {
         "id": "00000000000000000000000000000040",
@@ -1239,7 +1239,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.676374Z",
+    "created_at": "2026-12-20T08:56:17.226732Z",
     "citations": [
       {
         "id": "00000000000000000000000000000048",
@@ -1308,7 +1308,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.676378Z",
+    "created_at": "2026-12-20T08:56:17.226738Z",
     "citations": [
       {
         "id": "00000000000000000000000000000049",
@@ -1377,7 +1377,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.676379Z",
+    "created_at": "2026-12-20T08:56:17.226741Z",
     "citations": [
       {
         "id": "0000000000000000000000000000004a",
@@ -1435,7 +1435,7 @@
       "seq": 0,
       "entity_id": "000000000000000000000000000000b4"
     },
-    "created_at": "2026-12-19T19:34:20.676381Z",
+    "created_at": "2026-12-20T08:56:17.226743Z",
     "citations": [
       {
         "id": "0000000000000000000000000000004b",
@@ -1493,7 +1493,7 @@
       "seq": 1,
       "entity_id": "000000000000000000000000000000a7"
     },
-    "created_at": "2026-12-19T19:34:20.676383Z",
+    "created_at": "2026-12-20T08:56:17.226746Z",
     "citations": [
       {
         "id": "0000000000000000000000000000004c",
@@ -1551,7 +1551,7 @@
       "seq": 2,
       "entity_id": "000000000000000000000000000000a0"
     },
-    "created_at": "2026-12-19T19:34:20.676385Z",
+    "created_at": "2026-12-20T08:56:17.226748Z",
     "citations": [
       {
         "id": "0000000000000000000000000000004d",
@@ -1609,7 +1609,7 @@
       "seq": 3,
       "entity_id": "000000000000000000000000000000b5"
     },
-    "created_at": "2026-12-19T19:34:20.676386Z",
+    "created_at": "2026-12-20T08:56:17.226750Z",
     "citations": [
       {
         "id": "0000000000000000000000000000004e",
@@ -1678,7 +1678,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.690829Z",
+    "created_at": "2026-12-20T08:56:17.243717Z",
     "citations": [
       {
         "id": "0000000000000000000000000000005a",
@@ -1745,7 +1745,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.690832Z",
+    "created_at": "2026-12-20T08:56:17.243722Z",
     "citations": [
       {
         "id": "0000000000000000000000000000005b",
@@ -1812,7 +1812,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.690834Z",
+    "created_at": "2026-12-20T08:56:17.243725Z",
     "citations": [
       {
         "id": "0000000000000000000000000000005c",
@@ -1879,7 +1879,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.690835Z",
+    "created_at": "2026-12-20T08:56:17.243727Z",
     "citations": [
       {
         "id": "0000000000000000000000000000005d",
@@ -1946,7 +1946,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.690837Z",
+    "created_at": "2026-12-20T08:56:17.243730Z",
     "citations": [
       {
         "id": "0000000000000000000000000000005e",
@@ -2013,7 +2013,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.690839Z",
+    "created_at": "2026-12-20T08:56:17.243732Z",
     "citations": [
       {
         "id": "0000000000000000000000000000005f",
@@ -2073,7 +2073,7 @@
       "seq": 0,
       "entity_id": "000000000000000000000000000000a8"
     },
-    "created_at": "2026-12-19T19:34:20.690840Z",
+    "created_at": "2026-12-20T08:56:17.243735Z",
     "citations": [
       {
         "id": "00000000000000000000000000000060",
@@ -2133,7 +2133,7 @@
       "seq": 1,
       "entity_id": "000000000000000000000000000000a9"
     },
-    "created_at": "2026-12-19T19:34:20.690842Z",
+    "created_at": "2026-12-20T08:56:17.243737Z",
     "citations": [
       {
         "id": "00000000000000000000000000000061",
@@ -2191,7 +2191,7 @@
       "seq": 2,
       "entity_id": "000000000000000000000000000000a0"
     },
-    "created_at": "2026-12-19T19:34:20.690843Z",
+    "created_at": "2026-12-20T08:56:17.243739Z",
     "citations": [
       {
         "id": "00000000000000000000000000000062",
@@ -2249,7 +2249,7 @@
       "seq": 3,
       "entity_id": "000000000000000000000000000000aa"
     },
-    "created_at": "2026-12-19T19:34:20.690846Z",
+    "created_at": "2026-12-20T08:56:17.243742Z",
     "citations": [
       {
         "id": "00000000000000000000000000000063",
@@ -2307,7 +2307,7 @@
       "seq": 4,
       "entity_id": "000000000000000000000000000000ab"
     },
-    "created_at": "2026-12-19T19:34:20.690848Z",
+    "created_at": "2026-12-20T08:56:17.243746Z",
     "citations": [
       {
         "id": "00000000000000000000000000000064",
@@ -2370,7 +2370,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.699749Z",
+    "created_at": "2026-12-20T08:56:17.266839Z",
     "citations": [
       {
         "id": "0000000000000000000000000000006d",
@@ -2433,7 +2433,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.699752Z",
+    "created_at": "2026-12-20T08:56:17.266842Z",
     "citations": [
       {
         "id": "0000000000000000000000000000006e",
@@ -2496,7 +2496,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.699754Z",
+    "created_at": "2026-12-20T08:56:17.266844Z",
     "citations": [
       {
         "id": "0000000000000000000000000000006f",
@@ -2559,7 +2559,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.699755Z",
+    "created_at": "2026-12-20T08:56:17.266846Z",
     "citations": [
       {
         "id": "00000000000000000000000000000070",
@@ -2622,7 +2622,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.699757Z",
+    "created_at": "2026-12-20T08:56:17.266847Z",
     "citations": [
       {
         "id": "00000000000000000000000000000071",
@@ -2677,7 +2677,7 @@
       "seq": 0,
       "entity_id": "000000000000000000000000000000ac"
     },
-    "created_at": "2026-12-19T19:34:20.699758Z",
+    "created_at": "2026-12-20T08:56:17.266849Z",
     "citations": [
       {
         "id": "00000000000000000000000000000072",
@@ -2732,7 +2732,7 @@
       "seq": 1,
       "entity_id": "000000000000000000000000000000ad"
     },
-    "created_at": "2026-12-19T19:34:20.699760Z",
+    "created_at": "2026-12-20T08:56:17.266851Z",
     "citations": [
       {
         "id": "00000000000000000000000000000073",
@@ -2787,7 +2787,7 @@
       "seq": 2,
       "entity_id": "000000000000000000000000000000ae"
     },
-    "created_at": "2026-12-19T19:34:20.699761Z",
+    "created_at": "2026-12-20T08:56:17.266852Z",
     "citations": [
       {
         "id": "00000000000000000000000000000074",
@@ -2859,7 +2859,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.711580Z",
+    "created_at": "2026-12-20T08:56:17.291424Z",
     "citations": [
       {
         "id": "00000000000000000000000000000082",
@@ -2930,7 +2930,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.711583Z",
+    "created_at": "2026-12-20T08:56:17.291428Z",
     "citations": [
       {
         "id": "00000000000000000000000000000083",
@@ -3001,7 +3001,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.711585Z",
+    "created_at": "2026-12-20T08:56:17.291430Z",
     "citations": [
       {
         "id": "00000000000000000000000000000084",
@@ -3072,7 +3072,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.711587Z",
+    "created_at": "2026-12-20T08:56:17.291432Z",
     "citations": [
       {
         "id": "00000000000000000000000000000085",
@@ -3143,7 +3143,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.711588Z",
+    "created_at": "2026-12-20T08:56:17.291434Z",
     "citations": [
       {
         "id": "00000000000000000000000000000086",
@@ -3215,7 +3215,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.711590Z",
+    "created_at": "2026-12-20T08:56:17.291436Z",
     "citations": [
       {
         "id": "00000000000000000000000000000087",
@@ -3274,7 +3274,7 @@
       "media": "audio",
       "entity_id": "0000000000000000000000000000009d"
     },
-    "created_at": "2026-12-19T19:34:20.711592Z",
+    "created_at": "2026-12-20T08:56:17.291437Z",
     "citations": [
       {
         "id": "00000000000000000000000000000088",
@@ -3337,7 +3337,7 @@
       "media": "audio",
       "entity_id": "0000000000000000000000000000009e"
     },
-    "created_at": "2026-12-19T19:34:20.711593Z",
+    "created_at": "2026-12-20T08:56:17.291439Z",
     "citations": [
       {
         "id": "00000000000000000000000000000089",
@@ -3400,7 +3400,7 @@
       "media": "audio",
       "entity_id": "0000000000000000000000000000009f"
     },
-    "created_at": "2026-12-19T19:34:20.711595Z",
+    "created_at": "2026-12-20T08:56:17.291441Z",
     "citations": [
       {
         "id": "0000000000000000000000000000008a",
@@ -3459,7 +3459,7 @@
       "media": "audio",
       "entity_id": "000000000000000000000000000000a0"
     },
-    "created_at": "2026-12-19T19:34:20.711596Z",
+    "created_at": "2026-12-20T08:56:17.291443Z",
     "citations": [
       {
         "id": "0000000000000000000000000000008b",
@@ -3518,7 +3518,7 @@
       "media": "audio",
       "entity_id": "000000000000000000000000000000a1"
     },
-    "created_at": "2026-12-19T19:34:20.711598Z",
+    "created_at": "2026-12-20T08:56:17.291446Z",
     "citations": [
       {
         "id": "0000000000000000000000000000008c",
@@ -3577,7 +3577,7 @@
       "media": "audio",
       "entity_id": "000000000000000000000000000000a2"
     },
-    "created_at": "2026-12-19T19:34:20.711599Z",
+    "created_at": "2026-12-20T08:56:17.291448Z",
     "citations": [
       {
         "id": "0000000000000000000000000000008d",
@@ -3636,7 +3636,7 @@
       "media": "audio",
       "entity_id": "000000000000000000000000000000a3"
     },
-    "created_at": "2026-12-19T19:34:20.711601Z",
+    "created_at": "2026-12-20T08:56:17.291450Z",
     "citations": [
       {
         "id": "0000000000000000000000000000008e",
@@ -3709,7 +3709,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.722440Z",
+    "created_at": "2026-12-20T08:56:17.333295Z",
     "citations": [
       {
         "id": "00000000000000000000000000000096",
@@ -3782,7 +3782,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.722445Z",
+    "created_at": "2026-12-20T08:56:17.333299Z",
     "citations": [
       {
         "id": "00000000000000000000000000000097",
@@ -3855,7 +3855,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.722447Z",
+    "created_at": "2026-12-20T08:56:17.333301Z",
     "citations": [
       {
         "id": "00000000000000000000000000000098",
@@ -3928,7 +3928,7 @@
         "candidates": null
       }
     },
-    "created_at": "2026-12-19T19:34:20.722449Z",
+    "created_at": "2026-12-20T08:56:17.333303Z",
     "citations": [
       {
         "id": "00000000000000000000000000000099",
@@ -3984,7 +3984,7 @@
       "seq": 0,
       "entity_id": "000000000000000000000000000000a4"
     },
-    "created_at": "2026-12-19T19:34:20.722452Z",
+    "created_at": "2026-12-20T08:56:17.333304Z",
     "citations": [
       {
         "id": "0000000000000000000000000000009a",
@@ -4040,7 +4040,7 @@
       "seq": 1,
       "entity_id": "000000000000000000000000000000a5"
     },
-    "created_at": "2026-12-19T19:34:20.722454Z",
+    "created_at": "2026-12-20T08:56:17.333306Z",
     "citations": [
       {
         "id": "0000000000000000000000000000009b",
@@ -4096,7 +4096,7 @@
       "seq": 2,
       "entity_id": "000000000000000000000000000000a6"
     },
-    "created_at": "2026-12-19T19:34:20.722456Z",
+    "created_at": "2026-12-20T08:56:17.333308Z",
     "citations": [
       {
         "id": "0000000000000000000000000000009c",
@@ -4132,7 +4132,7 @@
     "officer_decision": "approved",
     "decision": {
       "decided_by": "officer",
-      "decided_at": "2026-12-19T19:34:20.877335Z",
+      "decided_at": "2026-12-20T08:56:17.504032Z",
       "note": "Both statements checked against the originals."
     },
     "raw_time": null,
@@ -4167,7 +4167,7 @@
         "time of E8 was worked out, not stated"
       ]
     },
-    "created_at": "2026-12-19T19:34:20.818092Z",
+    "created_at": "2026-12-20T08:56:17.435373Z",
     "citations": [
       {
         "id": "000000000000000000000000000000e6",
@@ -4247,7 +4247,7 @@
         "The source mentions Footage from the petrol pump camera at the corner of Market Road"
       ]
     },
-    "created_at": "2026-12-19T19:34:20.818110Z",
+    "created_at": "2026-12-20T08:56:17.435377Z",
     "citations": [
       {
         "id": "000000000000000000000000000000e8",
@@ -4324,7 +4324,7 @@
         "The source mentions Forensic Science Laboratory report on Exhibits A and B"
       ]
     },
-    "created_at": "2026-12-19T19:34:20.818112Z",
+    "created_at": "2026-12-20T08:56:17.435379Z",
     "citations": [
       {
         "id": "000000000000000000000000000000ea",
@@ -4394,7 +4394,7 @@
         "Object: red cloth tied to the handlebar (Frayed dark red cloth tied to the right side of the handlebar clamp)"
       ]
     },
-    "created_at": "2026-12-19T19:34:20.818113Z",
+    "created_at": "2026-12-20T08:56:17.435381Z",
     "citations": [
       {
         "id": "000000000000000000000000000000eb",
@@ -4483,11 +4483,11 @@
       ],
       "claims": [
         "Vehicle: dark motorcycle with a white and red front panel (Motorcycle with dark frame, forks and wheels; a white panel with a red edge at the front; no readable plate)",
-        "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)",
-        "Vehicle: Hero Splendor UP16 AB 4521 (Black Hero Splendor motorcycle)"
+        "Vehicle: Hero Splendor UP16 AB 4521 (Black Hero Splendor motorcycle)",
+        "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)"
       ]
     },
-    "created_at": "2026-12-19T19:34:20.818115Z",
+    "created_at": "2026-12-20T08:56:17.435382Z",
     "citations": [
       {
         "id": "000000000000000000000000000000ed",
@@ -4511,26 +4511,6 @@
       },
       {
         "id": "000000000000000000000000000000ee",
-        "file_id": "00000000000000000000000000000008",
-        "filename": "fir.pdf",
-        "file_type": "document",
-        "location": "p1 L14",
-        "locator": {
-          "kind": "text",
-          "page": 1,
-          "line_start": 14,
-          "line_end": 14,
-          "start_seconds": null,
-          "end_seconds": null,
-          "region": null
-        },
-        "quoted_snippet": "Registration No.: UP16 AB 4521",
-        "verification_status": "verified",
-        "verification_note": "Snippet found verbatim (after normalisation) [exact]",
-        "claim": "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)"
-      },
-      {
-        "id": "000000000000000000000000000000ef",
         "file_id": "0000000000000000000000000000000d",
         "filename": "call_recording.mp3",
         "file_type": "audio",
@@ -4548,6 +4528,26 @@
         "verification_status": "unverified",
         "verification_note": "Quote matches the transcript at 00:11 [exact]; the audio itself has not been re-checked",
         "claim": "Vehicle: Hero Splendor UP16 AB 4521 (Black Hero Splendor motorcycle)"
+      },
+      {
+        "id": "000000000000000000000000000000ef",
+        "file_id": "00000000000000000000000000000008",
+        "filename": "fir.pdf",
+        "file_type": "document",
+        "location": "p1 L14",
+        "locator": {
+          "kind": "text",
+          "page": 1,
+          "line_start": 14,
+          "line_end": 14,
+          "start_seconds": null,
+          "end_seconds": null,
+          "region": null
+        },
+        "quoted_snippet": "Registration No.: UP16 AB 4521",
+        "verification_status": "verified",
+        "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+        "claim": "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)"
       }
     ]
   },
@@ -4597,7 +4597,7 @@
         "Person: man in a dark jacket (Medium height, dark jacket, black helmet; face not seen)"
       ]
     },
-    "created_at": "2026-12-19T19:34:20.818117Z",
+    "created_at": "2026-12-20T08:56:17.435384Z",
     "citations": [
       {
         "id": "000000000000000000000000000000f0",
@@ -4688,11 +4688,11 @@
       "claims": [
         "Vehicle: black motorcycle (Black motorcycle with chrome handlebar and twin round gauges; plate not visible)",
         "Vehicle: black motorcycle (Black motorcycle parked in front of the shop at 9:30 PM)",
-        "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)",
-        "Vehicle: Hero Splendor UP16 AB 4521 (Black Hero Splendor motorcycle)"
+        "Vehicle: Hero Splendor UP16 AB 4521 (Black Hero Splendor motorcycle)",
+        "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)"
       ]
     },
-    "created_at": "2026-12-19T19:34:20.818119Z",
+    "created_at": "2026-12-20T08:56:17.435385Z",
     "citations": [
       {
         "id": "000000000000000000000000000000f2",
@@ -4736,26 +4736,6 @@
       },
       {
         "id": "000000000000000000000000000000f4",
-        "file_id": "00000000000000000000000000000008",
-        "filename": "fir.pdf",
-        "file_type": "document",
-        "location": "p1 L14",
-        "locator": {
-          "kind": "text",
-          "page": 1,
-          "line_start": 14,
-          "line_end": 14,
-          "start_seconds": null,
-          "end_seconds": null,
-          "region": null
-        },
-        "quoted_snippet": "Registration No.: UP16 AB 4521",
-        "verification_status": "verified",
-        "verification_note": "Snippet found verbatim (after normalisation) [exact]",
-        "claim": "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)"
-      },
-      {
-        "id": "000000000000000000000000000000f5",
         "file_id": "0000000000000000000000000000000d",
         "filename": "call_recording.mp3",
         "file_type": "audio",
@@ -4773,6 +4753,26 @@
         "verification_status": "unverified",
         "verification_note": "Quote matches the transcript at 00:11 [exact]; the audio itself has not been re-checked",
         "claim": "Vehicle: Hero Splendor UP16 AB 4521 (Black Hero Splendor motorcycle)"
+      },
+      {
+        "id": "000000000000000000000000000000f5",
+        "file_id": "00000000000000000000000000000008",
+        "filename": "fir.pdf",
+        "file_type": "document",
+        "location": "p1 L14",
+        "locator": {
+          "kind": "text",
+          "page": 1,
+          "line_start": 14,
+          "line_end": 14,
+          "start_seconds": null,
+          "end_seconds": null,
+          "region": null
+        },
+        "quoted_snippet": "Registration No.: UP16 AB 4521",
+        "verification_status": "verified",
+        "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+        "claim": "Vehicle: Hero Splendor Plus UP16 AB 4521 (Black motorcycle reported stolen)"
       }
     ]
   }

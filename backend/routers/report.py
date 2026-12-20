@@ -48,7 +48,7 @@ def generate_report(case_id: str, force: bool = False, db: Session = Depends(get
     inp = report.build_input(case, files, findings)
     client = get_client()
     try:
-        draft = report.run(inp, client, force=force)
+        draft = report.run(inp, client, force=force, max_retries=client.cfg.gemini_interactive_max_retries)
     except GeminiError as e:
         raise api_error(502, "upstream_error", e.message, {"kind": e.kind}) from e
     sections, dropped = report.to_report(inp, draft, claim_citation)
@@ -116,7 +116,7 @@ def ask(case_id: str, body: AskIn, db: Session = Depends(get_db)):
     inp = ask_agent.build_input(files, findings, settings.processed_dir)
     client = get_client()
     try:
-        draft = ask_agent.run(inp, question, client)
+        draft = ask_agent.run(inp, question, client, max_retries=client.cfg.gemini_interactive_max_retries)
     except GeminiError as e:
         raise api_error(502, "upstream_error", e.message, {"kind": e.kind}) from e
     out = ask_agent.to_answer(inp, question, draft, claim_citation, quote_citation)

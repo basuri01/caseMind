@@ -125,8 +125,8 @@ This matches the BSA 2023 §63(4) requirement that electronic-evidence certifica
 | 4 | Time parser (Hindi + English), timeline, correlation, verification | ✅ Done|
 | 5 | **Frontend-ready API**: published contract, example JSON, demo-data seed command, file streaming | ✅ Done |
 | 6 | Report agent, export, Ask agent | ✅ Done |
-| 7 | Demo snapshots (save/load a perfect run), error handling, end-to-end test | Next |
-| 8 | Google ADK orchestrator (switchable with the plain Python one) | |
+| 7 | Demo snapshots (save/load a perfect run), error handling, end-to-end test | ✅ Done |
+| 8 | Google ADK orchestrator (switchable with the plain Python one) | Next |
 
 Frontend phases are in `docs/FRONTEND_SPEC.md`.
 

@@ -8,6 +8,8 @@ quotes (source id + location + exact quote). Code then:
 - re-checks every quote: documents with the snippet checker at the cited lines, audio against the transcript
   at the cited time; quotes that fail are dropped with a warning;
 - flags an answer that claims to answer (yes/partly) but has no valid citation ("uncited");
+- when a cited finding or place is part of a recorded contradiction and the answer does not cite every side,
+  adds a warning and the contradiction's sources (ask-v2: the prompt also asks for both sides);
 - replaces loaded words and refuses statements of guilt or innocence.
 """
 from __future__ import annotations
@@ -29,10 +31,12 @@ from models import EvidenceFile, Finding
 from snippets import check_citation
 
 AGENT = "ask"
-PROMPT_VERSION = "ask-v1"
+PROMPT_VERSION = "ask-v2"
 GUILT_REPLY = {"en": "CaseMind does not assess guilt or innocence; that is for the investigating officer and the court.",
                "hi": "CaseMind दोष या निर्दोषता तय नहीं करता; यह जांच अधिकारी और न्यायालय का काम है।"}
 UNCITED_WARNING = "Uncited answer: no citation supports it. Treat it as unverified."
+CONFLICT_WARNING = ("The evidence conflicts on this point and the answer did not cite every side: {text} "
+                    "The conflicting sources have been added to the citations.")
 
 
 class SourceQuote(BaseModel):
@@ -58,8 +62,11 @@ Rules:
   exact supporting words into quotes (source id, location, exact quote in the original script).
 - If the evidence does not answer the question, set answerable to "no" and say so plainly. Do not guess,
   and do not use outside knowledge. If it answers only part, set "partly" and say what is missing.
-- Mention conflicts between sources when they matter to the question, and mention when something is only
-  an inference or is uncertain.
+- If the sources disagree on what is asked (for example different times, places, people or descriptions for
+  the same thing), do not choose one version. Say plainly that the evidence conflicts, give each version with
+  its source, and cite every side: the finding ids of each side (and of the contradiction finding, if one is
+  listed) in finding_ids, and a quote from each side in quotes.
+- Mention when something is only an inference, is uncertain or is still pending officer review.
 - Answer in the language and script of the question: Hindi questions in Hindi (Devanagari), English
   questions in English. Keep it short: 1 to 4 sentences.
 - Use neutral language. Never call anyone a suspect, thief, culprit or accused (even if the question does),
@@ -73,6 +80,7 @@ class AskInput:
     documents: dict[str, tuple[EvidenceFile, object]]  # D id -> (file, SourceText)
     audio: dict[str, tuple[EvidenceFile, dict]]  # A id -> (file, saved audio.json)
     files: dict[str, EvidenceFile] = field(default_factory=dict)
+    skipped: list[str] = field(default_factory=list)  # sources that could not be read (reported as warnings)
 
 
 def is_hindi(s: str) -> bool:
@@ -92,20 +100,25 @@ def build_input(files: list[EvidenceFile], findings: list[Finding], processed_di
     kept = [f for f in findings if f.officer_decision != "rejected" and not (f.extra or {}).get("procedural")
             and f.finding_type in ("event", "entity", "contradiction", "gap", "link")]
     order = {"contradiction": 0, "gap": 1, "link": 2, "event": 3, "entity": 4}
-    kept.sort(key=lambda f: (order[f.finding_type], f.event_time is None, f.event_time or f.created_at, f.id))
-    docs, auds = {}, {}
+    kept.sort(key=lambda f: (order[f.finding_type], f.event_time is None, f.event_time or f.created_at, f.text))
+    docs, auds, skipped = {}, {}, []
     for f in sorted(files, key=lambda x: x.filename):
         if f.type == "document":
             try:
                 docs[f"D{len(docs) + 1}"] = (f, load_source(f, processed_dir))
-            except Exception:  # unreadable document: its findings are still there
-                continue
+            except Exception as e:  # unreadable document: its findings are still used; the answer says so
+                skipped.append(f"{f.filename} (text unreadable: {type(e).__name__})")
         elif f.type == "audio":
             p = processed_path(processed_dir, f.case_id, f.id, "audio.json")
             if p.exists():
-                auds[f"A{len(auds) + 1}"] = (f, json.loads(p.read_text(encoding="utf-8")))
+                try:
+                    auds[f"A{len(auds) + 1}"] = (f, json.loads(p.read_text(encoding="utf-8")))
+                except Exception as e:
+                    skipped.append(f"{f.filename} (transcript unreadable: {type(e).__name__})")
+            elif f.processing_status == "done":
+                skipped.append(f"{f.filename} (transcript missing)")
     return AskInput(findings={f"F{i}": f for i, f in enumerate(kept, start=1)}, documents=docs, audio=auds,
-                    files={f.id: f for f in files})
+                    files={f.id: f for f in files}, skipped=skipped)
 
 
 def build_prompt(inp: AskInput, question: str) -> str:
@@ -132,10 +145,11 @@ def build_prompt(inp: AskInput, question: str) -> str:
     return f"{INSTRUCTIONS}\n" + "\n".join(lines) + f"\n<question>\n{question}\n</question>"
 
 
-def run(inp: AskInput, question: str, client: GeminiClient, *, on_status: StatusCallback | None = None) -> AskDraft:
+def run(inp: AskInput, question: str, client: GeminiClient, *, on_status: StatusCallback | None = None,
+        max_retries: int | None = None) -> AskDraft:
     return client.generate_structured(
         agent=AGENT, schema=AskDraft, prompt=build_prompt(inp, question), system_instruction=GUARDRAILS,
-        mock_key=mock_key(question), on_status=on_status, prompt_version=PROMPT_VERSION,
+        mock_key=mock_key(question), on_status=on_status, prompt_version=PROMPT_VERSION, max_retries=max_retries,
     )
 
 
@@ -170,11 +184,33 @@ def check_quote(inp: AskInput, q: SourceQuote) -> tuple[EvidenceFile | None, str
     return None, loc, "failed", f"Unknown source id '{sid}'"
 
 
+_REFS = re.compile(r"\s*\[(?:[DA]\d+|F\d+)(?:[\s,;]+(?:p\d+\s*L\d+(?:-\d+)?|\d+:\d{2}(?:-\d+:\d{2})?|F\d+))*\]"
+                   r"|\s*\((?:F\d+(?:\s*,\s*)?)+\)")
+
+
+def strip_refs(s: str) -> str:
+    """Drop the prompt's internal source tags ('[D3 p1 L12-15]', '[A1 00:17-00:19]', '(F12)') from an answer: the
+    citations carry the sources."""
+    return re.sub(r"\s+([.,;:])", r"\1", _REFS.sub("", s)).strip()
+
+
+def _dedupe(citations: list[dict]) -> list[dict]:
+    """One chip per place (a contradiction, its events and entity mentions often share a place); the answer's
+    finding_ids still list every finding."""
+    seen, out = set(), []
+    for c in citations:
+        key = (c["file_id"], c["location"])
+        if key not in seen:
+            seen.add(key)
+            out.append(c)
+    return out
+
+
 def to_answer(inp: AskInput, question: str, draft: AskDraft, citation_out, quote_out) -> dict:
     """-> dict with answer, answerable, cited, warnings, citations (API shape without id/time/model)."""
     warnings: list[str] = []
     hi = is_hindi(question)
-    answer, changed = neutral_text(draft.answer.strip())
+    answer, changed = neutral_text(strip_refs(draft.answer.strip()))
     if changed:
         warnings.append("Loaded wording in the answer was replaced with neutral wording.")
     if judges_guilt(answer):
@@ -196,8 +232,44 @@ def to_answer(inp: AskInput, question: str, draft: AskDraft, citation_out, quote
         citations.append(quote_out(f, loc, q.quote, status, note))
     if failed:
         warnings.append(f"{failed} quote(s) were not found in the source at the cited place and were removed.")
+    conflicts = check_conflicts(inp, ids, citations, citation_out, warnings)
+    citations = _dedupe(citations)
+    if inp.skipped:
+        warnings.append("Not available for this answer: " + "; ".join(inp.skipped))
     answerable = draft.answerable
-    if answerable != "no" and not citations:
+    uncited = answerable != "no" and not citations
+    if uncited:
         warnings.append(UNCITED_WARNING)
-    return {"answer": answer, "answerable": answerable, "cited": bool(citations), "warnings": warnings,
-            "citations": citations}
+    return {"answer": answer, "answerable": answerable, "cited": bool(citations), "uncited": uncited,
+            "warnings": warnings, "finding_ids": [inp.findings[k].id for k in ids], "citations": citations,
+            "conflicts": conflicts}
+
+
+def check_conflicts(inp: AskInput, ids: list[str], citations: list[dict], citation_out, warnings: list[str]) -> list[dict]:
+    """Recorded contradictions that the answer touches (cites one of its findings, or a place overlapping one of
+    its sources). When the answer does not cover every side, add a warning and the uncovered sides' citations
+    (the contradiction is added to the finding ids). Mutates ids/citations."""
+    from views import _overlaps, parse_locator
+
+    cited_ids = {inp.findings[k].id for k in ids}
+    places = [(c["file_id"], parse_locator(c["location"])) for c in citations]
+
+    def covered(c) -> bool:
+        loc = parse_locator(c.location)
+        return any(fid == c.file_id and _overlaps(loc, other) for fid, other in places)
+
+    out = []
+    for k, f in list(inp.findings.items()):
+        if f.finding_type != "contradiction":
+            continue
+        sources = set((f.extra or {}).get("source_finding_ids") or [])
+        sides = [covered(c) for c in f.citations]
+        if not (f.id in cited_ids or cited_ids & sources or any(sides)):
+            continue
+        both = f.id in cited_ids or (len(sources) >= 2 and sources <= cited_ids) or (bool(sides) and all(sides))
+        out.append({"finding_id": f.id, "text": f.text, "both_sides_cited": both})
+        if not both:
+            warnings.append(CONFLICT_WARNING.format(text=f.text))
+            ids.append(k)
+            citations.extend(citation_out(f, c) for c, cov in zip(f.citations, sides) if not cov)
+    return out

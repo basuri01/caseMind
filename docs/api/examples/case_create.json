@@ -1,9 +1,9 @@
 {
-  "id": "000000000000000000000000000000fa",
+  "id": "0000000000000000000000000000056e",
   "title": "Example case",
   "incident_date": "2026-12-10",
   "timezone": "Asia/Kolkata",
-  "created_at": "2026-12-19T19:34:21.274505Z",
+  "created_at": "2026-12-20T08:56:18.348341Z",
   "file_count": 0,
   "finding_count": 0,
   "pipeline_status": "not_run"

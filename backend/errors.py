@@ -21,7 +21,7 @@ log = logging.getLogger("casemind")
 # Default code per status when a router does not give a more specific one.
 DEFAULT_CODES = {
     400: "bad_request", 404: "not_found", 405: "method_not_allowed", 409: "conflict", 413: "file_too_large",
-    415: "unsupported_file_type", 416: "range_not_satisfiable", 422: "validation_error", 500: "internal_error",
+    410: "file_missing", 415: "unsupported_file_type", 416: "range_not_satisfiable", 422: "validation_error", 500: "internal_error",
     502: "upstream_error",
 }
 
@@ -40,6 +40,9 @@ ERROR_CODES = {
     "validation_error": "422: the request body or query parameters are invalid; details lists each problem.",
     "not_available": "404: the resource exists but has no data yet (e.g. transcript before the pipeline ran).",
     "wrong_file_type": "400: the endpoint does not apply to this file type (e.g. transcript of a video).",
+    "empty_file": "400: an uploaded file is empty (0 bytes); nothing was stored for it.",
+    "file_missing": "410: the stored original of an evidence file is missing from evidence storage.",
+    "snapshot_invalid": "409: a snapshot failed its integrity check (or is incomplete); nothing was imported.",
     "upstream_error": "502: the Gemini API call failed (details has the reason).",
     "internal_error": "500: unexpected server error; the message has the exception text.",
 }

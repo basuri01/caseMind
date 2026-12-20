@@ -5,7 +5,7 @@ from datetime import date, datetime
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class ORM(BaseModel):
@@ -345,19 +345,31 @@ class TranscriptOut(BaseModel):
 
 
 # ---------------- report and ask (Phase 6) ----------------
-class ClaimCitation(BaseModel):
-    """A source behind a report claim or an Ask answer."""
+def quote_citation_id(file_id: str, location: str, quote: str) -> str:
+    """Stable opaque id for a direct quote (it has no citation row)."""
+    import hashlib
+
+    return hashlib.sha256(f"{file_id}|{location}|{quote}".encode("utf-8")).hexdigest()[:32]
+
+
+class ClaimCitation(CitationOut):
+    """A source behind a report claim or an Ask answer: every CitationOut field (same names and types) plus the
+    finding it came from. For a citation of a finding, id = citation_id (the finding citation's id)."""
     finding_id: str | None = Field(description="The finding this citation came from (null for a direct quote of "
                                                "the source text cited by the Ask agent)")
-    citation_id: str | None = Field(description="The finding citation's id, when it came from a finding")
-    file_id: str
+    citation_id: str | None = Field(description="The finding citation's id, when it came from a finding "
+                                                "(null for a direct quote)")
     filename: str
     file_type: EvidenceType
-    location: str
-    locator: Locator
-    quoted_snippet: str
-    verification_status: VerificationStatus
-    verification_note: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_ids(cls, data):
+        # Reports and answers stored before contract 0.7.0 have no id/claim.
+        if isinstance(data, dict) and not data.get("id"):
+            data = {**data, "id": data.get("citation_id") or quote_citation_id(
+                data.get("file_id", ""), data.get("location", ""), data.get("quoted_snippet", ""))}
+        return data
 
 
 ReportSectionKey = Literal["summary", "timeline", "contradictions", "gaps", "possible_links", "follow_ups"]
@@ -416,6 +428,13 @@ class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=1000, description="Hindi or English")
 
 
+class AskConflict(BaseModel):
+    finding_id: str = Field(description="The contradiction finding")
+    text: str
+    both_sides_cited: bool = Field(description="false = the model cited one side only; code added the other "
+                                               "side's citations and a warning")
+
+
 class AskOut(BaseModel):
     id: str
     case_id: str
@@ -425,6 +444,62 @@ class AskOut(BaseModel):
     answerable: Literal["yes", "partly", "no"] = Field(
         description="no = the evidence does not answer the question (the answer says so)")
     cited: bool = Field(description="At least one citation backs the answer")
+    uncited: bool = Field(description="true = the answer claims to answer (yes/partly) but no valid "
+                                                     "citation supports it: never present it as fact")
     warnings: list[str] = Field(description="Show prominently, e.g. 'uncited answer'")
+    finding_ids: list[str] = Field(
+        description="Findings the answer rests on (open them in the traceability panel)")
     citations: list[ClaimCitation]
+    conflicts: list[AskConflict] = Field(
+        description="Recorded contradictions the answer touches, and whether it cites every side")
     model: str | None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_new_fields(cls, data):
+        # Answers stored before contract 0.7.0 lack uncited / finding_ids.
+        if isinstance(data, dict):
+            data = dict(data)
+            if "uncited" not in data:
+                data["uncited"] = data.get("answerable") != "no" and not data.get("citations")
+            data.setdefault("conflicts", [])
+            if "finding_ids" not in data:
+                data["finding_ids"] = list(dict.fromkeys(
+                    c.get("finding_id") for c in data.get("citations") or [] if c.get("finding_id")))
+        return data
+
+
+# --- Demo snapshots ---
+class SnapshotOut(BaseModel):
+    """A snapshot on disk, shaped like a row of the cases list."""
+    name: str = Field(description="Folder name under snapshots/; pass it to POST /snapshots/load")
+    ok: bool = Field(description="false = the folder is unreadable; error says why (it cannot be loaded)")
+    error: str | None = None
+    is_default: bool = Field(description="The demo snapshot (DEMO_SNAPSHOT); the 'Load demo snapshot' button loads it")
+    title: str | None = None
+    incident_date: date | None = None
+    timezone: str | None = None
+    created_at: datetime | None = Field(default=None, description="When the snapshot was saved")
+    source_case_id: str | None = None
+    pipeline_status: CasePipelineStatus | None = None
+    file_count: int = 0
+    finding_count: int = 0
+    has_report: bool = False
+    ask_count: int = 0
+    size_bytes: int = 0
+    loaded_case_ids: list[str] = Field(default_factory=list,
+                                       description="Existing cases loaded from this snapshot (oldest first)")
+
+
+class SnapshotLoadIn(BaseModel):
+    name: str | None = Field(default=None, description="Snapshot name; empty = the demo snapshot (DEMO_SNAPSHOT)")
+    reset: bool = Field(default=False, description="Delete the cases loaded earlier from this snapshot first "
+                                                   "(demo reset). Other cases are never touched.")
+
+
+class SnapshotLoadOut(BaseModel):
+    case: CaseOut = Field(description="The new case (new ids); refresh the cases list and highlight it")
+    snapshot: str
+    source_case_id: str | None
+    removed_case_ids: list[str] = Field(description="Earlier copies deleted because reset was true")
+    integrity: IntegrityReport = Field(description="Every imported original re-hashed after copying")

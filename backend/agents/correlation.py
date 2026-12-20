@@ -201,7 +201,17 @@ def build_input(files: list[EvidenceFile], events: list[Finding], entities: list
         eid = (m.extra or {}).get("entity_id")
         if eid:
             ment_by_entity.setdefault(eid, []).append(m)
-    ents = sorted(entities, key=lambda e: (e.entity_type, e.name.casefold(), e.id))
+    fname = {f.id: f.filename for f in files}
+
+    def place(m: Finding) -> tuple:  # content-based, so identical cases (e.g. a loaded snapshot) give one prompt
+        c = _cit(m)
+        return (fname.get(c.file_id, "") if c else "", c.location if c else "", m.text)
+
+    for ms in ment_by_entity.values():
+        ms.sort(key=place)
+    # Ties are broken by content, never by database ids: the prompt (and its cache key) must not depend on ids.
+    ents = sorted(entities, key=lambda e: (e.entity_type, e.name.casefold(), e.name,
+                                           [place(m) for m in ment_by_entity.get(e.id, [])], e.id))
     xmap = {f"X{i}": (e, ment_by_entity.get(e.id, [])) for i, e in enumerate(ents, start=1)}
     rmap: dict[str, RefInput] = {}
     excluded = []
@@ -265,11 +275,19 @@ def run(inp: CorrelationInput, client: GeminiClient, *, force: bool = False,
 
 # ---------------- output -> findings (all checks in code) ----------------
 _ID_REFS = re.compile(r"\s*\((?:[EFXR]\d+(?:\s*(?:,|and|&)\s*)?)+\)")
+# "In E7, Amit says" / "According to E9, ..." at the start of a sentence or clause
+_ID_LEAD = re.compile(r"(?:(?<=^)|(?<=[.;:]\s))(?:In|From|According to|Per)\s+[EFXR]\d+\s*,\s*(\w)")
+_ID_BARE = re.compile(r"\b(?:in|from)\s+[EFXR]\d+\b,?")
 
 
 def strip_ids(s: str) -> str:
-    """Remove the prompt's internal ids the model sometimes copies into text, e.g. ' (E7)' or ' (E7, E9)'."""
-    return _ID_REFS.sub("", s or "")
+    """Remove the prompt's internal ids the model sometimes copies into text, e.g. ' (E7)', ' (E7, E9)' or
+    'In E7, Amit Sharma states ...'."""
+    s = _ID_REFS.sub("", s or "")
+    s = _ID_LEAD.sub(lambda m: m.group(1).upper(), s)
+    s = _ID_BARE.sub("", s)
+    s = re.sub(r",\s*,", ",", s)  # "Conversely, , witness" left by a removed clause
+    return re.sub(r"\s{2,}", " ", s).strip()
 
 
 def _copy_citations(f: Finding, sources: list[Finding], *, per_file_once: bool = False) -> list[str]:

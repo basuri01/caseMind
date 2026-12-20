@@ -3,7 +3,7 @@
   "info": {
     "title": "CaseMind AI",
     "description": "Investigative assistance only. Findings require officer verification.",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "paths": {
     "/health": {
@@ -645,6 +645,16 @@
           },
           "206": {
             "description": "Partial content (HTTP Range request)"
+          },
+          "410": {
+            "description": "The original is missing from evidence storage (code file_missing)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1812,10 +1822,140 @@
           }
         }
       }
+    },
+    "/snapshots": {
+      "get": {
+        "tags": [
+          "snapshots"
+        ],
+        "summary": "List Snapshots",
+        "description": "Saved snapshots (alphabetical). Unreadable ones are listed with ok=false.",
+        "operationId": "list_snapshots_snapshots_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SnapshotOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Snapshots Snapshots Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/snapshots/load": {
+      "post": {
+        "tags": [
+          "snapshots"
+        ],
+        "summary": "Load Snapshot",
+        "description": "Import a snapshot as a new case, instantly and with no Gemini call. Every original is checked against\nthe snapshot's hashes before import and re-hashed after copying. reset=true deletes earlier copies of the\nsame snapshot first (only cases loaded from it).",
+        "operationId": "load_snapshot_snapshots_load_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SnapshotLoadIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotLoadOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AskConflict": {
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "title": "Finding Id",
+            "description": "The contradiction finding"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "both_sides_cited": {
+            "type": "boolean",
+            "title": "Both Sides Cited",
+            "description": "false = the model cited one side only; code added the other side's citations and a warning"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finding_id",
+          "text",
+          "both_sides_cited"
+        ],
+        "title": "AskConflict"
+      },
       "AskIn": {
         "properties": {
           "question": {
@@ -1871,6 +2011,11 @@
             "title": "Cited",
             "description": "At least one citation backs the answer"
           },
+          "uncited": {
+            "type": "boolean",
+            "title": "Uncited",
+            "description": "true = the answer claims to answer (yes/partly) but no valid citation supports it: never present it as fact"
+          },
           "warnings": {
             "items": {
               "type": "string"
@@ -1879,12 +2024,28 @@
             "title": "Warnings",
             "description": "Show prominently, e.g. 'uncited answer'"
           },
+          "finding_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Finding Ids",
+            "description": "Findings the answer rests on (open them in the traceability panel)"
+          },
           "citations": {
             "items": {
               "$ref": "#/components/schemas/ClaimCitation"
             },
             "type": "array",
             "title": "Citations"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/AskConflict"
+            },
+            "type": "array",
+            "title": "Conflicts",
+            "description": "Recorded contradictions the answer touches, and whether it cites every side"
           },
           "model": {
             "anyOf": [
@@ -1907,8 +2068,11 @@
           "answer",
           "answerable",
           "cited",
+          "uncited",
           "warnings",
+          "finding_ids",
           "citations",
+          "conflicts",
           "model"
         ],
         "title": "AskOut"
@@ -2240,6 +2404,74 @@
       },
       "ClaimCitation": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "file_type": {
+            "type": "string",
+            "enum": [
+              "document",
+              "image",
+              "audio",
+              "video"
+            ],
+            "title": "File Type"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location",
+            "description": "Human-readable location: 'p1 L12-13', 'audio 00:17-00:19', 'video 00:03-00:04', 'image: centre'"
+          },
+          "locator": {
+            "$ref": "#/components/schemas/Locator"
+          },
+          "quoted_snippet": {
+            "type": "string",
+            "title": "Quoted Snippet",
+            "description": "Exact quote from the source (empty for images and video)"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "unverified",
+              "failed"
+            ],
+            "title": "Verification Status"
+          },
+          "verification_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Note"
+          },
+          "claim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim",
+            "description": "For contradictions/gaps/links: what this source says"
+          },
           "finding_id": {
             "anyOf": [
               {
@@ -2262,73 +2494,25 @@
               }
             ],
             "title": "Citation Id",
-            "description": "The finding citation's id, when it came from a finding"
-          },
-          "file_id": {
-            "type": "string",
-            "title": "File Id"
-          },
-          "filename": {
-            "type": "string",
-            "title": "Filename"
-          },
-          "file_type": {
-            "type": "string",
-            "enum": [
-              "document",
-              "image",
-              "audio",
-              "video"
-            ],
-            "title": "File Type"
-          },
-          "location": {
-            "type": "string",
-            "title": "Location"
-          },
-          "locator": {
-            "$ref": "#/components/schemas/Locator"
-          },
-          "quoted_snippet": {
-            "type": "string",
-            "title": "Quoted Snippet"
-          },
-          "verification_status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "verified",
-              "unverified",
-              "failed"
-            ],
-            "title": "Verification Status"
-          },
-          "verification_note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Verification Note"
+            "description": "The finding citation's id, when it came from a finding (null for a direct quote)"
           }
         },
         "type": "object",
         "required": [
-          "finding_id",
-          "citation_id",
+          "id",
           "file_id",
           "filename",
           "file_type",
           "location",
           "locator",
           "quoted_snippet",
-          "verification_status"
+          "verification_status",
+          "verification_note",
+          "finding_id",
+          "citation_id"
         ],
         "title": "ClaimCitation",
-        "description": "A source behind a report claim or an Ask answer."
+        "description": "A source behind a report claim or an Ask answer: every CitationOut field (same names and types) plus the\nfinding it came from. For a citation of a finding, id = citation_id (the finding citation's id)."
       },
       "ClockOffsetUpdate": {
         "properties": {
@@ -4559,6 +4743,221 @@
           "force"
         ],
         "title": "RunStarted"
+      },
+      "SnapshotLoadIn": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Snapshot name; empty = the demo snapshot (DEMO_SNAPSHOT)"
+          },
+          "reset": {
+            "type": "boolean",
+            "title": "Reset",
+            "description": "Delete the cases loaded earlier from this snapshot first (demo reset). Other cases are never touched.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "SnapshotLoadIn"
+      },
+      "SnapshotLoadOut": {
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/CaseOut",
+            "description": "The new case (new ids); refresh the cases list and highlight it"
+          },
+          "snapshot": {
+            "type": "string",
+            "title": "Snapshot"
+          },
+          "source_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Case Id"
+          },
+          "removed_case_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Removed Case Ids",
+            "description": "Earlier copies deleted because reset was true"
+          },
+          "integrity": {
+            "$ref": "#/components/schemas/IntegrityReport",
+            "description": "Every imported original re-hashed after copying"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case",
+          "snapshot",
+          "source_case_id",
+          "removed_case_ids",
+          "integrity"
+        ],
+        "title": "SnapshotLoadOut"
+      },
+      "SnapshotOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Folder name under snapshots/; pass it to POST /snapshots/load"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "description": "false = the folder is unreadable; error says why (it cannot be loaded)"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default",
+            "description": "The demo snapshot (DEMO_SNAPSHOT); the 'Load demo snapshot' button loads it"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "incident_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Date"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "When the snapshot was saved"
+          },
+          "source_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Case Id"
+          },
+          "pipeline_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_run",
+                  "running",
+                  "done",
+                  "done_with_errors",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipeline Status"
+          },
+          "file_count": {
+            "type": "integer",
+            "title": "File Count",
+            "default": 0
+          },
+          "finding_count": {
+            "type": "integer",
+            "title": "Finding Count",
+            "default": 0
+          },
+          "has_report": {
+            "type": "boolean",
+            "title": "Has Report",
+            "default": false
+          },
+          "ask_count": {
+            "type": "integer",
+            "title": "Ask Count",
+            "default": 0
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes",
+            "default": 0
+          },
+          "loaded_case_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Loaded Case Ids",
+            "description": "Existing cases loaded from this snapshot (oldest first)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "ok",
+          "is_default"
+        ],
+        "title": "SnapshotOut",
+        "description": "A snapshot on disk, shaped like a row of the cases list."
       },
       "SpokenValueOut": {
         "properties": {

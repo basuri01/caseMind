@@ -3,6 +3,47 @@
 Every change to an endpoint, field or enum is listed here, newest first.
 **Breaking** marks changes that need frontend changes.
 
+## 2026-12-20: Demo snapshots, Ask conflicts, error handling (API version 0.7.0)
+
+No breaking changes: every field and endpoint from 0.6.0 is unchanged, and all new fields are additions.
+Four error responses changed from an unclear or missing error to a specific one (listed under "Behaviour").
+
+### For the frontend: everything new since 0.5.0
+
+| Screen | What to use |
+|---|---|
+| Cases list | **Load demo snapshot:** `POST /snapshots/load` (empty body = the demo snapshot; `{"reset": true}` replaces earlier demo copies) returns `{case: CaseOut, ...}`; refresh the list and highlight `case.id`. `GET /snapshots` lists the saved ones (`is_default` marks the demo snapshot). |
+| Report tab | `POST /cases/{id}/report` (generate, about 30–90 s in real mode), `GET /cases/{id}/report` (latest), `GET /cases/{id}/report/markdown` (download, UTF-8, attachment). Claim citations now carry every `CitationOut` field, so reuse the citation chip and "Open source". |
+| Ask tab | `POST /cases/{id}/ask` and `GET /cases/{id}/ask` (history). Show a warning, not a fact, when `uncited` is true; `finding_ids` open the traceability panel; show `conflicts[]` and `warnings[]` prominently; `answerable: "no"` is an honest "not in the evidence" state. |
+| Evidence tab / viewer | Upload of an empty file → 400 `empty_file`. A stored original that went missing → 410 `file_missing` from `.../content`. |
+| Pipeline status | New failure texts (safe to show): Gemini unreachable or out of quota ("not attempted ... Check the internet connection"), original missing or changed since upload, corrupt PDF, "Interrupted: the server stopped during this run". No case stays `running` after a server restart. |
+
+### Changes in 0.7.0
+
+- **New endpoints:** `GET /snapshots`, `POST /snapshots/load` (201).
+- **New schemas:** `SnapshotOut`, `SnapshotLoadIn`, `SnapshotLoadOut`, `AskConflict`.
+- **New fields:**
+  - `AskOut`: `uncited` (bool), `finding_ids` (list), `conflicts` (list of `{finding_id, text, both_sides_cited}`).
+    Answers stored before 0.7.0 get these filled in when read.
+  - `ClaimCitation` (report and Ask citations) now extends `CitationOut`: it gains `id` (= `citation_id`, or a
+    stable 32-hex id for a direct quote) and `claim`. `finding_id` and `citation_id` are unchanged.
+- **New error codes:** `empty_file` (400), `file_missing` (410), `snapshot_invalid` (409).
+- **Behaviour:**
+  - Uploading a 0-byte file is now rejected with 400 `empty_file` (it was accepted and failed later in the
+    analysis).
+  - `GET .../files/{file_id}/content` for a missing original returns 410 `file_missing` (it was a 500).
+  - `POST .../findings/{finding_id}/verify?media=true` returns 502 `upstream_error` and changes nothing when the
+    media re-check fails (it returned 200 with the finding unchanged, which looked like success).
+  - Report, Ask and verify retry Gemini at most twice, so a Gemini outage gives a 502 quickly. In
+    `upstream_error` details, `kind` is `unavailable` when 5xx or network errors persisted (it was `api`).
+  - Ask answers: when sources conflict on what was asked, the answer says so and cites every side (prompt
+    `ask-v2`); citations are one per place; internal source tags such as `[D3 p1 L12]` are removed from the
+    answer text.
+  - Contradiction, gap and link texts: more internal-id forms are removed (e.g. "In E7, ...").
+- **New examples:** `snapshots_list`, `snapshot_load`, `error_404_snapshot`, `error_400_empty_file`,
+  `error_410_file_missing`. `ask_answer_en` now shows a conflict the canned answer cited on one side only
+  (`both_sides_cited: false`, with the added citation and warning).
+
 ## 2026-12-20: Report and Ask (API version 0.6.0)
 
 No breaking changes; everything is additive.

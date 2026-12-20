@@ -38,18 +38,21 @@ extra data.
 | HTTP | `code` | When | Suggested UI |
 |---|---|---|---|
 | 400 | `bad_request` | Malformed request, e.g. an upload with no files | Show the message |
+| 400 | `empty_file` | Upload: a file is empty (0 bytes); nothing was stored for it | "File is empty" |
 | 400 | `wrong_file_type` | The endpoint doesn't apply to this file (e.g. the transcript of a video) | Hide that action for this file type |
 | 404 | `not_found` | Unknown case, file, finding or route | "Not found" state |
 | 404 | `not_available` | Exists, but has no data yet (e.g. a transcript before the pipeline ran) | "Run analysis first" |
 | 409 | `duplicate_file` | Upload: identical content is already in this case. `details.existing_filename` says which file. | "Already uploaded as …" |
 | 409 | `pipeline_running` | Run requested while a run is in progress (also report/ask during a run) | Keep polling; disable the button |
 | 409 | `not_ready` | Report or Ask on a case that has not been analysed yet | "Run analysis first" |
+| 409 | `snapshot_invalid` | Loading a snapshot whose files fail their hash check (or an unreadable snapshot). `details` lists each problem. Nothing was imported. | Error box |
+| 410 | `file_missing` | File content: the stored original is missing from evidence storage | "Original missing" in the viewer |
 | 413 | `file_too_large` | Upload exceeds `MAX_UPLOAD_MB`. `details.max_upload_mb` has the limit. | "Too large (max N MB)" |
 | 415 | `unsupported_file_type` | Extension not supported. `message` lists the supported ones. | Show the message |
 | 416 | `range_not_satisfiable` | File streaming: the byte range is outside the file | Players handle this |
 | 422 | `validation_error` | Invalid body or query. `details` is a list of `{location, message, type}`, e.g. `body.title`. | Show next to the form fields |
 | 500 | `internal_error` | Unexpected server error (message has the exception text) | Error box |
-| 502 | `upstream_error` | A Gemini call failed (endpoints that call Gemini directly: verify, report, ask) | Error box, offer retry |
+| 502 | `upstream_error` | A Gemini call failed (endpoints that call Gemini directly: verify, report, ask). These retry only twice (`GEMINI_INTERACTIVE_MAX_RETRIES`), so the error comes within about 10 s plus the call time, not minutes. `verify?media=true` also returns 502 (and changes nothing) when a media re-check fails. | Error box, offer retry |
 
 **Uploads:** a batch with an unsupported file is rejected as a whole (415) before anything is stored. Files
 are stored one by one, so on a 409 or 413 the files earlier in the batch are already saved. Re-fetch the file
@@ -65,7 +68,7 @@ Supported upload extensions:
 
 | Screen | Endpoints |
 |---|---|
-| Cases list | `GET /cases` (each case has `file_count`, `finding_count`, `pipeline_status`), `POST /cases` |
+| Cases list | `GET /cases` (each case has `file_count`, `finding_count`, `pipeline_status`), `POST /cases`; "Load demo snapshot": `GET /snapshots`, `POST /snapshots/load` |
 | Case header | `GET /cases/{case_id}`, `POST /cases/{case_id}/pipeline/run?force=false`, `GET .../pipeline/status` |
 | Evidence tab | `GET/POST /cases/{case_id}/files` (multipart, field name `files`, repeat it for several files), `GET .../files/{file_id}`, `PATCH .../files/{file_id}/clock-offset`, `POST /cases/{case_id}/verify-integrity` |
 | File viewer | `GET .../files/{file_id}/content` (original bytes, Range supported), `GET .../files/{file_id}/text` (numbered lines for documents), `GET .../files/{file_id}/transcript` (audio) |
@@ -113,6 +116,18 @@ Stage `status`:
 | `done` | Finished; `message` summarises (e.g. "15 findings") |
 | `failed` | Failed; `error` has the reason. Other files and stages carry on. |
 | `skipped` | Nothing to do (e.g. correlation needs events from at least two files) |
+
+Failure messages you will see in `error` / `error_message` (all safe to show):
+- "…temporary API error persisted after 6 retries…", "…network error persisted…", "…rate limit persisted…": Gemini
+  was down, unreachable or out of quota. After one such failure, the rest of the run stops calling Gemini
+  ("not attempted: Gemini was unreachable or out of quota earlier in this run… Check the internet connection or
+  quota, then run the analysis again"), so a run without internet ends in seconds instead of retrying every file.
+  Results that are in the response cache are still used.
+- "The original file is missing from evidence storage…" / "…no longer matches its SHA-256 from upload…": the
+  file was not analysed (evidence is never analysed after it changed).
+- "… could not be read as a PDF (…). The file may be corrupt, encrypted or not a PDF."
+- "Interrupted: the server stopped during this run. Run the analysis again.": the server was stopped or
+  restarted mid-run. This is set when the server starts again, so no case stays `running` forever.
 
 File `processing_status` (on each file, also in the status response's `files`):
 
@@ -272,7 +287,7 @@ dimmed or hidden.
 | `sections[]` | Always six, in order: `summary`, `timeline`, `contradictions`, `gaps`, `possible_links`, `follow_ups` (each with a ready `title`). A section may have no claims. |
 | `claims[].text` | One statement, in neutral English |
 | `claims[].finding_ids` | The findings it rests on. Clicking a claim opens them in the traceability panel. |
-| `claims[].citations[]` | All citations of those findings, attached in code: `finding_id`, `citation_id`, `file_id`, `filename`, `file_type`, `location`, `locator`, `quoted_snippet`, `verification_status`, `verification_note` |
+| `claims[].citations[]` | All citations of those findings, attached in code. Each has every `CitationOut` field (same names and types: `id`, `file_id`, `filename`, `file_type`, `location`, `locator`, `quoted_snippet`, `verification_status`, `verification_note`, `claim`) plus `finding_id` and `citation_id` (= `id`). So the same citation component and "Open source" code work here. The full finding is `GET /cases/{case_id}/findings/{finding_id}` (`FindingOut`). |
 | `claims[].labels` | Badges to show next to the claim: `pending officer review` (a cited finding is not yet approved), `inference`, `unverified`, `citation failed` |
 | `claims[].pending_review`, `inference`, `verification_status` | The same information as booleans and the worst verification status |
 | `claims[].checks` | Code warnings, e.g. `time not found in the cited findings: 9:45`. Show them in amber. |
@@ -299,14 +314,40 @@ the answer (200).
 |---|---|
 | `answer` | In the question's language (Hindi in Devanagari). Uses only this case's findings and source text. |
 | `answerable` | `yes` · `partly` (some of it is missing; the answer says what) · `no` (the evidence does not answer it; the answer says so plainly). Show `no` as an honest "not in the evidence" state, not as an error. |
-| `citations[]` | Same shape as report citations. `finding_id: null` means a direct quote of the document text or transcript, re-checked in code against the source at that place before it is returned. Failed quotes are removed. |
+| `citations[]` | Same shape as report citations (`CitationOut` fields plus `finding_id`, `citation_id`). `finding_id: null` means a direct quote of the document text or transcript, re-checked in code against the source at that place before it is returned. Failed quotes are removed. One citation per place (file + location). |
+| `finding_ids` | The findings the answer rests on (open them in the traceability panel) |
 | `cited` | At least one citation backs the answer |
-| `warnings[]` | Show them prominently. The most important is `Uncited answer: ...`, an answer that claims to answer but has no valid citation: never present it as fact. Others: quotes removed, loaded wording replaced, guilt statement replaced. |
+| `uncited` | **The explicit flag:** `true` when the answer claims to answer (`yes`/`partly`) but no valid citation supports it. Never present it as fact; show the warning instead. (`answerable: "no"` answers are not uncited: they make no claim.) |
+| `conflicts[]` | Recorded contradictions the answer touches: `finding_id`, `text`, `both_sides_cited`. When the evidence conflicts on what was asked, the answer is instructed to say so and cite every side. If it cited only one side, code adds the other side's citations, adds the contradiction to `finding_ids`, sets `both_sides_cited: false` and adds a warning. Show conflicts prominently. |
+| `warnings[]` | Show them prominently. The most important is `Uncited answer: ...`. Others: the evidence conflicts and the answer did not cite every side, quotes removed, loaded wording replaced, guilt statement replaced, a source that could not be read. |
 
 The agent never labels anyone a suspect or thief, even when the question does, and never states guilt or
 innocence. A question about guilt gets a fixed reply that this is for the officer and the court.
 
-## 11. Evidence integrity
+## 11. Demo snapshots (`/snapshots`)
+
+A snapshot is a saved, fully analysed case (all rows, the original files and the agents' outputs, each with
+its SHA-256) in `snapshots/<name>/` on the backend machine. Loading one creates a **new case** instantly, with
+new ids and **no Gemini call**. Every original is checked against the snapshot's hashes before import and
+re-hashed after copying.
+
+- `GET /snapshots`: the saved snapshots, shaped like cases-list rows: `name`, `title`, `incident_date`,
+  `timezone`, `created_at` (when saved), `file_count`, `finding_count`, `pipeline_status`, `has_report`,
+  `ask_count`, `size_bytes`. `is_default: true` marks the demo snapshot (`DEMO_SNAPSHOT`, normally
+  `market-road-demo`). `loaded_case_ids` are cases already loaded from it. A broken folder is listed with
+  `ok: false` and `error`.
+- `POST /snapshots/load` with `{"name": "market-road-demo", "reset": false}` (both optional; an empty body loads
+  the demo snapshot) returns **201** `{case, snapshot, source_case_id, removed_case_ids, integrity}`. `case` is
+  a normal `CaseOut`: refresh the cases list and highlight it. `reset: true` first deletes the cases loaded
+  earlier from the same snapshot (never any other case): use it for "reset demo".
+- The loaded case keeps everything: findings, officer decisions (with who/when), the report, the Ask history and
+  the audit log (plus a `snapshot_import` entry). Its `created_at` is the load time, so it is at the top of the list.
+- Errors: 404 `not_found` (no such snapshot), 422 (invalid name), 409 `snapshot_invalid` (a hash mismatch;
+  `details` lists the files; nothing imported).
+
+Saving a snapshot is a backend command, not an endpoint: `python scripts/snapshot.py export <case_id> <name>`.
+
+## 12. Evidence integrity
 
 - `sha256_hash` on every file is the SHA-256 computed at upload. Show it shortened, copyable in full.
 - `POST /cases/{case_id}/verify-integrity` re-hashes every stored original. Each file gets a `status`:
@@ -315,7 +356,7 @@ innocence. A question about guilt gets a fixed reply that this is for the office
   - `missing`: the stored file is gone
 - `all_ok` summarises the whole case.
 
-## 12. Regenerating this contract (backend developer)
+## 13. Regenerating this contract (backend developer)
 
 From `backend/` with the venv active:
 ```

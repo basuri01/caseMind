@@ -208,6 +208,30 @@
     "description": "Questions and answers, oldest first"
   },
   {
+    "file": "snapshots_list.json",
+    "method": "get",
+    "path": "/snapshots",
+    "url": "/snapshots",
+    "status": 200,
+    "description": "Saved snapshots, shaped like rows of the cases list"
+  },
+  {
+    "file": "snapshot_load.json",
+    "method": "post",
+    "path": "/snapshots/load",
+    "url": "/snapshots/load",
+    "status": 201,
+    "description": "Load a snapshot as a new case (no Gemini call); integrity re-checked"
+  },
+  {
+    "file": "error_404_snapshot.json",
+    "method": "post",
+    "path": "/snapshots/load",
+    "url": "/snapshots/load",
+    "status": 404,
+    "description": "Error: unknown snapshot"
+  },
+  {
     "file": "verify_integrity.json",
     "method": "post",
     "path": "/cases/{case_id}/verify-integrity",
@@ -235,7 +259,7 @@
     "file": "files_upload.json",
     "method": "post",
     "path": "/cases/{case_id}/files",
-    "url": "/cases/000000000000000000000000000000fa/files",
+    "url": "/cases/0000000000000000000000000000056e/files",
     "status": 201,
     "description": "Upload files (multipart, field 'files')"
   },
@@ -243,7 +267,7 @@
     "file": "clock_offset.json",
     "method": "patch",
     "path": "/cases/{case_id}/files/{file_id}/clock-offset",
-    "url": "/cases/000000000000000000000000000000fa/files/000000000000000000000000000000fc/clock-offset",
+    "url": "/cases/0000000000000000000000000000056e/files/00000000000000000000000000000570/clock-offset",
     "status": 200,
     "description": "Set a file's clock offset"
   },
@@ -251,7 +275,7 @@
     "file": "pipeline_status_running.json",
     "method": "get",
     "path": "/cases/{case_id}/pipeline/status",
-    "url": "/cases/000000000000000000000000000000fa/pipeline/status",
+    "url": "/cases/0000000000000000000000000000056e/pipeline/status",
     "status": 200,
     "description": "Pipeline status while running, with a rate-limited file"
   },
@@ -259,7 +283,7 @@
     "file": "error_409_pipeline_running.json",
     "method": "post",
     "path": "/cases/{case_id}/pipeline/run",
-    "url": "/cases/000000000000000000000000000000fa/pipeline/run",
+    "url": "/cases/0000000000000000000000000000056e/pipeline/run",
     "status": 409,
     "description": "Error: a run is already in progress"
   },
@@ -267,7 +291,7 @@
     "file": "error_409_not_ready.json",
     "method": "post",
     "path": "/cases/{case_id}/ask",
-    "url": "/cases/000000000000000000000000000000fa/ask",
+    "url": "/cases/0000000000000000000000000000056e/ask",
     "status": 409,
     "description": "Error: the case has not been analysed yet"
   },
@@ -275,7 +299,7 @@
     "file": "pipeline_run.json",
     "method": "post",
     "path": "/cases/{case_id}/pipeline/run",
-    "url": "/cases/000000000000000000000000000000fa/pipeline/run?force=false",
+    "url": "/cases/0000000000000000000000000000056e/pipeline/run?force=false",
     "status": 202,
     "description": "Start a run (202; then poll status)"
   },
@@ -291,7 +315,7 @@
     "file": "error_409_duplicate.json",
     "method": "post",
     "path": "/cases/{case_id}/files",
-    "url": "/cases/000000000000000000000000000000fa/files",
+    "url": "/cases/0000000000000000000000000000056e/files",
     "status": 409,
     "description": "Error: same content already uploaded"
   },
@@ -299,7 +323,7 @@
     "file": "error_415.json",
     "method": "post",
     "path": "/cases/{case_id}/files",
-    "url": "/cases/000000000000000000000000000000fa/files",
+    "url": "/cases/0000000000000000000000000000056e/files",
     "status": 415,
     "description": "Error: unsupported file type"
   },
@@ -307,7 +331,7 @@
     "file": "error_413.json",
     "method": "post",
     "path": "/cases/{case_id}/files",
-    "url": "/cases/000000000000000000000000000000fa/files",
+    "url": "/cases/0000000000000000000000000000056e/files",
     "status": 413,
     "description": "Error: file too large (MAX_UPLOAD_MB)"
   },
@@ -318,6 +342,22 @@
     "url": "/cases",
     "status": 422,
     "description": "Error: invalid request body"
+  },
+  {
+    "file": "error_400_empty_file.json",
+    "method": "post",
+    "path": "/cases/{case_id}/files",
+    "url": "/cases/0000000000000000000000000000056e/files",
+    "status": 400,
+    "description": "Error: an empty (0-byte) file"
+  },
+  {
+    "file": "error_410_file_missing.json",
+    "method": "get",
+    "path": "/cases/{case_id}/files/{file_id}/content",
+    "url": "/cases/0000000000000000000000000000056e/files/0000000000000000000000000000056f/content",
+    "status": 410,
+    "description": "Error: the stored original is missing"
   },
   {
     "file": "error_400_wrong_file_type.json",

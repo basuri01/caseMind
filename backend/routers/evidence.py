@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from audit import log_event
 from config import settings
 from db import get_db, utcnow
-from errors import api_error
+from errors import ErrorResponse, api_error
 from models import EvidenceFile, new_id
 from routers.cases import get_case_or_404
 from schemas import ClockOffsetUpdate, EvidenceFileOut, IntegrityItem, IntegrityReport
@@ -57,6 +57,12 @@ def upload_files(case_id: str, files: list[UploadFile] = File(...), db: Session 
         except ValueError as e:
             raise api_error(413, "file_too_large", f"{name}: {e}",
                             {"filename": name, "max_upload_mb": settings.max_upload_mb}) from e
+        if stored.size == 0:
+            from storage import make_writable
+
+            make_writable(stored.path)
+            stored.path.unlink(missing_ok=True)
+            raise api_error(400, "empty_file", f"{name} is empty (0 bytes); nothing was stored.", {"filename": name})
 
         dup = db.scalar(
             select(EvidenceFile).where(EvidenceFile.case_id == case_id, EvidenceFile.sha256_hash == stored.sha256)
@@ -93,13 +99,22 @@ def get_file(case_id: str, file_id: str, db: Session = Depends(get_db)):
 
 @router.get("/cases/{case_id}/files/{file_id}/content", response_class=FileResponse,
             responses={200: {"description": "The original file bytes", "content": {"application/octet-stream": {}}},
-                       206: {"description": "Partial content (HTTP Range request)"}})
+                       206: {"description": "Partial content (HTTP Range request)"},
+                       410: {"description": "The original is missing from evidence storage (code file_missing)",
+                             "model": ErrorResponse}})
 def view_file_content(case_id: str, file_id: str, request: Request, download: bool = False,
                       db: Session = Depends(get_db)):
     """Stream the original evidence file, unchanged. Supports HTTP Range (206 Partial Content), so audio/video
     players can seek. download=true sends Content-Disposition: attachment. A view is audited once per opening
     (requests without Range or starting at byte 0), not for every seek."""
     ef = get_file_or_404(db, case_id, file_id)
+    from pathlib import Path
+
+    if not Path(ef.storage_path).is_file():
+        log_event(db, "file_missing", case_id=case_id, target_type="file", target_id=file_id,
+                  details={"filename": ef.filename}, actor="system")
+        raise api_error(410, "file_missing", f"The original of {ef.filename} is missing from evidence storage.",
+                        {"filename": ef.filename, "sha256": ef.sha256_hash})
     rng = request.headers.get("range", "")
     if not rng or rng.replace(" ", "").startswith("bytes=0-"):
         log_event(db, "view", case_id=case_id, target_type="file", target_id=file_id,

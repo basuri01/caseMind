@@ -15,6 +15,7 @@ SDK facts used here were checked against google-genai 3.11.1 source:
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import logging
@@ -40,6 +41,9 @@ MOCK_DIR = BACKEND_DIR / "mock_responses"
 # Agents that use GEMINI_MODEL_HEAVY (falls back to GEMINI_MODEL). Everything else uses GEMINI_MODEL.
 HEAVY_AGENTS = frozenset({"audio", "video", "correlation", "report"})
 
+# Hard limit per API call = GEMINI_HTTP_TIMEOUT + this margin (seconds); see GeminiClient._with_deadline.
+DEADLINE_MARGIN = 10.0
+
 # status callback: (status, message) where status in {"rate_limited", "retrying", "uploading", "waiting_file"}
 StatusCallback = Callable[[str, str], None]
 
@@ -50,7 +54,8 @@ class GeminiError(Exception):
     def __init__(self, message: str, kind: str = "api", *, code: int | None = None):
         super().__init__(message)
         self.message = message
-        self.kind = kind  # config | rate_limit | api | invalid_output | file | mock
+        # config | rate_limit | unavailable (5xx / network errors persisted) | api | invalid_output | file | mock
+        self.kind = kind
         self.code = code
 
 
@@ -135,6 +140,20 @@ class GeminiClient:
             from usage import record_request as usage_recorder
         self._record_usage = usage_recorder
         self._lock = threading.Lock()
+        # Per-run copies (for_run) stop calling the API once it was unreachable or out of quota after all
+        # retries, so a run with no internet fails in seconds instead of retrying every file for minutes.
+        self._breaker_enabled = False
+        self._breaker: str | None = None
+
+    def for_run(self) -> GeminiClient:
+        """A copy for one pipeline run (shares the SDK client and upload cache) with the breaker enabled."""
+        c = copy.copy(self)
+        c._breaker_enabled, c._breaker = True, None
+        return c
+
+    @property
+    def breaker(self) -> str | None:
+        return self._breaker
 
     # ---------------- public API ----------------
     @property
@@ -178,8 +197,10 @@ class GeminiClient:
         prompt_version: str = "v1",
         force: bool = False,
         tier: str | None = None,
+        max_retries: int | None = None,
     ) -> T:
-        """force=True skips the cache read (the fresh result is still written to the cache)."""
+        """force=True skips the cache read (the fresh result is still written to the cache).
+        max_retries overrides GEMINI_MAX_RETRIES (calls an officer waits on use fewer)."""
         if self.mock:
             return self._mock_response(agent, schema, mock_key)
         self._require_config()
@@ -202,10 +223,18 @@ class GeminiClient:
             log.info("Gemini cache %s agent=%s model=%s key=%s",
                      "BYPASS (force)" if force else "MISS", agent, model, key[:12])
 
-        result = self._generate_uncached(
-            agent=agent, model=model, schema=schema, prompt=prompt,
-            system_instruction=system_instruction, files=files, on_status=on_status,
-        )
+        if self._breaker:
+            raise GeminiError(f"{agent}: not attempted: {self._breaker}", kind="unavailable")
+        try:
+            result = self._generate_uncached(
+                agent=agent, model=model, schema=schema, prompt=prompt,
+                system_instruction=system_instruction, files=files, on_status=on_status, max_retries=max_retries,
+            )
+        except GeminiError as e:
+            if self._breaker_enabled and e.kind in ("unavailable", "rate_limit"):
+                self._breaker = (f"Gemini was unreachable or out of quota earlier in this run ({e.message[:200]}). "
+                                 "Check the internet connection or quota, then run the analysis again.")
+            raise
         if cache_path is not None:
             cache_path.parent.mkdir(parents=True, exist_ok=True)
             tmp = cache_path.with_suffix(".tmp")
@@ -218,8 +247,9 @@ class GeminiClient:
             tmp.replace(cache_path)
         return result
 
-    def _generate_uncached(self, *, agent, model, schema, prompt, system_instruction, files, on_status):
-        parts = self._build_file_parts(files, on_status)
+    def _generate_uncached(self, *, agent, model, schema, prompt, system_instruction, files, on_status,
+                           max_retries=None):
+        parts = self._build_file_parts(files, on_status, max_retries)
         feedback = ""
         last_error: str = ""
         for attempt in range(1, self.cfg.gemini_validation_retries + 1):
@@ -230,6 +260,7 @@ class GeminiClient:
                 on_status=on_status,
                 agent=agent,
                 model=model,
+                max_retries=max_retries,
             )
             try:
                 return schema.model_validate_json(strip_json_fences(text))
@@ -262,12 +293,18 @@ class GeminiClient:
     def _client(self):
         if self._sdk is None:
             from google import genai
+            from google.genai import types
 
-            self._sdk = genai.Client(api_key=self.cfg.gemini_api_key)
+            # The SDK sets no HTTP timeout by default; a stalled connection would hang the run forever.
+            self._sdk = genai.Client(api_key=self.cfg.gemini_api_key,
+                                     http_options=types.HttpOptions(timeout=self.cfg.gemini_http_timeout * 1000))
         return self._sdk
 
-    def _call_with_backoff(self, *, contents, schema, system_instruction, on_status, agent, model) -> str:
+    def _call_with_backoff(self, *, contents, schema, system_instruction, on_status, agent, model,
+                           max_retries=None) -> str:
         from google.genai import types
+
+        max_retries = self.cfg.gemini_max_retries if max_retries is None else max_retries
 
         config = types.GenerateContentConfig(
             system_instruction=system_instruction,
@@ -278,7 +315,8 @@ class GeminiClient:
         while True:
             try:
                 try:
-                    resp = self._client().models.generate_content(model=model, contents=contents, config=config)
+                    resp = self._with_deadline(lambda: self._client().models.generate_content(
+                        model=model, contents=contents, config=config))
                 except Exception as e:
                     self._record_usage(model, "rate_limited" if is_rate_limit(e) else "error")
                     raise
@@ -299,25 +337,50 @@ class GeminiClient:
                 if not (rate_limited or transient):
                     raise GeminiError(_describe_api_error(agent, e), code=getattr(e, "code", None)) from e
                 retries += 1
-                if retries > self.cfg.gemini_max_retries:
-                    kind = "rate_limit" if rate_limited else "api"
+                if retries > max_retries:
+                    what = ("rate limit" if rate_limited else
+                            "network error" if _is_network_error(e) else "temporary API error")
                     raise GeminiError(
-                        f"{agent}: {'rate limit' if rate_limited else 'temporary API error'} persisted after "
-                        f"{self.cfg.gemini_max_retries} retries. {_describe_api_error(agent, e)}",
-                        kind=kind,
+                        f"{agent}: {what} persisted after {max_retries} retries. {_describe_api_error(agent, e)}",
+                        kind="rate_limit" if rate_limited else "unavailable",
                         code=getattr(e, "code", None),
                     ) from e
                 delay = self.backoff_delay(retries, parse_retry_delay(e))
                 msg = (
-                    f"rate limited, retrying in {delay:.0f}s (attempt {retries}/{self.cfg.gemini_max_retries})"
+                    f"rate limited, retrying in {delay:.0f}s (attempt {retries}/{max_retries})"
                     if rate_limited
                     else f"temporary API error ({_short_cause(e)}), retrying in {delay:.0f}s "
-                    f"(attempt {retries}/{self.cfg.gemini_max_retries})"
+                    f"(attempt {retries}/{max_retries})"
                 )
                 log.warning("%s: %s | cause: %s", agent, msg, _describe_api_error(agent, e)[:500])
                 if on_status:
                     on_status("rate_limited" if rate_limited else "retrying", msg)
                 self._sleep(delay)
+
+    def _with_deadline(self, fn: Callable[[], Any]) -> Any:
+        """Run one API call with a hard wall-clock limit (GEMINI_HTTP_TIMEOUT + 10 s). The HTTP timeout alone
+        applies per network operation, so a trickling or half-dead connection could outlive it (seen in a real
+        run: about 10 minutes until the server reset the connection). On expiry raise TimeoutError, which is
+        retried like any network error; the abandoned call finishes or fails on its own daemon thread."""
+        if not self.cfg.gemini_http_timeout or self.cfg.gemini_http_timeout <= 0:
+            return fn()
+        limit = self.cfg.gemini_http_timeout + DEADLINE_MARGIN
+        box: dict[str, Any] = {}
+
+        def target():
+            try:
+                box["result"] = fn()
+            except BaseException as e:  # noqa: BLE001 - re-raised in the caller's thread
+                box["error"] = e
+
+        th = threading.Thread(target=target, daemon=True, name="gemini-call")
+        th.start()
+        th.join(limit)
+        if th.is_alive():
+            raise TimeoutError(f"no response from Gemini within {limit:.0f}s")
+        if "error" in box:
+            raise box["error"]
+        return box["result"]
 
     def backoff_delay(self, retry_number: int, server_delay: float | None) -> float:
         exp = min(self.cfg.gemini_backoff_base ** retry_number, self.cfg.gemini_backoff_max)
@@ -327,7 +390,8 @@ class GeminiClient:
             return max(server_delay, 0) + jitter
         return exp + jitter
 
-    def _build_file_parts(self, files: Sequence[FileInput], on_status: StatusCallback | None) -> list[Any]:
+    def _build_file_parts(self, files: Sequence[FileInput], on_status: StatusCallback | None,
+                          max_retries: int | None = None) -> list[Any]:
         from google.genai import types
 
         parts: list[Any] = []
@@ -337,7 +401,7 @@ class GeminiClient:
             if size <= inline_max and not f.mime_type.startswith(("audio/", "video/")):
                 parts.append(types.Part.from_bytes(data=f.path.read_bytes(), mime_type=f.mime_type))
             else:
-                parts.append(self._media_part(self.upload_file(f, on_status), f))
+                parts.append(self._media_part(self.upload_file(f, on_status, max_retries), f))
         return parts
 
     @staticmethod
@@ -354,7 +418,29 @@ class GeminiClient:
                               if f.media_resolution else None),
         )
 
-    def upload_file(self, f: FileInput, on_status: StatusCallback | None = None):
+    def _with_retries(self, what: str, fn: Callable[[], Any], on_status: StatusCallback | None,
+                      max_retries: int | None) -> Any:
+        """Files API calls: retry 5xx / 429 / network errors with backoff; others fail at once."""
+        max_retries = self.cfg.gemini_max_retries if max_retries is None else max_retries
+        retries = 0
+        while True:
+            try:
+                return fn()
+            except Exception as e:
+                if not (is_rate_limit(e) or is_transient(e) or _is_network_error(e)):
+                    raise GeminiError(f"{what} failed: {_describe_api_error('upload', e)}", kind="file") from e
+                retries += 1
+                if retries > max_retries:
+                    raise GeminiError(f"{what} failed after {max_retries} retries: {_describe_api_error('upload', e)}",
+                                      kind="rate_limit" if is_rate_limit(e) else "unavailable") from e
+                delay = self.backoff_delay(retries, parse_retry_delay(e))
+                msg = f"{what}: {_short_cause(e)}, retrying in {delay:.0f}s (attempt {retries}/{max_retries})"
+                log.warning(msg)
+                if on_status:
+                    on_status("rate_limited" if is_rate_limit(e) else "retrying", msg)
+                self._sleep(delay)
+
+    def upload_file(self, f: FileInput, on_status: StatusCallback | None = None, max_retries: int | None = None):
         """Upload via the Files API and wait until ACTIVE. Reuses uploads of the same content in-process."""
         from google.genai import types
 
@@ -366,14 +452,12 @@ class GeminiClient:
         if on_status:
             on_status("uploading", f"Uploading {f.display_name or f.path.name} to Gemini")
         client = self._client()
-        try:
-            uploaded = client.files.upload(
+        uploaded = self._with_retries(
+            f"Upload of {f.path.name} to Gemini",
+            lambda: client.files.upload(
                 file=str(f.path),
                 config=types.UploadFileConfig(mime_type=f.mime_type, display_name=f.display_name or f.path.name),
-            )
-        except Exception as e:
-            raise GeminiError(f"Upload of {f.path.name} to Gemini failed: {_describe_api_error('upload', e)}",
-                              kind="file") from e
+            ), on_status, max_retries)
         deadline = time.monotonic() + self.cfg.gemini_file_timeout
         while _state_name(uploaded) == "PROCESSING":
             if time.monotonic() > deadline:
@@ -383,7 +467,9 @@ class GeminiClient:
             if on_status:
                 on_status("waiting_file", f"Gemini is processing {f.path.name}")
             self._sleep(3)
-            uploaded = client.files.get(name=uploaded.name)
+            name = uploaded.name
+            uploaded = self._with_retries(f"Checking {f.path.name} on Gemini", lambda: client.files.get(name=name),
+                                          on_status, max_retries)
         if _state_name(uploaded) != "ACTIVE":
             raise GeminiError(f"Gemini could not process {f.path.name} (state {_state_name(uploaded)}).", kind="file")
         with self._lock:
@@ -466,8 +552,12 @@ def _short_cause(e: Exception) -> str:
 
 
 def _is_network_error(e: Exception) -> bool:
+    """httpx / requests / socket errors: timeouts, refused or dropped connections, DNS failures, proxy errors."""
+    if isinstance(e, (TimeoutError, ConnectionError)):
+        return True
     name = type(e).__name__.lower()
-    return any(k in name for k in ("timeout", "connecterror", "connectionerror", "remoteprotocol", "readerror"))
+    return any(k in name for k in ("timeout", "connecterror", "connectionerror", "remoteprotocol", "readerror",
+                                   "writeerror", "networkerror", "proxyerror"))
 
 
 def _describe_api_error(agent: str, e: Exception) -> str:

@@ -3,6 +3,20 @@
 Every change to an endpoint, field or enum is listed here, newest first.
 **Breaking** marks changes that need frontend changes.
 
+## 2026-12-20: Google ADK orchestrator (API version 0.8.0)
+
+No breaking changes. One field was added and one field now has a fixed set of values.
+
+- `GET /system/status`:
+  - `orchestrator` is now typed as the enum `"python" | "adk"` (it was a free string with the same values). It is
+    the orchestrator that actually runs. If `ORCHESTRATOR=adk` but Google ADK cannot be loaded, it is `python`.
+  - **New field** `orchestrator_detail` (string): one line saying what the active orchestrator is, or why `adk`
+    fell back to `python`. Safe to show as-is (for example in a footer or a "system" panel).
+- Pipeline results, statuses, messages and every other endpoint are unchanged. Both orchestrators give
+  identical findings, citations and statuses.
+- The `pipeline_complete` audit entry's `details` now includes `"orchestrator"` (`python` or `adk`). `details`
+  was always a free-form object.
+
 ## 2026-12-20: Demo snapshots, Ask conflicts, error handling (API version 0.7.0)
 
 No breaking changes: every field and endpoint from 0.6.0 is unchanged, and all new fields are additions.

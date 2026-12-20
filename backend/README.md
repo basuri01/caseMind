@@ -116,6 +116,59 @@ new case at once, with no Gemini call; every file's hash is checked. See `docs\D
 .venv\Scripts\python scripts\demo_reset.py      # load the demo snapshot, removing earlier demo copies
 ```
 
+## Orchestrator: plain Python or Google ADK
+
+`ORCHESTRATOR` in `backend\.env` chooses which code runs the pipeline stages. Both run the same steps in the
+same order (extract each file → entities → timeline → correlation → verification) and give the same results.
+
+| `ORCHESTRATOR=` | What runs the stages |
+|---|---|
+| `python` (default) | `agents\orchestrator.py`: a thread pool extracts the files, then the other stages are called one after another. |
+| `adk` | `agents\adk_orchestrator.py`: the same stage functions, run by Google's Agent Development Kit (`google-adk` 2.17.1). |
+
+`GET /system/status` shows the active one in `orchestrator` and `orchestrator_detail`. ADK is imported only
+when `ORCHESTRATOR=adk`. If it can't be imported, CaseMind uses `python` and `orchestrator_detail` says why.
+
+**What ADK does in CaseMind**
+- Each stage is a custom ADK agent (a `BaseAgent` subclass) that calls the existing stage function unchanged.
+- The agents are nodes of an ADK `Workflow` graph: the extract agents fan out in parallel, at most
+  `GEMINI_CONCURRENCY` at a time. A join node waits for every file, then entities, timeline, correlation and
+  verification run in order.
+- An ADK `Runner` with an in-memory session runs the graph. The audit log records which orchestrator ran each
+  pipeline (`pipeline_complete` entry).
+
+**What ADK does not do in CaseMind**
+- It makes no Gemini calls and decides nothing. There are no LLM agents and no tools, and the model does not
+  choose the routing: the graph is fixed in code.
+- The AI work is done by our own agent modules (document, image, audio, video, entity, correlation,
+  verification, plus report and ask, which run outside the pipeline). They call Gemini through
+  `gemini_client.py` in both modes, which handles the prompts, JSON schemas, cache, retries, rate-limit status
+  and usage counting.
+- Status rows, error messages and carrying officer decisions over are done by the stage functions, so they
+  are the same in both modes.
+- Report and Ask are single requests from their own endpoints, not part of the ADK graph.
+- We use ADK's `Workflow` graph because ADK 2.x marks `SequentialAgent` and `ParallelAgent` as deprecated in
+  favour of it. It is just as deterministic.
+
+**Accurate pitch wording:** "Google's Agent Development Kit orchestrates CaseMind's analysis pipeline: each
+stage is an ADK agent in a deterministic ADK workflow graph, and the specialised Gemini agents do the analysis."
+Avoid saying that ADK decides which agent runs, or that ADK agents talk to Gemini: neither is true.
+
+**How it is checked.** `tests\test_adk_orchestrator.py` runs the full sample case in mock mode under both
+orchestrators and requires the following to be identical:
+- findings, citations and verification statuses
+- entities and relations
+- stage and file messages
+- the Gemini calls made
+- cache and force re-runs, officer decisions carried over, and "rate limited, retrying" statuses
+
+It also checks that ADK runs no model agents, opens no network connection, honours `GEMINI_CONCURRENCY`, and is
+not imported in python mode. `tests\test_error_paths.py` runs every error path under both orchestrators.
+
+**One known difference.** If a stage function itself crashes, which its own error handling should prevent, the
+run is ended and the unfinished rows are marked "Pipeline crashed: ..." in both modes. The thread pool still
+finishes a file a worker had already started; the ADK workflow stops at once.
+
 ## Where things are
 
 | Path | What |

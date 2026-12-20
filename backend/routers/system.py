@@ -5,6 +5,7 @@ from typing import Literal
 from fastapi import APIRouter
 from pydantic import BaseModel
 
+from agents.orchestrator import orchestrator_mode
 from config import settings
 from errors import api_error
 from gemini_client import GeminiError, get_client
@@ -19,6 +20,7 @@ def status():
     cache_dir = settings.cache_dir
     entries = sum(1 for _ in cache_dir.rglob("*.json")) if cache_dir.exists() else 0
     day = quota_day()
+    mode, detail = orchestrator_mode()
     return SystemStatus(
         mock_gemini=settings.mock_gemini,
         gemini_model=settings.gemini_model or None,
@@ -26,7 +28,8 @@ def status():
         gemini_api_key_configured=bool(settings.gemini_api_key),
         gemini_cache_enabled=settings.gemini_cache,
         gemini_cache_entries=entries,
-        orchestrator=settings.orchestrator,
+        orchestrator=mode,
+        orchestrator_detail=detail,
         gemini_concurrency=settings.gemini_concurrency,
         quota_day=day,
         usage_today=[ModelUsage(**u) for u in usage_for_day(day)],

@@ -6,15 +6,22 @@ Files are processed with at most GEMINI_CONCURRENCY at a time. One file failing 
 every failure is stored on the file and the stage with a readable message.
 Re-runs reuse the Gemini disk cache unless force=True. Officer decisions on findings that come back
 unchanged (same type, text and location) are carried over.
+
+Two interchangeable ways to sequence the stages (ORCHESTRATOR in .env): "python" (default; a thread pool for the
+files, then plain calls) and "adk" (agents/adk_orchestrator.py: the same stage functions as custom agents in a
+Google ADK Workflow graph). Everything else (stage rows, status callbacks, the run's Gemini breaker, the crash
+guard, the final audit entry) is shared here, so both produce the same results.
 """
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from typing import Callable
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
@@ -81,22 +88,59 @@ def start_run(db: Session, case_id: str, *, force: bool = False) -> RunRequest:
         raise
 
 
+ORCHESTRATORS = ("python", "adk")
+
+
+def orchestrator_mode() -> tuple[str, str]:
+    """(active orchestrator, one-line description). ADK is imported only when ORCHESTRATOR=adk; if it cannot be
+    imported (or the value is unknown) the plain Python orchestrator runs and the description says why."""
+    wanted = settings.orchestrator
+    if wanted == "adk":
+        try:
+            adk_orchestrator = importlib.import_module("agents.adk_orchestrator")
+        except ImportError as e:
+            return "python", (f"ORCHESTRATOR=adk, but google-adk could not be imported ({e}); "
+                              "using the plain Python orchestrator")
+        return "adk", adk_orchestrator.describe()
+    if wanted != "python":
+        return "python", f"Unknown ORCHESTRATOR={wanted!r} (use python or adk); using the plain Python orchestrator"
+    return "python", "Plain Python: a thread pool extracts the files, then the stages run in order"
+
+
+def post_stage_steps(req: RunRequest, client: GeminiClient) -> list[tuple[str, Callable[[], None]]]:
+    """The stages after extraction, in order, as (name, step). Both orchestrators run exactly these."""
+    steps = [("entities", lambda: _run_entities(req, client)),
+             ("timeline", lambda: _run_timeline(req)),
+             ("correlation", lambda: _run_correlation(req, client)),
+             ("verification", lambda: _run_verification(req, client))]
+    assert tuple(n for n, _ in steps) == POST_STAGES
+    return steps
+
+
+def _run_stages_python(req: RunRequest, client: GeminiClient, file_ids: list[str]) -> None:
+    workers = max(1, settings.gemini_concurrency)
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="extract") as pool:
+        list(pool.map(lambda fid: _process_file(req, fid, client), file_ids))
+    for _, step in post_stage_steps(req, client):
+        step()
+
+
 def execute(req: RunRequest, client: GeminiClient | None = None) -> None:
     """Run all stages. Never raises: errors are recorded on stages/files."""
     client = client or get_client()
     if hasattr(client, "for_run"):  # stop calling Gemini for the rest of the run once it is unreachable
         client = client.for_run()
+    mode, detail = orchestrator_mode()
+    if mode != settings.orchestrator:
+        log.warning(detail)
     try:
         with SessionLocal() as db:
             file_ids = [s.file_id for s in db.scalars(select(PipelineStage).where(
                 PipelineStage.run_id == req.run_id, PipelineStage.stage == "extract"))]
-        workers = max(1, settings.gemini_concurrency)
-        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="extract") as pool:
-            list(pool.map(lambda fid: _process_file(req, fid, client), file_ids))
-        _run_entities(req, client)
-        _run_timeline(req)
-        _run_correlation(req, client)
-        _run_verification(req, client)
+        if mode == "adk":
+            importlib.import_module("agents.adk_orchestrator").run_stages(req, client, file_ids)
+        else:
+            _run_stages_python(req, client, file_ids)
     except Exception as e:  # pragma: no cover - last-resort guard
         log.exception("Pipeline run %s crashed", req.run_id)
         with SessionLocal() as db:
@@ -107,7 +151,7 @@ def execute(req: RunRequest, client: GeminiClient | None = None) -> None:
             stages = db.scalars(select(PipelineStage).where(PipelineStage.run_id == req.run_id)).all()
             summary = {s: sum(1 for x in stages if x.status == s) for s in ("done", "failed", "skipped")}
             log_event(db, "pipeline_complete", case_id=req.case_id, target_type="case", target_id=req.case_id,
-                      details={"run_id": req.run_id, **summary}, actor="system")
+                      details={"run_id": req.run_id, "orchestrator": mode, **summary}, actor="system")
         with _running_lock:
             _running.discard(req.case_id)
 

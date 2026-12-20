@@ -31,7 +31,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title="CaseMind AI",
     description="Investigative assistance only. Findings require officer verification.",
-    version="0.7.0",
+    version="0.8.0",
     lifespan=lifespan,
 )
 

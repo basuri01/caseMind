@@ -22,6 +22,21 @@ SAMPLE = Path(__file__).resolve().parents[2] / "sample_case"
 DOCS = ["fir.pdf", "witness_1_statement_en.txt", "witness_2_shopkeeper_hi.txt", "inspection_report.txt"]
 
 
+@pytest.fixture(autouse=True, params=["python", "adk"])
+def orchestrator_mode(request, monkeypatch):
+    """Phase 8: every error path here runs under both orchestrators; each pipeline run must be the chosen one."""
+    from config import settings
+    from models import AuditLog
+
+    monkeypatch.setattr(settings, "orchestrator", request.param)
+    with SessionLocal() as db:
+        last = db.scalar(select(AuditLog.id).order_by(AuditLog.id.desc()).limit(1)) or 0
+    yield request.param
+    with SessionLocal() as db:
+        runs = db.scalars(select(AuditLog).where(AuditLog.id > last, AuditLog.action == "pipeline_complete")).all()
+    assert all(a.details.get("orchestrator") == request.param for a in runs)
+
+
 def _case(client, names=DOCS, extra=()):
     cid = client.post("/cases", json={"title": "Errors", "incident_date": "2026-12-10"}).json()["id"]
     files = [("files", (n, (SAMPLE / n).read_bytes(), "application/octet-stream")) for n in names]

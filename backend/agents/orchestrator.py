@@ -25,7 +25,8 @@ from config import settings
 from db import SessionLocal, utcnow
 from gemini_client import GeminiClient, GeminiError, get_client
 from models import Case, Entity, EntityLink, EvidenceFile, Finding, FindingCitation, PipelineStage, new_id
-from storage import processed_path
+from storage import check_integrity, processed_path
+from textsource import UnreadableFile
 
 log = logging.getLogger("casemind.orchestrator")
 
@@ -83,6 +84,8 @@ def start_run(db: Session, case_id: str, *, force: bool = False) -> RunRequest:
 def execute(req: RunRequest, client: GeminiClient | None = None) -> None:
     """Run all stages. Never raises: errors are recorded on stages/files."""
     client = client or get_client()
+    if hasattr(client, "for_run"):  # stop calling Gemini for the rest of the run once it is unreachable
+        client = client.for_run()
     try:
         with SessionLocal() as db:
             file_ids = [s.file_id for s in db.scalars(select(PipelineStage).where(
@@ -97,9 +100,7 @@ def execute(req: RunRequest, client: GeminiClient | None = None) -> None:
     except Exception as e:  # pragma: no cover - last-resort guard
         log.exception("Pipeline run %s crashed", req.run_id)
         with SessionLocal() as db:
-            for st in db.scalars(select(PipelineStage).where(PipelineStage.run_id == req.run_id,
-                                                             PipelineStage.status.in_(("pending", "running")))):
-                st.status, st.error, st.finished_at = "failed", f"Pipeline crashed: {type(e).__name__}: {e}", utcnow()
+            _fail_open_rows(db, req.case_id, req.run_id, f"Pipeline crashed: {type(e).__name__}: {e}")
             db.commit()
     finally:
         with SessionLocal() as db:
@@ -109,6 +110,45 @@ def execute(req: RunRequest, client: GeminiClient | None = None) -> None:
                       details={"run_id": req.run_id, **summary}, actor="system")
         with _running_lock:
             _running.discard(req.case_id)
+
+
+OPEN_STAGE = ("pending", "running", "rate_limited")
+OPEN_FILE = ("queued", "processing", "rate_limited")
+INTERRUPTED = "Interrupted: the server stopped during this run. Run the analysis again."
+
+
+def _fail_open_rows(db: Session, case_id: str, run_id: str | None, message: str) -> int:
+    """Mark a run's unfinished stages, and the case's files still waiting in it, as failed. Caller commits."""
+    q = select(PipelineStage).where(PipelineStage.case_id == case_id, PipelineStage.status.in_(OPEN_STAGE))
+    if run_id:
+        q = q.where(PipelineStage.run_id == run_id)
+    n = 0
+    for st in db.scalars(q):
+        st.status, st.error, st.finished_at = "failed", message, utcnow()
+        n += 1
+    for f in db.scalars(select(EvidenceFile).where(EvidenceFile.case_id == case_id,
+                                                   EvidenceFile.processing_status.in_(OPEN_FILE))):
+        f.processing_status, f.error_message, f.status_message = "failed", message, None
+    return n
+
+
+def recover_interrupted_runs() -> int:
+    """At startup: no run can be in progress, so stage rows still open belong to a run the server never finished
+    (stopped or crashed). Mark them failed with a clear message so no case shows 'running' forever."""
+    with SessionLocal() as db:
+        case_ids = set(db.scalars(select(PipelineStage.case_id).where(PipelineStage.status.in_(OPEN_STAGE))))
+        case_ids |= set(db.scalars(select(EvidenceFile.case_id).where(EvidenceFile.processing_status.in_(OPEN_FILE))))
+        n = 0
+        for cid in case_ids:
+            if is_running(cid):
+                continue
+            n += _fail_open_rows(db, cid, None, INTERRUPTED)
+            log_event(db, "pipeline_interrupted", case_id=cid, target_type="case", target_id=cid,
+                      details={"message": INTERRUPTED}, actor="system", commit=False)
+        db.commit()
+    if case_ids:
+        log.warning("Marked interrupted pipeline runs as failed for %d case(s)", len(case_ids))
+    return len(case_ids)
 
 
 # ---------------- stage helpers ----------------
@@ -172,6 +212,16 @@ def _process_file(req: RunRequest, file_id: str, client: GeminiClient) -> None:
         f.processing_status, f.status_message = "processing", st.message
         db.commit()
 
+        # Never analyse evidence that is gone or no longer matches the hash taken at upload.
+        integrity = check_integrity(f.id, f.filename, f.storage_path, f.sha256_hash)
+        if integrity.status != "ok":
+            _fail(db, f, req.run_id, file_id,
+                  "The original file is missing from evidence storage, so it was not analysed. Restore it or upload it again."
+                  if integrity.status == "missing" else
+                  f"Original file no longer matches its SHA-256 from upload (expected {f.sha256_hash[:12]}..., now "
+                  f"{(integrity.actual or '')[:12]}...); it was not analysed. Check the evidence store.")
+            return
+
         cb = _status_callback(req.run_id, "extract", file_id)
         try:
             if agent_name == "document":
@@ -193,6 +243,9 @@ def _process_file(req: RunRequest, file_id: str, client: GeminiClient) -> None:
             f.processed_path = str(out)
         except GeminiError as e:
             _fail(db, f, req.run_id, file_id, e.message)
+            return
+        except UnreadableFile as e:
+            _fail(db, f, req.run_id, file_id, str(e))
             return
         except Exception as e:
             log.exception("Extraction failed for %s", f.filename)

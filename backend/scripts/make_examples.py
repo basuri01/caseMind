@@ -23,7 +23,8 @@ OUT = BACKEND.parent / "docs" / "api" / "examples"
 # Must happen before any app module is imported (settings are read at import time).
 _TMP = Path(tempfile.mkdtemp(prefix="casemind_examples_"))
 os.environ.update({"DATABASE_URL": f"sqlite:///{(_TMP / 'examples.db').as_posix()}",
-                   "STORAGE_DIR": str(_TMP / "storage"), "MOCK_GEMINI": "true", "GEMINI_CONCURRENCY": "1",
+                   "STORAGE_DIR": str(_TMP / "storage"), "SNAPSHOTS_DIR": str(_TMP / "snapshots"),
+                   "DEMO_SNAPSHOT": "market-road-demo", "MOCK_GEMINI": "true", "GEMINI_CONCURRENCY": "1",
                    "CORS_ORIGINS": "http://localhost:3000"})
 _counter = itertools.count(1)
 uuid.uuid4 = lambda: uuid.UUID(int=next(_counter))  # deterministic ids: 00000000000000000000000000000001, ...
@@ -111,6 +112,18 @@ def main() -> int:
                  f"Ask: {q}", expect=200)
         g("ask_history", "/cases/{case_id}/ask", f"/cases/{cid}/ask", "Questions and answers, oldest first")
 
+        # --- demo snapshot: save the analysed case, list snapshots, load it as a new case ---
+        import snapshot
+        from db import SessionLocal
+
+        with SessionLocal() as db:
+            snapshot.export_case(db, cid, "market-road-demo")
+        g("snapshots_list", "/snapshots", "/snapshots", "Saved snapshots, shaped like rows of the cases list")
+        save("snapshot_load", c.post("/snapshots/load", json={"name": "market-road-demo", "reset": False}), "post",
+             "/snapshots/load", "Load a snapshot as a new case (no Gemini call); integrity re-checked", expect=201)
+        save("error_404_snapshot", c.post("/snapshots/load", json={"name": "no-such-snapshot"}), "post",
+             "/snapshots/load", "Error: unknown snapshot", expect=404)
+
         save("verify_integrity", c.post(f"/cases/{cid}/verify-integrity"), "post", "/cases/{case_id}/verify-integrity",
              "Re-hash every original", expect=200)
         link = next(f for f in findings if f["finding_type"] == "link")
@@ -132,8 +145,6 @@ def main() -> int:
                                      json={"clock_offset_seconds": -90}),
              "patch", "/cases/{case_id}/files/{file_id}/clock-offset", "Set a file's clock offset", expect=200)
         # A run that is in progress: stage rows created, one file rate limited (same code path as a real 429).
-        from db import SessionLocal
-
         with SessionLocal() as db:
             req = orchestrator.start_run(db, cid2)
         cb = orchestrator._status_callback(req.run_id, "extract", f2["call_recording.mp3"])
@@ -164,6 +175,18 @@ def main() -> int:
             settings.max_upload_mb = old
         save("error_422", c.post("/cases", json={"title": ""}), "post", "/cases", "Error: invalid request body",
              expect=422)
+        save("error_400_empty_file", c.post(f"/cases/{cid2}/files", files=[("files", ("empty.txt", b"", "text/plain"))]),
+             "post", "/cases/{case_id}/files", "Error: an empty (0-byte) file", expect=400)
+        from storage import make_writable
+
+        with SessionLocal() as db:
+            from models import EvidenceFile
+
+            gone = db.get(EvidenceFile, f2["witness_1_statement_en.txt"]).storage_path
+        make_writable(Path(gone))
+        Path(gone).unlink()
+        save("error_410_file_missing", c.get(f"/cases/{cid2}/files/{f2['witness_1_statement_en.txt']}/content"),
+             "get", "/cases/{case_id}/files/{file_id}/content", "Error: the stored original is missing", expect=410)
         save("error_400_wrong_file_type", c.get(f"/cases/{cid}/files/{files['cctv_market_road.mp4']}/transcript"),
              "get", "/cases/{case_id}/files/{file_id}/transcript", "Error: transcript of a non-audio file",
              expect=400)

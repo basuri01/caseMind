@@ -169,6 +169,44 @@ def test_ask_never_judges_guilt_and_replies_in_question_language(tmp_path):
     assert ask.to_answer(inp, "Is he guilty?", d, cit, quote)["answer"] == ask.GUILT_REPLY["en"]
 
 
+def _conflict_input():
+    w1, w2 = _file("w1", "w1.txt"), _file("w2", "w2.txt")
+    e1 = _finding("e1", "event", "Rode away at 9:10", file_id="w1", loc="p1 L14-15")
+    e2 = _finding("e2", "event", "Still parked at 9:30", file_id="w2", loc="p1 L11-12")
+    e3 = _finding("e3", "event", "Owner reported it", file_id="w1", loc="p1 L2")
+    con = _finding("x1", "contradiction", "9:10 departure vs 9:30 parked", file_id="w1", loc="p1 L14-15")
+    con.citations.append(FindingCitation(id="c-x1b", file_id="w2", location="p1 L11-12", quoted_snippet="",
+                                         verification_status="verified"))
+    con.extra = {"source_finding_ids": ["e1", "e2"]}
+    return ask.AskInput(findings={"F1": con, "F2": e1, "F3": e2, "F4": e3}, documents={}, audio={},
+                        files={"w1": w1, "w2": w2})
+
+
+def _answer(inp, ids):
+    return ask.to_answer(inp, "When was it last seen parked?",
+                         AskDraft(answerable="yes", answer="At 9:30.", finding_ids=ids, quotes=[]), cit, quote)
+
+
+def test_ask_conflict_one_side_only_is_flagged_and_completed():
+    inp = _conflict_input()
+    out = _answer(inp, ["F3"])  # only the shopkeeper's side
+    assert out["conflicts"] == [{"finding_id": "x1", "text": "9:10 departure vs 9:30 parked",
+                                 "both_sides_cited": False}]
+    assert any(w.startswith("The evidence conflicts on this point") for w in out["warnings"])
+    assert "x1" in out["finding_ids"]
+    assert {(c["file_id"], c["location"]) for c in out["citations"]} == {("w2", "p1 L11-12"), ("w1", "p1 L14-15")}
+
+
+def test_ask_conflict_both_sides_cited_is_not_flagged():
+    inp = _conflict_input()
+    for ids in (["F2", "F3"], ["F1"]):
+        out = _answer(inp, ids)
+        assert out["conflicts"][0]["both_sides_cited"] is True
+        assert not any("conflicts" in w for w in out["warnings"])
+    out = _answer(inp, ["F4"])  # unrelated finding: no conflict reported
+    assert out["conflicts"] == [] and out["finding_ids"] == ["e3"] and out["uncited"] is False
+
+
 def test_mock_key_normalises_question():
     assert ask.mock_key("  When was it?  ") == ask.mock_key("when   was it?")
     assert ask.is_hindi("मोटरसाइकिल का नंबर?") and not ask.is_hindi("number?")
@@ -225,3 +263,55 @@ def test_report_and_ask_need_an_analysed_case(client):
     cid = client.post("/cases", json={"title": "Empty"}).json()["id"]
     for r in (client.post(f"/cases/{cid}/report"), client.post(f"/cases/{cid}/ask", json={"question": "Q?"})):
         assert r.status_code == 409 and r.json()["error"]["code"] == "not_ready"
+
+
+def test_answers_and_reports_stored_before_0_7_still_load():
+    from schemas import AskOut, ClaimCitation
+
+    old_cit = {"finding_id": "f1", "citation_id": "c1", "file_id": "d1", "filename": "w.txt", "file_type": "document",
+               "location": "p1 L2", "locator": {"kind": "text", "page": 1, "line_start": 2, "line_end": 2},
+               "quoted_snippet": "x", "verification_status": "verified", "verification_note": None}
+    quote_cit = {**old_cit, "finding_id": None, "citation_id": None}
+    c = ClaimCitation.model_validate(old_cit)
+    assert c.id == "c1" and c.claim is None
+    q = ClaimCitation.model_validate(quote_cit)
+    assert len(q.id) == 32 and q.id == ClaimCitation.model_validate(quote_cit).id  # stable
+    old = {"id": "a1", "case_id": "c", "created_at": "2026-12-20T00:00:00Z", "question": "q", "answer": "a",
+           "answerable": "yes", "cited": True, "warnings": [], "citations": [old_cit, quote_cit], "model": "m"}
+    a = AskOut.model_validate(old)
+    assert a.finding_ids == ["f1"] and a.uncited is False and a.conflicts == []
+    a = AskOut.model_validate({**old, "cited": False, "citations": []})
+    assert a.uncited is True and a.finding_ids == []
+
+
+def test_internal_ids_are_removed_from_texts():
+    from agents.correlation import strip_ids
+
+    assert strip_ids("In E7, Amit Sharma states X. In E9, Ramesh states Y (E9).") == \
+           "Amit Sharma states X. Ramesh states Y."
+    assert strip_ids("According to E3, the bike left.") == "The bike left."
+    assert strip_ids("In F6, Amit says X. Conversely, in F7, Ramesh says Y.") == \
+           "Amit says X. Conversely, Ramesh says Y."
+    assert strip_ids("Conversely, , witness") == "Conversely, witness"  # text stored before the fix
+    assert strip_ids("Sector E7 market") == "Sector E7 market"  # not an id reference
+    assert ask.strip_refs("It left at 21:10 [D3 p1 L12-15]. It was parked at 21:30 [D4 p1 L11-13] (F12, F13).") == \
+           "It left at 21:10. It was parked at 21:30."
+    assert ask.strip_refs("सवा दस बजे [A1 00:31-00:35]।") == "सवा दस बजे।"
+
+
+def test_ask_citations_are_deduplicated_by_place_and_quote():
+    inp = _conflict_input()
+    out = _answer(inp, ["F1", "F2", "F3"])  # the contradiction shares both places with its events
+    places = [(c["file_id"], c["location"]) for c in out["citations"]]
+    assert sorted(places) == [("w1", "p1 L14-15"), ("w2", "p1 L11-12")]
+
+
+def test_markdown_download_is_utf8_with_devanagari_and_disclaimer(client, seeded):
+    client.post(f"/cases/{seeded}/report")
+    r = client.get(f"/cases/{seeded}/report/markdown", headers={"Origin": "http://localhost:3000"})
+    assert r.headers["content-type"] == "text/markdown; charset=utf-8"
+    assert r.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert "attachment" in r.headers["content-disposition"]
+    text = r.content.decode("utf-8")  # strict: fails on any invalid byte
+    assert "रात" in text  # Devanagari quotes survive byte for byte
+    assert text.count("Investigative assistance only. Findings require officer verification.") == 2

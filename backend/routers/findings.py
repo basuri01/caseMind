@@ -125,11 +125,20 @@ def verify_finding(case_id: str, finding_id: str, media: bool = True, db: Sessio
     f = _get_finding(db, case_id, finding_id)
     files = {x.id: x for x in db.scalars(select(EvidenceFile).where(EvidenceFile.case_id == case_id))}
     try:
-        stats = verification.verify([f], files, get_client(), settings.processed_dir,
-                                    media_types=(f.finding_type,) if media else ())
+        client = get_client()
+        stats = verification.verify([f], files, client, settings.processed_dir,
+                                    media_types=(f.finding_type,) if media else (),
+                                    max_retries=client.cfg.gemini_interactive_max_retries)
     except GeminiError as e:
         db.rollback()
         raise api_error(502, "upstream_error", e.message, {"kind": e.kind}) from e
+    if stats["errors"]:  # a media re-check failed: report it instead of returning the finding as if checked
+        db.rollback()
+        log_event(db, "verify", case_id=case_id, target_type="finding", target_id=finding_id,
+                  details={"media": media, "errors": stats["errors"], "changed": False})
+        raise api_error(502, "upstream_error",
+                        "The media re-check failed, so nothing was changed: " + "; ".join(stats["errors"]),
+                        {"errors": stats["errors"]})
     log_event(db, "verify", case_id=case_id, target_type="finding", target_id=finding_id,
               details={"status": f.verification_status, "media": media, "media_requests": stats["media_requests"],
                        "errors": stats["errors"]}, commit=False)

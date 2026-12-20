@@ -1,0 +1,20 @@
+[
+  {
+    "name": "market-road-demo",
+    "ok": true,
+    "error": null,
+    "is_default": true,
+    "title": "Sample: Motorcycle theft, Market Road, Noida",
+    "incident_date": "2026-12-10",
+    "timezone": "Asia/Kolkata",
+    "created_at": "2026-12-20T08:56:17.987015Z",
+    "source_case_id": "00000000000000000000000000000007",
+    "pipeline_status": "done",
+    "file_count": 7,
+    "finding_count": 72,
+    "has_report": true,
+    "ask_count": 3,
+    "size_bytes": 13637712,
+    "loaded_case_ids": []
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "error": {
+    "status": 400,
+    "code": "empty_file",
+    "message": "empty.txt is empty (0 bytes); nothing was stored.",
+    "details": {
+      "filename": "empty.txt"
+    }
+  }
+}

@@ -226,3 +226,27 @@ def test_missing_verdict_and_failed_request_leave_unverified(tmp_path):
     gap2 = _derived("g2", "gap", [("cam", "video 00:05-00:07", "")])
     stats = verification.verify([gap2], files, Broken([]), tmp_path)
     assert gap2.verification_status == "unverified" and "503" in stats["errors"][0]
+
+
+def test_correlation_prompt_does_not_depend_on_database_ids():
+    """Identical cases (e.g. a loaded snapshot) must give the same prompt, so re-runs hit the Gemini cache."""
+    from agents import correlation
+    from models import Entity, EvidenceFile, Finding, FindingCitation
+
+    def build(ids):
+        files = [EvidenceFile(id=ids[0], filename="w1.txt", type="document"),
+                 EvidenceFile(id=ids[1], filename="w2.txt", type="document")]
+        ents, ments = [], []
+        for n, (name, fi, loc) in enumerate((("black motorcycle", 0, "p1 L12"), ("Black motorcycle", 1, "p1 L11"),
+                                             ("black motorcycle", 1, "p1 L2"))):
+            e = Entity(id=ids[2 + n], entity_type="vehicle", name=name)
+            m = Finding(id=ids[5 + n], finding_type="entity", text=f"Vehicle: {name}", extra={"entity_id": e.id})
+            m.citations = [FindingCitation(file_id=files[fi].id, location=loc, quoted_snippet="")]
+            ents.append(e)
+            ments.append(m)
+        inp = correlation.build_input(files, [], ents, ments, {}, {})
+        return [(e.name, ms[0].citations[0].location) for e, ms in inp.items.values()]
+
+    a = build([f"{i:032x}" for i in range(1, 9)])
+    b = build([f"{i:032x}" for i in range(8, 0, -1)])  # same content, ids in the opposite order
+    assert a == b

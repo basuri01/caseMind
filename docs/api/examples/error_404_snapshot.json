@@ -1,0 +1,8 @@
+{
+  "error": {
+    "status": 404,
+    "code": "not_found",
+    "message": "Snapshot 'no-such-snapshot' not found in C:\\Users\\gargv\\AppData\\Local\\Temp\\casemind_examples_227j9tmf\\snapshots",
+    "details": null
+  }
+}

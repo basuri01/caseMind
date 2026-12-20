@@ -1,16 +1,67 @@
 {
   "id": "000000000000000000000000000000f7",
   "case_id": "00000000000000000000000000000007",
-  "created_at": "2026-12-19T19:34:21.164705Z",
+  "created_at": "2026-12-20T08:56:17.808000Z",
   "question": "When was the motorcycle last seen parked?",
   "answer": "The latest time the motorcycle is reported parked is 9:30 PM (PM inferred from 'रात'): the shopkeeper says a black motorcycle was still parked in front of his shop when he closed it. This conflicts with witness 1, who says it was ridden away at around 9:10 PM.",
   "answerable": "yes",
   "cited": true,
-  "warnings": [],
+  "uncited": false,
+  "warnings": [
+    "The evidence conflicts on this point and the answer did not cite every side: Witness statement says the man rode the black motorcycle away at around 9:10 PM, while the shopkeeper says a black motorcycle was still parked in front of the shop when he closed at 9:30 PM. Both cannot be true of the same motorcycle as stated; the shopkeeper's PM is inferred from 'रात' and the witness's time is approximate. The conflicting sources have been added to the citations."
+  ],
+  "finding_ids": [
+    "00000000000000000000000000000041",
+    "0000000000000000000000000000002f",
+    "000000000000000000000000000000df"
+  ],
   "citations": [
     {
-      "finding_id": "00000000000000000000000000000042",
-      "citation_id": "00000000000000000000000000000049",
+      "id": "00000000000000000000000000000048",
+      "file_id": "0000000000000000000000000000000a",
+      "filename": "witness_2_shopkeeper_hi.txt",
+      "file_type": "document",
+      "location": "p1 L11",
+      "locator": {
+        "kind": "text",
+        "page": 1,
+        "line_start": 11,
+        "line_end": 11,
+        "start_seconds": null,
+        "end_seconds": null,
+        "region": null
+      },
+      "quoted_snippet": "मैंने अपनी दुकान रात 9:30 बजे बंद की।",
+      "verification_status": "verified",
+      "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+      "claim": null,
+      "finding_id": "00000000000000000000000000000041",
+      "citation_id": "00000000000000000000000000000048"
+    },
+    {
+      "id": "00000000000000000000000000000038",
+      "file_id": "00000000000000000000000000000009",
+      "filename": "witness_1_statement_en.txt",
+      "file_type": "document",
+      "location": "p1 L12-13",
+      "locator": {
+        "kind": "text",
+        "page": 1,
+        "line_start": 12,
+        "line_end": 13,
+        "start_seconds": null,
+        "end_seconds": null,
+        "region": null
+      },
+      "quoted_snippet": "At around 9:10 PM I saw a man in a dark jacket wearing a helmet near the black motorcycle",
+      "verification_status": "verified",
+      "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+      "claim": null,
+      "finding_id": "0000000000000000000000000000002f",
+      "citation_id": "00000000000000000000000000000038"
+    },
+    {
+      "id": "eb95e01ac5de432c52e5993b46878d7d",
       "file_id": "0000000000000000000000000000000a",
       "filename": "witness_2_shopkeeper_hi.txt",
       "file_type": "document",
@@ -26,11 +77,13 @@
       },
       "quoted_snippet": "तब दुकान के सामने एक काली मोटरसाइकिल खड़ी थी।",
       "verification_status": "verified",
-      "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+      "verification_note": "Snippet found verbatim (after normalisation)",
+      "claim": null,
+      "finding_id": null,
+      "citation_id": null
     },
     {
-      "finding_id": "00000000000000000000000000000031",
-      "citation_id": "0000000000000000000000000000003a",
+      "id": "000000000000000000000000000000e6",
       "file_id": "00000000000000000000000000000009",
       "filename": "witness_1_statement_en.txt",
       "file_type": "document",
@@ -46,7 +99,17 @@
       },
       "quoted_snippet": "Then he started the bike and rode it away towards the main crossing",
       "verification_status": "verified",
-      "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+      "verification_note": "Snippet found verbatim (after normalisation) [exact]",
+      "claim": "The man started the motorcycle and rode it away towards the main crossing, in the direction of the petrol pump",
+      "finding_id": "000000000000000000000000000000df",
+      "citation_id": "000000000000000000000000000000e6"
+    }
+  ],
+  "conflicts": [
+    {
+      "finding_id": "000000000000000000000000000000df",
+      "text": "Witness statement says the man rode the black motorcycle away at around 9:10 PM, while the shopkeeper says a black motorcycle was still parked in front of the shop when he closed at 9:30 PM. Both cannot be true of the same motorcycle as stated; the shopkeeper's PM is inferred from 'रात' and the witness's time is approximate.",
+      "both_sides_cited": false
     }
   ],
   "model": "mock"

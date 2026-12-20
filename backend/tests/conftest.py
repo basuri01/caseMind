@@ -10,6 +10,7 @@ _TMP = Path(tempfile.mkdtemp(prefix="casemind_test_"))
 os.environ["DATABASE_URL"] = f"sqlite:///{(_TMP / 'test.db').as_posix()}"
 os.environ["STORAGE_DIR"] = str(_TMP / "storage")
 os.environ["MOCK_GEMINI"] = "true"
+os.environ["SNAPSHOTS_DIR"] = str(_TMP / "snapshots")
 
 BACKEND = Path(__file__).resolve().parents[1]
 if str(BACKEND) not in sys.path:

@@ -70,10 +70,20 @@ def split_lines(text: str) -> list[str]:
     return [ln.rstrip() for ln in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
 
 
+class UnreadableFile(ValueError):
+    """The evidence file could not be read (corrupt, encrypted or not what its extension says)."""
+
+
 def extract(path: Path | str, mime_type: str) -> SourceText:
     p = Path(path)
     if mime_type == "application/pdf" or p.suffix.lower() == ".pdf":
-        return _extract_pdf(p)
+        try:
+            return _extract_pdf(p)
+        except (OSError, MemoryError):
+            raise
+        except Exception as e:  # pypdf raises many types for broken files
+            raise UnreadableFile(f"{p.name.split('_', 1)[-1]} could not be read as a PDF ({type(e).__name__}: "
+                                 f"{str(e)[:200]}). The file may be corrupt, encrypted or not a PDF.") from e
     lines = split_lines(decode_text(p.read_bytes()))
     while lines and not lines[-1].strip():  # trailing newline(s) are not lines anyone would cite
         lines.pop()

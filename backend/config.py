@@ -61,12 +61,22 @@ class Settings:
     gemini_backoff_max: float = field(default_factory=lambda: _float("GEMINI_BACKOFF_MAX", 90.0))
     gemini_file_timeout: int = field(default_factory=lambda: _int("GEMINI_FILE_TIMEOUT", 300))
     gemini_inline_max_mb: int = field(default_factory=lambda: _int("GEMINI_INLINE_MAX_MB", 15))
+    # Per-HTTP-request timeout (seconds). The SDK has none by default, so a stalled connection could hang a run.
+    gemini_http_timeout: int = field(default_factory=lambda: _int("GEMINI_HTTP_TIMEOUT", 300))
+    # Retries for calls made while an officer waits on an HTTP request (report, ask, verify): fail fast with 502.
+    gemini_interactive_max_retries: int = field(
+        default_factory=lambda: _int("GEMINI_INTERACTIVE_MAX_RETRIES", 2))
     # Video sampling for the video agent (API default is 1 fps at 70 tokens/frame; "high" = 280 tokens/frame).
     gemini_video_fps: float = field(default_factory=lambda: _float("GEMINI_VIDEO_FPS", 5.0))
     gemini_video_resolution: str = field(
         default_factory=lambda: os.getenv("GEMINI_VIDEO_RESOLUTION", "high").strip().lower())
     orchestrator: str = field(default_factory=lambda: _str("ORCHESTRATOR", "python").lower())
     max_upload_mb: int = field(default_factory=lambda: _int("MAX_UPLOAD_MB", 500))
+    # Demo snapshots (exported cases); kept out of git by the repo .gitignore (snapshots/*).
+    snapshots_dir: Path = field(
+        default_factory=lambda: Path(_str("SNAPSHOTS_DIR", str(REPO_ROOT / "snapshots"))).resolve()
+    )
+    demo_snapshot: str = field(default_factory=lambda: _str("DEMO_SNAPSHOT", "market-road-demo"))
     cors_origins: list[str] = field(
         default_factory=lambda: [
             o.strip() for o in _str("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()

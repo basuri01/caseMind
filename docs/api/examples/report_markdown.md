@@ -3,7 +3,7 @@
 > **Investigative assistance only. Findings require officer verification.**
 
 - Incident date: 2026-12-10 (Asia/Kolkata)
-- Generated: 2026-12-19T19:34:21.124620Z by mock
+- Generated: 2026-12-20T08:56:17.766691Z by mock
 - Findings rejected by the officer and left out: 0
 - Cited findings still pending officer review: 19
 
@@ -67,8 +67,8 @@
 8. inspection_report.txt, p1 L15 "A small piece of red synthetic fabric was found caught on the edge of the" (verified)
 9. cctv_market_road.mp4, video 00:03-00:04 "10-12-2026 21:42:05" (unverified)
 10. cctv_market_road.mp4, video 00:00-00:07 (unverified)
-11. fir.pdf, p1 L14 "Registration No.: UP16 AB 4521" (verified)
-12. call_recording.mp3, audio 00:11-00:15 "Hero Splendor, काले रंग की। नंबर है UP16 AB 4521।" (unverified)
+11. call_recording.mp3, audio 00:11-00:15 "Hero Splendor, काले रंग की। नंबर है UP16 AB 4521।" (unverified)
+12. fir.pdf, p1 L14 "Registration No.: UP16 AB 4521" (verified)
 13. call_recording.mp3, audio 00:17-00:19 "लगभग नौ बजे, Sharma General Store के बाहर।" (unverified)
 14. witness_1_statement_en.txt, p1 L12-13 "At around 9:10 PM I saw a man in a dark jacket wearing a helmet near the black motorcycle" (verified)
 15. witness_2_shopkeeper_hi.txt, p1 L11 "मैंने अपनी दुकान रात 9:30 बजे बंद की।" (verified)

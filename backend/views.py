@@ -228,8 +228,11 @@ def build_graph(db: Session, case_id: str) -> tuple[list[GraphNode], list[GraphE
 
 # ---------------- report / ask citations ----------------
 def claim_citation(f: Finding, c) -> dict:
-    """A finding's citation in the report/ask shape (ClaimCitation)."""
-    return {"finding_id": f.id, "citation_id": c.id, "file_id": c.file_id,
+    """A finding's citation in the report/ask shape (ClaimCitation = CitationOut + finding_id/citation_id)."""
+    claims = (f.extra or {}).get("claims") or []
+    i = next((n for n, x in enumerate(f.citations) if x is c), None)
+    return {"id": c.id, "claim": claims[i] if i is not None and i < len(claims) else None,
+            "finding_id": f.id, "citation_id": c.id, "file_id": c.file_id,
             "filename": c.file.filename if c.file else "", "file_type": c.file.type if c.file else "document",
             "location": c.location, "locator": parse_locator(c.location).model_dump(),
             "quoted_snippet": c.quoted_snippet, "verification_status": c.verification_status,
@@ -238,6 +241,9 @@ def claim_citation(f: Finding, c) -> dict:
 
 def quote_citation(file: EvidenceFile, location: str, quote: str, status: str, note: str) -> dict:
     """A direct quote of a source (Ask agent), already checked against the source."""
-    return {"finding_id": None, "citation_id": None, "file_id": file.id, "filename": file.filename,
+    from schemas import quote_citation_id
+
+    return {"id": quote_citation_id(file.id, location, quote), "claim": None,
+            "finding_id": None, "citation_id": None, "file_id": file.id, "filename": file.filename,
             "file_type": file.type, "location": location, "locator": parse_locator(location).model_dump(),
             "quoted_snippet": quote, "verification_status": status, "verification_note": note}

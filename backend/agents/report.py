@@ -90,7 +90,7 @@ def build_input(case: Case, files: list[EvidenceFile], findings: list[Finding]) 
     kept = [f for f in findings if f.officer_decision != "rejected"]
     rejected = len(findings) - len(kept)
     derived = sorted([f for f in kept if f.finding_type in TYPE_ORDER],
-                     key=lambda f: (TYPE_ORDER[f.finding_type], f.created_at, f.id))
+                     key=lambda f: (TYPE_ORDER[f.finding_type], f.created_at, f.text))
     events = [f for f in kept if f.finding_type == "event"]
     view = build_view(case, fmap, events, include_procedural=False)
     by_id = {e.id: e for e in events}
@@ -142,10 +142,11 @@ def mock_key_for(files: dict[str, EvidenceFile]) -> str:
 
 
 def run(inp: ReportInput, client: GeminiClient, *, force: bool = False,
-        on_status: StatusCallback | None = None) -> ReportDraft:
+        on_status: StatusCallback | None = None, max_retries: int | None = None) -> ReportDraft:
     return client.generate_structured(
         agent=AGENT, schema=ReportDraft, prompt=build_prompt(inp), system_instruction=GUARDRAILS,
         mock_key=mock_key_for(inp.files), on_status=on_status, prompt_version=PROMPT_VERSION, force=force,
+        max_retries=max_retries,
     )
 
 

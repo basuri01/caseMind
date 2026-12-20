@@ -1,0 +1,20 @@
+{
+ "answerable": "yes",
+ "answer": "मोटरसाइकिल का रजिस्ट्रेशन नंबर UP16 AB 4521 है (FIR और कॉल रिकॉर्डिंग के अनुसार)।",
+ "finding_ids": [
+  "F42",
+  "F64"
+ ],
+ "quotes": [
+  {
+   "source_id": "D1",
+   "location": "p1 L14",
+   "quote": "Registration No.: UP16 AB 4521"
+  },
+  {
+   "source_id": "A1",
+   "location": "00:11-00:15",
+   "quote": "नंबर है UP16 AB 4521।"
+  }
+ ]
+}

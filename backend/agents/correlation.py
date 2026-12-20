@@ -22,7 +22,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from agents.common import CERTAINTY_CONFIDENCE, GUARDRAILS, Certainty, certainty_kind, media_location
+from agents.common import (CERTAINTY_CONFIDENCE, GUARDRAILS, Certainty, certainty_kind, media_location,
+                           neutral_text)
 from agents.timeline import display_time, interval
 from gemini_client import GeminiClient, StatusCallback
 from models import Entity, EvidenceFile, Finding, FindingCitation
@@ -37,7 +38,6 @@ GAP_CONFIDENCE = 0.75
 KIND_FILE_TYPES = {"cctv": {"video", "image"}, "video": {"video"}, "photo": {"image"}, "audio": {"audio"},
                    "document": {"document"}, "other": {"document", "image", "audio", "video"}}
 
-_LOADED_WORDS = re.compile(r"\b(suspects?|thie(?:f|ves)|culprits?|offenders?|accused|criminals?)\b", re.I)
 
 
 # ---------------- model output ----------------
@@ -264,9 +264,12 @@ def run(inp: CorrelationInput, client: GeminiClient, *, force: bool = False,
 
 
 # ---------------- output -> findings (all checks in code) ----------------
-def neutral_text(s: str) -> tuple[str, bool]:
-    new = _LOADED_WORDS.sub("person", s or "")
-    return new, new != (s or "")
+_ID_REFS = re.compile(r"\s*\((?:[EFXR]\d+(?:\s*(?:,|and|&)\s*)?)+\)")
+
+
+def strip_ids(s: str) -> str:
+    """Remove the prompt's internal ids the model sometimes copies into text, e.g. ' (E7)' or ' (E7, E9)'."""
+    return _ID_REFS.sub("", s or "")
 
 
 def _copy_citations(f: Finding, sources: list[Finding], *, per_file_once: bool = False) -> list[str]:
@@ -324,7 +327,7 @@ def to_findings(case_id: str, inp: CorrelationInput, out: CorrelationOutput) -> 
                           or ((e.extra or {}).get("time") or {}).get("date_source") == "incident_date"]
         if inferred_times:
             notes.append(f"time of {', '.join(inferred_times)} was worked out, not stated")
-        text, changed = neutral_text(c.description)
+        text, changed = neutral_text(strip_ids(c.description))
         f = Finding(case_id=case_id, finding_type="contradiction", text=text, kind=certainty_kind(certainty),
                     confidence=min([CERTAINTY_CONFIDENCE[certainty], *[e.confidence for e in srcs]]),
                     produced_by=AGENT, verification_status="pending", officer_decision="pending")
@@ -371,7 +374,7 @@ def to_findings(case_id: str, inp: CorrelationInput, out: CorrelationOutput) -> 
             why = "" if rid in answered else " (the model gave no answer for this reference)"
             grouped.append(([rid], f"Not uploaded: {inp.refs[rid].description}{why}"))
     for rids, desc in grouped:
-        text, changed = neutral_text(desc)
+        text, changed = neutral_text(strip_ids(desc))
         f = Finding(case_id=case_id, finding_type="gap", text=text, kind="observation", confidence=GAP_CONFIDENCE,
                     produced_by=AGENT, verification_status="pending", officer_decision="pending")
         claims = []
@@ -394,7 +397,7 @@ def to_findings(case_id: str, inp: CorrelationInput, out: CorrelationOutput) -> 
             report["dropped"].append({"type": "link", "reason": f"needs 2+ ids from 2+ files: {ln.item_ids}",
                                       "description": ln.description})
             continue
-        text, changed = neutral_text(ln.description)
+        text, changed = neutral_text(strip_ids(ln.description))
         if not re.search(r"\b(possibl[ey]|may|might|could)\b", text, re.I):
             text = f"Possibly: {text}"
         sources: list[Finding] = []

@@ -1,6 +1,6 @@
 # CaseMind AI: Project Overview
 
-*Team EXO · Last updated: 19 Dec 2026 · Backend status: Phase 4 complete; Phase 5 next*
+*Team EXO · Last updated: 19 Dec 2026 · Backend status: Phase 6 complete; Phase 7 next*
 
 ---
 
@@ -124,8 +124,8 @@ This matches the BSA 2023 §63(4) requirement that electronic-evidence certifica
 | 3 | Audio and video agents; video sampled at 5 fps, high resolution | ✅ Done |
 | 4 | Time parser (Hindi + English), timeline, correlation, verification | ✅ Done|
 | 5 | **Frontend-ready API**: published contract, example JSON, demo-data seed command, file streaming | ✅ Done |
-| 6 | Report agent, export, Ask agent | Next |
-| 7 | Demo snapshots (save/load a perfect run), error handling, end-to-end test | |
+| 6 | Report agent, export, Ask agent | ✅ Done |
+| 7 | Demo snapshots (save/load a perfect run), error handling, end-to-end test | Next |
 | 8 | Google ADK orchestrator (switchable with the plain Python one) | |
 
 Frontend phases are in `docs/FRONTEND_SPEC.md`.

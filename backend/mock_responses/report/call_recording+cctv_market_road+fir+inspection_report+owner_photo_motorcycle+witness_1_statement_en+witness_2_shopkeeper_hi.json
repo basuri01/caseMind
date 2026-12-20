@@ -1,0 +1,139 @@
+{
+ "summary": [
+  {
+   "text": "The complainant reports that his black Hero Splendor motorcycle, parked outside Sharma General Store on Market Road at about 9:00 PM, was missing when he returned at about 10:15 PM.",
+   "finding_ids": [
+    "F10",
+    "F21"
+   ]
+  },
+  {
+   "text": "Witness 1 says a man in a dark jacket wearing a helmet rode a black motorcycle away from outside the store at around 9:10 PM, while the shopkeeper says a black motorcycle was still parked there when he closed at 9:30 PM.",
+   "finding_ids": [
+    "F1",
+    "F13",
+    "F15"
+   ]
+  },
+  {
+   "text": "The spot inspection found fragments of a broken steering lock with fresh tool marks and a piece of red synthetic fabric on the shutter railing; no usable fingerprints were found.",
+   "finding_ids": [
+    "F29",
+    "F30",
+    "F31",
+    "F32"
+   ]
+  },
+  {
+   "text": "A Gupta Electronics camera shows a dark motorcycle with one rider passing at 21:42; whether it is the reported motorcycle is not established.",
+   "finding_ids": [
+    "F18",
+    "F5"
+   ]
+  }
+ ],
+ "timeline": [
+  {
+   "text": "~21:00 (±15 min): the complainant parks the motorcycle outside Sharma General Store.",
+   "finding_ids": [
+    "F10",
+    "F8"
+   ]
+  },
+  {
+   "text": "~21:10 (±15 min): witness 1 sees a man in a dark jacket and helmet near the motorcycle, who then rides it away.",
+   "finding_ids": [
+    "F11",
+    "F13"
+   ]
+  },
+  {
+   "text": "21:30 (AM/PM inferred): the shopkeeper closes his shop and says a black motorcycle was still parked in front.",
+   "finding_ids": [
+    "F14",
+    "F15"
+   ]
+  },
+  {
+   "text": "21:42:05: a dark motorcycle with a white panel with a red edge at its front passes the Gupta Electronics camera.",
+   "finding_ids": [
+    "F18"
+   ]
+  },
+  {
+   "text": "~22:15 (±15 min): the complainant returns and finds the motorcycle missing.",
+   "finding_ids": [
+    "F21",
+    "F20"
+   ]
+  },
+  {
+   "text": "22:35: the FIR is registered at PS Sector 20.",
+   "finding_ids": [
+    "F23"
+   ]
+  }
+ ],
+ "contradictions": [
+  {
+   "text": "Witness 1 says the motorcycle was ridden away at around 9:10 PM; the shopkeeper says a black motorcycle was still parked at 9:30 PM. The shopkeeper's PM is inferred and witness 1's time is approximate.",
+   "finding_ids": [
+    "F1"
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "text": "Footage from the petrol pump camera, mentioned by witness 1 and the caller, has not been uploaded.",
+   "finding_ids": [
+    "F2"
+   ]
+  },
+  {
+   "text": "The Forensic Science Laboratory report on Exhibits A and B has not been uploaded.",
+   "finding_ids": [
+    "F3"
+   ]
+  }
+ ],
+ "possible_links": [
+  {
+   "text": "The red fabric found on the shutter railing (Exhibit B) is possibly from the red cloth tied to the handlebar in the owner's photo; the photo cannot show whether that cloth is synthetic.",
+   "finding_ids": [
+    "F4"
+   ]
+  },
+  {
+   "text": "The dark motorcycle on the Gupta Electronics camera is possibly the reported motorcycle, but it shows a white panel with a red edge at the front, which the owner's photo of an all-black motorcycle does not show, and no plate is readable.",
+   "finding_ids": [
+    "F5",
+    "F18",
+    "F35"
+   ]
+  }
+ ],
+ "follow_ups": [
+  {
+   "text": "Obtain the petrol pump camera footage for around 9:00 PM to 9:45 PM.",
+   "finding_ids": [
+    "F2"
+   ]
+  },
+  {
+   "text": "Ask the shopkeeper and witness 1 to confirm the times they gave, and whether the motorcycle the shopkeeper saw was the complainant's.",
+   "finding_ids": [
+    "F1"
+   ]
+  },
+  {
+   "text": "Compare Exhibit B with the cloth in the owner's photo.",
+   "finding_ids": [
+    "F4"
+   ]
+  },
+  {
+   "text": "Check with neighbouring shops whether anyone else saw the motorcycle being taken.",
+   "finding_ids": []
+  }
+ ]
+}

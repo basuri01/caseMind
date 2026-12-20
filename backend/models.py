@@ -183,3 +183,28 @@ class GeminiUsage(Base):
     rate_limited: Mapped[int] = mapped_column(Integer, default=0)  # of which answered 429
     errors: Mapped[int] = mapped_column(Integer, default=0)  # of which other errors
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
+class Report(Base):
+    """A generated case report (latest one is served). content = the API shape (sections, claims, citations)."""
+
+    __tablename__ = "reports"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    case_id: Mapped[str] = mapped_column(ForeignKey("cases.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    model: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    content: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class AskEntry(Base):
+    """One question to the Ask agent and its checked answer (content = the API shape)."""
+
+    __tablename__ = "ask_entries"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    case_id: Mapped[str] = mapped_column(ForeignKey("cases.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    question: Mapped[str] = mapped_column(Text)
+    model: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    content: Mapped[dict] = mapped_column(JSON, default=dict)

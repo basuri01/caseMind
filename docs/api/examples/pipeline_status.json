@@ -12,8 +12,8 @@
       "status": "done",
       "message": "10 findings",
       "error": null,
-      "started_at": "2026-12-19T18:46:42.313418Z",
-      "finished_at": "2026-12-19T18:46:42.467889Z"
+      "started_at": "2026-12-19T19:34:20.422392Z",
+      "finished_at": "2026-12-19T19:34:20.640924Z"
     },
     {
       "id": "00000000000000000000000000000011",
@@ -23,8 +23,8 @@
       "status": "done",
       "message": "9 findings",
       "error": null,
-      "started_at": "2026-12-19T18:46:42.476379Z",
-      "finished_at": "2026-12-19T18:46:42.483934Z"
+      "started_at": "2026-12-19T19:34:20.649085Z",
+      "finished_at": "2026-12-19T19:34:20.661566Z"
     },
     {
       "id": "00000000000000000000000000000012",
@@ -34,8 +34,8 @@
       "status": "done",
       "message": "7 findings",
       "error": null,
-      "started_at": "2026-12-19T18:46:42.487867Z",
-      "finished_at": "2026-12-19T18:46:42.496004Z"
+      "started_at": "2026-12-19T19:34:20.665729Z",
+      "finished_at": "2026-12-19T19:34:20.675701Z"
     },
     {
       "id": "00000000000000000000000000000013",
@@ -45,8 +45,8 @@
       "status": "done",
       "message": "11 findings",
       "error": null,
-      "started_at": "2026-12-19T18:46:42.499099Z",
-      "finished_at": "2026-12-19T18:46:42.507607Z"
+      "started_at": "2026-12-19T19:34:20.679599Z",
+      "finished_at": "2026-12-19T19:34:20.690015Z"
     },
     {
       "id": "00000000000000000000000000000014",
@@ -56,8 +56,8 @@
       "status": "done",
       "message": "8 findings",
       "error": null,
-      "started_at": "2026-12-19T18:46:42.511019Z",
-      "finished_at": "2026-12-19T18:46:42.514712Z"
+      "started_at": "2026-12-19T19:34:20.694347Z",
+      "finished_at": "2026-12-19T19:34:20.699065Z"
     },
     {
       "id": "00000000000000000000000000000015",
@@ -67,8 +67,8 @@
       "status": "done",
       "message": "13 findings",
       "error": null,
-      "started_at": "2026-12-19T18:46:42.520335Z",
-      "finished_at": "2026-12-19T18:46:42.525860Z"
+      "started_at": "2026-12-19T19:34:20.703014Z",
+      "finished_at": "2026-12-19T19:34:20.710768Z"
     },
     {
       "id": "00000000000000000000000000000016",
@@ -78,8 +78,8 @@
       "status": "done",
       "message": "7 findings",
       "error": null,
-      "started_at": "2026-12-19T18:46:42.529456Z",
-      "finished_at": "2026-12-19T18:46:42.533204Z"
+      "started_at": "2026-12-19T19:34:20.715639Z",
+      "finished_at": "2026-12-19T19:34:20.720894Z"
     },
     {
       "id": "00000000000000000000000000000017",
@@ -89,8 +89,8 @@
       "status": "done",
       "message": "33 mentions -> 25 entities, 8 relations",
       "error": null,
-      "started_at": "2026-12-19T18:46:42.536993Z",
-      "finished_at": "2026-12-19T18:46:42.567729Z"
+      "started_at": "2026-12-19T19:34:20.726637Z",
+      "finished_at": "2026-12-19T19:34:20.763331Z"
     },
     {
       "id": "00000000000000000000000000000018",
@@ -100,8 +100,8 @@
       "status": "done",
       "message": "17 timed events, 15 untimed",
       "error": null,
-      "started_at": "2026-12-19T18:46:42.574112Z",
-      "finished_at": "2026-12-19T18:46:42.582509Z"
+      "started_at": "2026-12-19T19:34:20.771690Z",
+      "finished_at": "2026-12-19T19:34:20.785258Z"
     },
     {
       "id": "00000000000000000000000000000019",
@@ -111,8 +111,8 @@
       "status": "done",
       "message": "1 contradictions, 2 gaps, 4 possible links; 0 model items rejected by checks",
       "error": null,
-      "started_at": "2026-12-19T18:46:42.589170Z",
-      "finished_at": "2026-12-19T18:46:42.608694Z"
+      "started_at": "2026-12-19T19:34:20.792986Z",
+      "finished_at": "2026-12-19T19:34:20.817409Z"
     },
     {
       "id": "0000000000000000000000000000001a",
@@ -122,8 +122,8 @@
       "status": "done",
       "message": "7 findings: 4 unverified, 3 verified; 9 text and 3 transcript citations checked, 1 media re-checks (1 claims)",
       "error": null,
-      "started_at": "2026-12-19T18:46:42.636344Z",
-      "finished_at": "2026-12-19T18:46:42.644541Z"
+      "started_at": "2026-12-19T19:34:20.822161Z",
+      "finished_at": "2026-12-19T19:34:20.831192Z"
     }
   ],
   "files": [
@@ -135,7 +135,7 @@
       "mime_type": "application/pdf",
       "size_bytes": 2010,
       "sha256_hash": "05342b1ef72333f46f485ff54949d4a0b699559e5a82c1b2cb1d60811e620f24",
-      "uploaded_at": "2026-12-19T18:46:42.248265Z",
+      "uploaded_at": "2026-12-19T19:34:20.349628Z",
       "clock_offset_seconds": 0,
       "processing_status": "done",
       "status_message": "10 findings",
@@ -149,7 +149,7 @@
       "mime_type": "text/plain",
       "size_bytes": 1142,
       "sha256_hash": "9502e190929f81a854f450c8ef17d2dda132b4a76af55f2d35ceb2336971aa5d",
-      "uploaded_at": "2026-12-19T18:46:42.252590Z",
+      "uploaded_at": "2026-12-19T19:34:20.353580Z",
       "clock_offset_seconds": 0,
       "processing_status": "done",
       "status_message": "9 findings",
@@ -163,7 +163,7 @@
       "mime_type": "text/plain",
       "size_bytes": 1999,
       "sha256_hash": "8632009f5f1568dbdb82d370d13043a5273d06604581244a277ae68df1b94124",
-      "uploaded_at": "2026-12-19T18:46:42.256941Z",
+      "uploaded_at": "2026-12-19T19:34:20.357918Z",
       "clock_offset_seconds": 0,
       "processing_status": "done",
       "status_message": "7 findings",
@@ -177,7 +177,7 @@
       "mime_type": "text/plain",
       "size_bytes": 1253,
       "sha256_hash": "db04c5b9f53e2b7a74103a65bfea90c39075d1521ba9ae46e080cedcb3bb7cae",
-      "uploaded_at": "2026-12-19T18:46:42.259446Z",
+      "uploaded_at": "2026-12-19T19:34:20.360920Z",
       "clock_offset_seconds": 0,
       "processing_status": "done",
       "status_message": "11 findings",
@@ -191,7 +191,7 @@
       "mime_type": "image/jpeg",
       "size_bytes": 269036,
       "sha256_hash": "47b2961cbf49976e9809f0738dbf2230efe5cd94ad28cafc8a268539b48cfa58",
-      "uploaded_at": "2026-12-19T18:46:42.262255Z",
+      "uploaded_at": "2026-12-19T19:34:20.364171Z",
       "clock_offset_seconds": 0,
       "processing_status": "done",
       "status_message": "8 findings",
@@ -205,7 +205,7 @@
       "mime_type": "audio/mpeg",
       "size_bytes": 250820,
       "sha256_hash": "dc41a522288313b24f068198a7f5f7528fb9de6b031ed81762f16422d52d1f83",
-      "uploaded_at": "2026-12-19T18:46:42.264880Z",
+      "uploaded_at": "2026-12-19T19:34:20.367342Z",
       "clock_offset_seconds": 0,
       "processing_status": "done",
       "status_message": "13 findings",
@@ -219,7 +219,7 @@
       "mime_type": "video/mp4",
       "size_bytes": 12813160,
       "sha256_hash": "9e662e2d36680c705ebdca21a18578f8c47dcd8c694769799887b73c53ad5d04",
-      "uploaded_at": "2026-12-19T18:46:42.284636Z",
+      "uploaded_at": "2026-12-19T19:34:20.388988Z",
       "clock_offset_seconds": 0,
       "processing_status": "done",
       "status_message": "7 findings",

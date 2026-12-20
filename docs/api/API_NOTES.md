@@ -42,13 +42,14 @@ extra data.
 | 404 | `not_found` | Unknown case, file, finding or route | "Not found" state |
 | 404 | `not_available` | Exists, but has no data yet (e.g. a transcript before the pipeline ran) | "Run analysis first" |
 | 409 | `duplicate_file` | Upload: identical content is already in this case. `details.existing_filename` says which file. | "Already uploaded as …" |
-| 409 | `pipeline_running` | Run requested while a run is in progress | Keep polling; disable the button |
+| 409 | `pipeline_running` | Run requested while a run is in progress (also report/ask during a run) | Keep polling; disable the button |
+| 409 | `not_ready` | Report or Ask on a case that has not been analysed yet | "Run analysis first" |
 | 413 | `file_too_large` | Upload exceeds `MAX_UPLOAD_MB`. `details.max_upload_mb` has the limit. | "Too large (max N MB)" |
 | 415 | `unsupported_file_type` | Extension not supported. `message` lists the supported ones. | Show the message |
 | 416 | `range_not_satisfiable` | File streaming: the byte range is outside the file | Players handle this |
 | 422 | `validation_error` | Invalid body or query. `details` is a list of `{location, message, type}`, e.g. `body.title`. | Show next to the form fields |
 | 500 | `internal_error` | Unexpected server error (message has the exception text) | Error box |
-| 502 | `upstream_error` | A Gemini call failed (only on endpoints that call Gemini directly, such as verify) | Error box, offer retry |
+| 502 | `upstream_error` | A Gemini call failed (endpoints that call Gemini directly: verify, report, ask) | Error box, offer retry |
 
 **Uploads:** a batch with an unsupported file is rejected as a whole (415) before anything is stored. Files
 are stored one by one, so on a 409 or 413 the files earlier in the batch are already saved. Re-fetch the file
@@ -71,6 +72,8 @@ Supported upload extensions:
 | Timeline tab | `GET /cases/{case_id}/timeline?include_procedural=false` |
 | Graph tab | `GET /cases/{case_id}/graph`; `GET /cases/{case_id}/entities` for raw entity data |
 | Contradictions & Gaps tab | `GET /cases/{case_id}/correlation` |
+| Report tab | `POST /cases/{case_id}/report?force=false` (generate), `GET /cases/{case_id}/report` (latest), `GET /cases/{case_id}/report/markdown` (download) |
+| Ask tab | `POST /cases/{case_id}/ask` with `{"question": "..."}`, `GET /cases/{case_id}/ask` (history) |
 | Traceability panel | `GET /cases/{case_id}/findings/{finding_id}`, `POST .../findings/{finding_id}/decision`, `POST .../findings/{finding_id}/verify` |
 | All findings | `GET /cases/{case_id}/findings?finding_type=&include_procedural=` |
 | Audit | `GET /cases/{case_id}/audit?limit=500` |
@@ -254,7 +257,56 @@ The graph is UI-neutral: no positions or colours, so lay it out yourself.
 `contradiction` and `possible_link` edges carry `finding_id` and `officer_decision`. A rejected one can be
 dimmed or hidden.
 
-## 9. Evidence integrity
+## 9. Report (`/cases/{case_id}/report`)
+
+`POST /cases/{case_id}/report` generates a new report and returns it (201).
+- It makes one call to the heavy model. In real mode that takes about 30 to 90 s (longer if rate limited);
+  in mock mode it returns at once. Show a spinner and disable the button meanwhile.
+- `force=true` bypasses the Gemini cache.
+- `GET /cases/{case_id}/report` returns the latest report (404 `not_available` if none). The report is a
+  snapshot: it does not change when decisions change, so offer "Regenerate" after the officer decides more
+  findings.
+
+| Field | Meaning |
+|---|---|
+| `sections[]` | Always six, in order: `summary`, `timeline`, `contradictions`, `gaps`, `possible_links`, `follow_ups` (each with a ready `title`). A section may have no claims. |
+| `claims[].text` | One statement, in neutral English |
+| `claims[].finding_ids` | The findings it rests on. Clicking a claim opens them in the traceability panel. |
+| `claims[].citations[]` | All citations of those findings, attached in code: `finding_id`, `citation_id`, `file_id`, `filename`, `file_type`, `location`, `locator`, `quoted_snippet`, `verification_status`, `verification_note` |
+| `claims[].labels` | Badges to show next to the claim: `pending officer review` (a cited finding is not yet approved), `inference`, `unverified`, `citation failed` |
+| `claims[].pending_review`, `inference`, `verification_status` | The same information as booleans and the worst verification status |
+| `claims[].checks` | Code warnings, e.g. `time not found in the cited findings: 9:45`. Show them in amber. |
+| `dropped[]`, `dropped_count` | Draft claims the code removed (no valid citation, or a statement of guilt), with the reason |
+| `excluded_rejected` | Findings the officer rejected; they are never in the report |
+| `pending_review_count` | Cited findings still pending review |
+| `files[]` | Evidence files with SHA-256, for the report header |
+| `disclaimer` | Show it at the top (and when printing) |
+
+`GET /cases/{case_id}/report/markdown` downloads the latest report as a `.md` file (`text/markdown`,
+UTF-8, attachment). Each claim carries its labels and numbered source notes (file, location, quote,
+verification status). Every download is audited as an `export`. `examples/report_markdown.md` shows the
+format. For print or PDF, render the JSON report with print CSS (Devanagari in quotes must print correctly).
+
+## 10. Ask (`/cases/{case_id}/ask`)
+
+`POST /cases/{case_id}/ask` with `{"question": "..."}` (1 to 1000 characters, Hindi or English) returns
+the answer (200).
+- It makes one call to the standard model: a few seconds in real mode.
+- The question and answer are stored. `GET /cases/{case_id}/ask` returns the history, oldest first, for the
+  chat view.
+
+| Field | Meaning |
+|---|---|
+| `answer` | In the question's language (Hindi in Devanagari). Uses only this case's findings and source text. |
+| `answerable` | `yes` · `partly` (some of it is missing; the answer says what) · `no` (the evidence does not answer it; the answer says so plainly). Show `no` as an honest "not in the evidence" state, not as an error. |
+| `citations[]` | Same shape as report citations. `finding_id: null` means a direct quote of the document text or transcript, re-checked in code against the source at that place before it is returned. Failed quotes are removed. |
+| `cited` | At least one citation backs the answer |
+| `warnings[]` | Show them prominently. The most important is `Uncited answer: ...`, an answer that claims to answer but has no valid citation: never present it as fact. Others: quotes removed, loaded wording replaced, guilt statement replaced. |
+
+The agent never labels anyone a suspect or thief, even when the question does, and never states guilt or
+innocence. A question about guilt gets a fixed reply that this is for the officer and the court.
+
+## 11. Evidence integrity
 
 - `sha256_hash` on every file is the SHA-256 computed at upload. Show it shortened, copyable in full.
 - `POST /cases/{case_id}/verify-integrity` re-hashes every stored original. Each file gets a `status`:
@@ -263,7 +315,7 @@ dimmed or hidden.
   - `missing`: the stored file is gone
 - `all_ok` summarises the whole case.
 
-## 10. Regenerating this contract (backend developer)
+## 12. Regenerating this contract (backend developer)
 
 From `backend/` with the venv active:
 ```

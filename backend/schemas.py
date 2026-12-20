@@ -342,3 +342,89 @@ class TranscriptOut(BaseModel):
     filename: str
     language: str | None
     transcript: list[TranscriptSegment]
+
+
+# ---------------- report and ask (Phase 6) ----------------
+class ClaimCitation(BaseModel):
+    """A source behind a report claim or an Ask answer."""
+    finding_id: str | None = Field(description="The finding this citation came from (null for a direct quote of "
+                                               "the source text cited by the Ask agent)")
+    citation_id: str | None = Field(description="The finding citation's id, when it came from a finding")
+    file_id: str
+    filename: str
+    file_type: EvidenceType
+    location: str
+    locator: Locator
+    quoted_snippet: str
+    verification_status: VerificationStatus
+    verification_note: str | None = None
+
+
+ReportSectionKey = Literal["summary", "timeline", "contradictions", "gaps", "possible_links", "follow_ups"]
+
+
+class ReportClaim(BaseModel):
+    id: str = Field(description="Stable within one report, e.g. 'summary-1'")
+    text: str
+    finding_ids: list[str] = Field(description="Findings this claim rests on (open them in the traceability panel)")
+    citations: list[ClaimCitation] = Field(description="All citations of those findings, attached in code")
+    pending_review: bool = Field(description="At least one cited finding is still pending officer review")
+    inference: bool = Field(description="At least one cited finding is an inference")
+    verification_status: VerificationStatus = Field(description="Worst verification status of the cited findings")
+    labels: list[str] = Field(description="Ready-made badges: 'pending officer review', 'inference', "
+                                          "'unverified', 'citation failed'")
+    checks: list[str] = Field(description="Warnings from code checks, e.g. a time not found in the cited findings")
+
+
+class ReportSection(BaseModel):
+    key: ReportSectionKey
+    title: str
+    claims: list[ReportClaim]
+
+
+class DroppedClaim(BaseModel):
+    section: str
+    text: str
+    reason: str
+
+
+class ReportFile(BaseModel):
+    file_id: str
+    filename: str
+    type: EvidenceType
+    sha256: str
+
+
+class ReportOut(BaseModel):
+    id: str
+    case_id: str
+    case_title: str
+    incident_date: date | None
+    timezone: str
+    created_at: datetime
+    model: str | None = Field(description="Model that wrote it ('mock' in mock mode)")
+    disclaimer: str
+    files: list[ReportFile]
+    sections: list[ReportSection] = Field(description="Always the six sections, in report order (may be empty)")
+    dropped: list[DroppedClaim] = Field(description="Claims removed by code checks (no valid citation, guilt...)")
+    dropped_count: int
+    excluded_rejected: int = Field(description="Findings left out because the officer rejected them")
+    pending_review_count: int = Field(description="Cited findings still pending officer review")
+
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=1, max_length=1000, description="Hindi or English")
+
+
+class AskOut(BaseModel):
+    id: str
+    case_id: str
+    created_at: datetime
+    question: str
+    answer: str = Field(description="In the language of the question")
+    answerable: Literal["yes", "partly", "no"] = Field(
+        description="no = the evidence does not answer the question (the answer says so)")
+    cited: bool = Field(description="At least one citation backs the answer")
+    warnings: list[str] = Field(description="Show prominently, e.g. 'uncited answer'")
+    citations: list[ClaimCitation]
+    model: str | None

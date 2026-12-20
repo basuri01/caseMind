@@ -1,14 +1,14 @@
 {
-  "case_id": "000000000000000000000000000000f6",
+  "case_id": "000000000000000000000000000000fa",
   "running": true,
   "status": "running",
-  "run_id": "000000000000000000000000000000f9",
+  "run_id": "000000000000000000000000000000fd",
   "stages": [
     {
-      "id": "000000000000000000000000000000fa",
-      "run_id": "000000000000000000000000000000f9",
+      "id": "000000000000000000000000000000fe",
+      "run_id": "000000000000000000000000000000fd",
       "stage": "extract",
-      "file_id": "000000000000000000000000000000f7",
+      "file_id": "000000000000000000000000000000fb",
       "status": "pending",
       "message": null,
       "error": null,
@@ -16,10 +16,10 @@
       "finished_at": null
     },
     {
-      "id": "000000000000000000000000000000fb",
-      "run_id": "000000000000000000000000000000f9",
+      "id": "000000000000000000000000000000ff",
+      "run_id": "000000000000000000000000000000fd",
       "stage": "extract",
-      "file_id": "000000000000000000000000000000f8",
+      "file_id": "000000000000000000000000000000fc",
       "status": "rate_limited",
       "message": "rate limited, retrying in 12 s (attempt 2 of 6, HTTP 429 RESOURCE_EXHAUSTED)",
       "error": null,
@@ -27,8 +27,8 @@
       "finished_at": null
     },
     {
-      "id": "000000000000000000000000000000fc",
-      "run_id": "000000000000000000000000000000f9",
+      "id": "00000000000000000000000000000100",
+      "run_id": "000000000000000000000000000000fd",
       "stage": "entities",
       "file_id": null,
       "status": "pending",
@@ -38,8 +38,8 @@
       "finished_at": null
     },
     {
-      "id": "000000000000000000000000000000fd",
-      "run_id": "000000000000000000000000000000f9",
+      "id": "00000000000000000000000000000101",
+      "run_id": "000000000000000000000000000000fd",
       "stage": "timeline",
       "file_id": null,
       "status": "pending",
@@ -49,8 +49,8 @@
       "finished_at": null
     },
     {
-      "id": "000000000000000000000000000000fe",
-      "run_id": "000000000000000000000000000000f9",
+      "id": "00000000000000000000000000000102",
+      "run_id": "000000000000000000000000000000fd",
       "stage": "correlation",
       "file_id": null,
       "status": "pending",
@@ -60,8 +60,8 @@
       "finished_at": null
     },
     {
-      "id": "000000000000000000000000000000ff",
-      "run_id": "000000000000000000000000000000f9",
+      "id": "00000000000000000000000000000103",
+      "run_id": "000000000000000000000000000000fd",
       "stage": "verification",
       "file_id": null,
       "status": "pending",
@@ -73,28 +73,28 @@
   ],
   "files": [
     {
-      "id": "000000000000000000000000000000f7",
-      "case_id": "000000000000000000000000000000f6",
+      "id": "000000000000000000000000000000fb",
+      "case_id": "000000000000000000000000000000fa",
       "filename": "witness_1_statement_en.txt",
       "type": "document",
       "mime_type": "text/plain",
       "size_bytes": 1142,
       "sha256_hash": "9502e190929f81a854f450c8ef17d2dda132b4a76af55f2d35ceb2336971aa5d",
-      "uploaded_at": "2026-12-19T18:46:43.025538Z",
+      "uploaded_at": "2026-12-19T19:34:21.287875Z",
       "clock_offset_seconds": 0,
       "processing_status": "queued",
       "status_message": null,
       "error_message": null
     },
     {
-      "id": "000000000000000000000000000000f8",
-      "case_id": "000000000000000000000000000000f6",
+      "id": "000000000000000000000000000000fc",
+      "case_id": "000000000000000000000000000000fa",
       "filename": "call_recording.mp3",
       "type": "audio",
       "mime_type": "audio/mpeg",
       "size_bytes": 250820,
       "sha256_hash": "dc41a522288313b24f068198a7f5f7528fb9de6b031ed81762f16422d52d1f83",
-      "uploaded_at": "2026-12-19T18:46:43.029012Z",
+      "uploaded_at": "2026-12-19T19:34:21.292724Z",
       "clock_offset_seconds": -90,
       "processing_status": "rate_limited",
       "status_message": "rate limited, retrying in 12 s (attempt 2 of 6, HTTP 429 RESOURCE_EXHAUSTED)",

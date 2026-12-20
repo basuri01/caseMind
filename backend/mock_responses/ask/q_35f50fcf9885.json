@@ -1,0 +1,15 @@
+{
+ "answerable": "yes",
+ "answer": "The latest time the motorcycle is reported parked is 9:30 PM (PM inferred from 'रात'): the shopkeeper says a black motorcycle was still parked in front of his shop when he closed it. This conflicts with witness 1, who says it was ridden away at around 9:10 PM.",
+ "finding_ids": [
+  "F15",
+  "F13"
+ ],
+ "quotes": [
+  {
+   "source_id": "D4",
+   "location": "p1 L11-12",
+   "quote": "तब दुकान के सामने एक काली मोटरसाइकिल खड़ी थी।"
+  }
+ ]
+}

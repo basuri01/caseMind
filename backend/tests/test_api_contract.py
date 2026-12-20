@@ -34,7 +34,8 @@ def test_example_matches_openapi_schema(ex):
 def test_every_get_endpoint_has_an_example():
     gets = {p for p, ops in OPENAPI["paths"].items() if "get" in ops}
     covered = {e["path"] for e in INDEX if e["method"] == "get" and e["status"] == 200}
-    binary = {"/cases/{case_id}/files/{file_id}/content"}  # file bytes, not JSON
+    # file bytes / Markdown text, not JSON (examples/report_markdown.md holds the Markdown example)
+    binary = {"/cases/{case_id}/files/{file_id}/content", "/cases/{case_id}/report/markdown"}
     assert gets - covered - binary == set()
 
 

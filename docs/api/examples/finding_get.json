@@ -2,7 +2,7 @@
   "id": "000000000000000000000000000000df",
   "case_id": "00000000000000000000000000000007",
   "finding_type": "contradiction",
-  "text": "Witness statement (F6) says the man rode the black motorcycle away at around 9:10 PM, while the shopkeeper (F7) says a black motorcycle was still parked in front of the shop when he closed at 9:30 PM. Both cannot be true of the same motorcycle as stated; the shopkeeper's PM is inferred from 'रात' and the witness's time is approximate.",
+  "text": "Witness statement says the man rode the black motorcycle away at around 9:10 PM, while the shopkeeper says a black motorcycle was still parked in front of the shop when he closed at 9:30 PM. Both cannot be true of the same motorcycle as stated; the shopkeeper's PM is inferred from 'रात' and the witness's time is approximate.",
   "kind": "observation",
   "certainty": "paraphrase",
   "confidence": 0.75,
@@ -10,7 +10,7 @@
   "officer_decision": "approved",
   "decision": {
     "decided_by": "officer",
-    "decided_at": "2026-12-19T18:46:42.681557Z",
+    "decided_at": "2026-12-19T19:34:20.877335Z",
     "note": "Both statements checked against the originals."
   },
   "raw_time": null,
@@ -45,7 +45,7 @@
       "time of E8 was worked out, not stated"
     ]
   },
-  "created_at": "2026-12-19T18:46:42.609200Z",
+  "created_at": "2026-12-19T19:34:20.818092Z",
   "citations": [
     {
       "id": "000000000000000000000000000000e6",

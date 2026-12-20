@@ -152,6 +152,62 @@
     "description": "Merged entities and their links"
   },
   {
+    "file": "error_404_no_report.json",
+    "method": "get",
+    "path": "/cases/{case_id}/report",
+    "url": "/cases/00000000000000000000000000000007/report",
+    "status": 404,
+    "description": "Error: no report generated yet"
+  },
+  {
+    "file": "report_generate.json",
+    "method": "post",
+    "path": "/cases/{case_id}/report",
+    "url": "/cases/00000000000000000000000000000007/report",
+    "status": 201,
+    "description": "Generate a cited report (one uncited draft claim dropped)"
+  },
+  {
+    "file": "report.json",
+    "method": "get",
+    "path": "/cases/{case_id}/report",
+    "url": "/cases/00000000000000000000000000000007/report",
+    "status": 200,
+    "description": "Latest report with citations"
+  },
+  {
+    "file": "ask_answer_en.json",
+    "method": "post",
+    "path": "/cases/{case_id}/ask",
+    "url": "/cases/00000000000000000000000000000007/ask",
+    "status": 200,
+    "description": "Ask: When was the motorcycle last seen parked?"
+  },
+  {
+    "file": "ask_answer_hi.json",
+    "method": "post",
+    "path": "/cases/{case_id}/ask",
+    "url": "/cases/00000000000000000000000000000007/ask",
+    "status": 200,
+    "description": "Ask: मोटरसाइकिल का नंबर क्या है?"
+  },
+  {
+    "file": "ask_not_answerable.json",
+    "method": "post",
+    "path": "/cases/{case_id}/ask",
+    "url": "/cases/00000000000000000000000000000007/ask",
+    "status": 200,
+    "description": "Ask: What colour was the thief's shoes?"
+  },
+  {
+    "file": "ask_history.json",
+    "method": "get",
+    "path": "/cases/{case_id}/ask",
+    "url": "/cases/00000000000000000000000000000007/ask",
+    "status": 200,
+    "description": "Questions and answers, oldest first"
+  },
+  {
     "file": "verify_integrity.json",
     "method": "post",
     "path": "/cases/{case_id}/verify-integrity",
@@ -179,7 +235,7 @@
     "file": "files_upload.json",
     "method": "post",
     "path": "/cases/{case_id}/files",
-    "url": "/cases/000000000000000000000000000000f6/files",
+    "url": "/cases/000000000000000000000000000000fa/files",
     "status": 201,
     "description": "Upload files (multipart, field 'files')"
   },
@@ -187,7 +243,7 @@
     "file": "clock_offset.json",
     "method": "patch",
     "path": "/cases/{case_id}/files/{file_id}/clock-offset",
-    "url": "/cases/000000000000000000000000000000f6/files/000000000000000000000000000000f8/clock-offset",
+    "url": "/cases/000000000000000000000000000000fa/files/000000000000000000000000000000fc/clock-offset",
     "status": 200,
     "description": "Set a file's clock offset"
   },
@@ -195,7 +251,7 @@
     "file": "pipeline_status_running.json",
     "method": "get",
     "path": "/cases/{case_id}/pipeline/status",
-    "url": "/cases/000000000000000000000000000000f6/pipeline/status",
+    "url": "/cases/000000000000000000000000000000fa/pipeline/status",
     "status": 200,
     "description": "Pipeline status while running, with a rate-limited file"
   },
@@ -203,15 +259,23 @@
     "file": "error_409_pipeline_running.json",
     "method": "post",
     "path": "/cases/{case_id}/pipeline/run",
-    "url": "/cases/000000000000000000000000000000f6/pipeline/run",
+    "url": "/cases/000000000000000000000000000000fa/pipeline/run",
     "status": 409,
     "description": "Error: a run is already in progress"
+  },
+  {
+    "file": "error_409_not_ready.json",
+    "method": "post",
+    "path": "/cases/{case_id}/ask",
+    "url": "/cases/000000000000000000000000000000fa/ask",
+    "status": 409,
+    "description": "Error: the case has not been analysed yet"
   },
   {
     "file": "pipeline_run.json",
     "method": "post",
     "path": "/cases/{case_id}/pipeline/run",
-    "url": "/cases/000000000000000000000000000000f6/pipeline/run?force=false",
+    "url": "/cases/000000000000000000000000000000fa/pipeline/run?force=false",
     "status": 202,
     "description": "Start a run (202; then poll status)"
   },
@@ -227,7 +291,7 @@
     "file": "error_409_duplicate.json",
     "method": "post",
     "path": "/cases/{case_id}/files",
-    "url": "/cases/000000000000000000000000000000f6/files",
+    "url": "/cases/000000000000000000000000000000fa/files",
     "status": 409,
     "description": "Error: same content already uploaded"
   },
@@ -235,7 +299,7 @@
     "file": "error_415.json",
     "method": "post",
     "path": "/cases/{case_id}/files",
-    "url": "/cases/000000000000000000000000000000f6/files",
+    "url": "/cases/000000000000000000000000000000fa/files",
     "status": 415,
     "description": "Error: unsupported file type"
   },
@@ -243,7 +307,7 @@
     "file": "error_413.json",
     "method": "post",
     "path": "/cases/{case_id}/files",
-    "url": "/cases/000000000000000000000000000000f6/files",
+    "url": "/cases/000000000000000000000000000000fa/files",
     "status": 413,
     "description": "Error: file too large (MAX_UPLOAD_MB)"
   },

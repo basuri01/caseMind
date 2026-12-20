@@ -367,3 +367,25 @@ def make_finding(
     )
     f.citations.append(FindingCitation(file_id=file.id, position=0, location=location, quoted_snippet=snippet or ""))
     return f
+
+
+# ---------------- neutral language (correlation, report, ask) ----------------
+_DEV = "\u0900-\u097F"
+_LOADED_EN = re.compile(r"\b(suspects?|thie(?:f|ves)|culprits?|offenders?|accused|criminals?|perpetrators?)\b", re.I)
+_LOADED_HI = re.compile(rf"(?<![\w{_DEV}])(चोरों|चोर|संदिग्धों|संदिग्ध|अपराधियों|अपराधी|मुलजिम|आरोपी)(?![\w{_DEV}])")
+_GUILT = re.compile(rf"\b(guilty|guilt|culpable|innocent|innocence)\b|(?<![\w{_DEV}])(दोषी|निर्दोष|गुनहगार)(?![\w{_DEV}])",
+                    re.I)
+
+
+def neutral_text(s: str) -> tuple[str, bool]:
+    """Loaded labels for people (suspect, thief, culprit, चोर, संदिग्ध...) -> 'person' / 'व्यक्ति'.
+    Returns (text, changed)."""
+    new = _LOADED_EN.sub("person", s or "")
+    new = re.sub(r"(संदिग्ध|आरोपी|अपराधी)\s+व्यक्ति", "व्यक्ति", new)  # "suspect person" -> "person"
+    new = _LOADED_HI.sub("व्यक्ति", new)
+    return new, new != (s or "")
+
+
+def judges_guilt(s: str) -> bool:
+    """True when the text states or denies guilt (guilty, innocent, दोषी...): the app never decides guilt."""
+    return bool(_GUILT.search(s or ""))

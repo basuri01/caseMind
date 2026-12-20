@@ -1,0 +1,8 @@
+{
+  "error": {
+    "status": 404,
+    "code": "not_available",
+    "message": "No report yet: generate one first.",
+    "details": null
+  }
+}

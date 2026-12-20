@@ -33,6 +33,7 @@ ERROR_CODES = {
     "conflict": "Generic conflict.",
     "duplicate_file": "409: a file with identical content (same SHA-256) is already in this case.",
     "pipeline_running": "409: a pipeline run is already in progress for this case.",
+    "not_ready": "409: the case has no analysis yet (run the pipeline first), e.g. before a report or a question.",
     "file_too_large": "413: the file exceeds MAX_UPLOAD_MB.",
     "unsupported_file_type": "415: the file extension is not a supported evidence type.",
     "range_not_satisfiable": "416: the requested byte range is outside the file.",

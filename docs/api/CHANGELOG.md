@@ -3,6 +3,25 @@
 Every change to an endpoint, field or enum is listed here, newest first.
 **Breaking** marks changes that need frontend changes.
 
+## 2026-12-20: Report and Ask (API version 0.6.0)
+
+No breaking changes; everything is additive.
+
+- **New endpoints:**
+  - `POST /cases/{case_id}/report?force=` (201) generates a cited report.
+  - `GET /cases/{case_id}/report` returns the latest report.
+  - `GET /cases/{case_id}/report/markdown` downloads it as Markdown (audited as an export).
+  - `POST /cases/{case_id}/ask` answers a question; `GET /cases/{case_id}/ask` returns the history.
+- **New schemas:** `ReportOut`, `ReportSection`, `ReportClaim`, `ClaimCitation`, `DroppedClaim`,
+  `ReportFile`, `AskIn`, `AskOut`.
+- **New error code:** `not_ready` (409): report or Ask on a case that has not been analysed.
+- **Behaviour:** contradiction, gap and link texts no longer contain the agent's internal ids (such as
+  "(E7)"). This takes effect after the next pipeline run, and the fields are unchanged.
+- **New examples:**
+  - `report_generate`, `report`, `report_markdown.md`
+  - `ask_answer_en`, `ask_answer_hi`, `ask_not_answerable`, `ask_history`
+  - `error_404_no_report`, `error_409_not_ready`
+
 ## 2026-12-20: Initial contract (API version 0.5.0)
 
 This is the first published contract: `openapi.json`, `API_NOTES.md` and `examples/`. Build against it.

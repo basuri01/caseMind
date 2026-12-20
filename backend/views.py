@@ -224,3 +224,20 @@ def build_graph(db: Session, case_id: str) -> tuple[list[GraphNode], list[GraphE
                                            label=((f.extra or {}).get("link_type") or "possible link").replace("_", " "),
                                            finding_id=f.id, officer_decision=f.officer_decision))
     return nodes, edges
+
+
+# ---------------- report / ask citations ----------------
+def claim_citation(f: Finding, c) -> dict:
+    """A finding's citation in the report/ask shape (ClaimCitation)."""
+    return {"finding_id": f.id, "citation_id": c.id, "file_id": c.file_id,
+            "filename": c.file.filename if c.file else "", "file_type": c.file.type if c.file else "document",
+            "location": c.location, "locator": parse_locator(c.location).model_dump(),
+            "quoted_snippet": c.quoted_snippet, "verification_status": c.verification_status,
+            "verification_note": c.verification_note}
+
+
+def quote_citation(file: EvidenceFile, location: str, quote: str, status: str, note: str) -> dict:
+    """A direct quote of a source (Ask agent), already checked against the source."""
+    return {"finding_id": None, "citation_id": None, "file_id": file.id, "filename": file.filename,
+            "file_type": file.type, "location": location, "locator": parse_locator(location).model_dump(),
+            "quoted_snippet": quote, "verification_status": status, "verification_note": note}

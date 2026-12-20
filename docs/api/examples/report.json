@@ -1,0 +1,1252 @@
+{
+  "id": "000000000000000000000000000000f6",
+  "case_id": "00000000000000000000000000000007",
+  "case_title": "Sample: Motorcycle theft, Market Road, Noida",
+  "incident_date": "2026-12-10",
+  "timezone": "Asia/Kolkata",
+  "created_at": "2026-12-19T19:34:21.124620Z",
+  "model": "mock",
+  "disclaimer": "Investigative assistance only. Findings require officer verification.",
+  "files": [
+    {
+      "file_id": "0000000000000000000000000000000d",
+      "filename": "call_recording.mp3",
+      "type": "audio",
+      "sha256": "dc41a522288313b24f068198a7f5f7528fb9de6b031ed81762f16422d52d1f83"
+    },
+    {
+      "file_id": "0000000000000000000000000000000e",
+      "filename": "cctv_market_road.mp4",
+      "type": "video",
+      "sha256": "9e662e2d36680c705ebdca21a18578f8c47dcd8c694769799887b73c53ad5d04"
+    },
+    {
+      "file_id": "00000000000000000000000000000008",
+      "filename": "fir.pdf",
+      "type": "document",
+      "sha256": "05342b1ef72333f46f485ff54949d4a0b699559e5a82c1b2cb1d60811e620f24"
+    },
+    {
+      "file_id": "0000000000000000000000000000000b",
+      "filename": "inspection_report.txt",
+      "type": "document",
+      "sha256": "db04c5b9f53e2b7a74103a65bfea90c39075d1521ba9ae46e080cedcb3bb7cae"
+    },
+    {
+      "file_id": "0000000000000000000000000000000c",
+      "filename": "owner_photo_motorcycle.jpg",
+      "type": "image",
+      "sha256": "47b2961cbf49976e9809f0738dbf2230efe5cd94ad28cafc8a268539b48cfa58"
+    },
+    {
+      "file_id": "00000000000000000000000000000009",
+      "filename": "witness_1_statement_en.txt",
+      "type": "document",
+      "sha256": "9502e190929f81a854f450c8ef17d2dda132b4a76af55f2d35ceb2336971aa5d"
+    },
+    {
+      "file_id": "0000000000000000000000000000000a",
+      "filename": "witness_2_shopkeeper_hi.txt",
+      "type": "document",
+      "sha256": "8632009f5f1568dbdb82d370d13043a5273d06604581244a277ae68df1b94124"
+    }
+  ],
+  "sections": [
+    {
+      "key": "summary",
+      "title": "Summary",
+      "claims": [
+        {
+          "id": "summary-1",
+          "text": "The complainant reports that his black Hero Splendor motorcycle, parked outside Sharma General Store on Market Road at about 9:00 PM, was missing when he returned at about 10:15 PM.",
+          "finding_ids": [
+            "0000000000000000000000000000001b",
+            "0000000000000000000000000000001d"
+          ],
+          "citations": [
+            {
+              "finding_id": "0000000000000000000000000000001b",
+              "citation_id": "00000000000000000000000000000025",
+              "file_id": "00000000000000000000000000000008",
+              "filename": "fir.pdf",
+              "file_type": "document",
+              "location": "p1 L18",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 18,
+                "line_end": 18,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "on 10/12/2026 at about 9:00 PM I parked my black",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "0000000000000000000000000000001d",
+              "citation_id": "00000000000000000000000000000027",
+              "file_id": "00000000000000000000000000000008",
+              "filename": "fir.pdf",
+              "file_type": "document",
+              "location": "p1 L21-22",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 21,
+                "line_end": 22,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "When I returned at about 10:15 PM the motorcycle was not there.",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "verified",
+          "labels": [
+            "pending officer review"
+          ],
+          "checks": []
+        },
+        {
+          "id": "summary-2",
+          "text": "Witness 1 says a man in a dark jacket wearing a helmet rode a black motorcycle away from outside the store at around 9:10 PM, while the shopkeeper says a black motorcycle was still parked there when he closed at 9:30 PM.",
+          "finding_ids": [
+            "000000000000000000000000000000df",
+            "00000000000000000000000000000031",
+            "00000000000000000000000000000042"
+          ],
+          "citations": [
+            {
+              "finding_id": "000000000000000000000000000000df",
+              "citation_id": "000000000000000000000000000000e6",
+              "file_id": "00000000000000000000000000000009",
+              "filename": "witness_1_statement_en.txt",
+              "file_type": "document",
+              "location": "p1 L14-15",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 14,
+                "line_end": 15,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "Then he started the bike and rode it away towards the main crossing",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "000000000000000000000000000000df",
+              "citation_id": "000000000000000000000000000000e7",
+              "file_id": "0000000000000000000000000000000a",
+              "filename": "witness_2_shopkeeper_hi.txt",
+              "file_type": "document",
+              "location": "p1 L11-12",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 11,
+                "line_end": 12,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "तब दुकान के सामने एक काली मोटरसाइकिल खड़ी थी।",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "00000000000000000000000000000031",
+              "citation_id": "0000000000000000000000000000003a",
+              "file_id": "00000000000000000000000000000009",
+              "filename": "witness_1_statement_en.txt",
+              "file_type": "document",
+              "location": "p1 L14-15",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 14,
+                "line_end": 15,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "Then he started the bike and rode it away towards the main crossing",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "00000000000000000000000000000042",
+              "citation_id": "00000000000000000000000000000049",
+              "file_id": "0000000000000000000000000000000a",
+              "filename": "witness_2_shopkeeper_hi.txt",
+              "file_type": "document",
+              "location": "p1 L11-12",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 11,
+                "line_end": 12,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "तब दुकान के सामने एक काली मोटरसाइकिल खड़ी थी।",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "verified",
+          "labels": [
+            "pending officer review"
+          ],
+          "checks": []
+        },
+        {
+          "id": "summary-3",
+          "text": "The spot inspection found fragments of a broken steering lock with fresh tool marks and a piece of red synthetic fabric on the shutter railing; no usable fingerprints were found.",
+          "finding_ids": [
+            "00000000000000000000000000000050",
+            "00000000000000000000000000000051",
+            "00000000000000000000000000000052",
+            "00000000000000000000000000000053"
+          ],
+          "citations": [
+            {
+              "finding_id": "00000000000000000000000000000050",
+              "citation_id": "0000000000000000000000000000005b",
+              "file_id": "0000000000000000000000000000000b",
+              "filename": "inspection_report.txt",
+              "file_type": "document",
+              "location": "p1 L10",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 10,
+                "line_end": 10,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "Fragments of a broken steering lock were found on the road surface",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "00000000000000000000000000000051",
+              "citation_id": "0000000000000000000000000000005c",
+              "file_id": "0000000000000000000000000000000b",
+              "filename": "inspection_report.txt",
+              "file_type": "document",
+              "location": "p1 L12",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 12,
+                "line_end": 12,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "The lock fragments show fresh tool marks consistent with forced breaking.",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "00000000000000000000000000000052",
+              "citation_id": "0000000000000000000000000000005d",
+              "file_id": "0000000000000000000000000000000b",
+              "filename": "inspection_report.txt",
+              "file_type": "document",
+              "location": "p1 L14",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 14,
+                "line_end": 14,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "No usable fingerprints were found on the lock fragments.",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "00000000000000000000000000000053",
+              "citation_id": "0000000000000000000000000000005e",
+              "file_id": "0000000000000000000000000000000b",
+              "filename": "inspection_report.txt",
+              "file_type": "document",
+              "location": "p1 L15",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 15,
+                "line_end": 15,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "A small piece of red synthetic fabric was found caught on the edge of the",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "verified",
+          "labels": [
+            "pending officer review"
+          ],
+          "checks": []
+        },
+        {
+          "id": "summary-4",
+          "text": "A Gupta Electronics camera shows a dark motorcycle with one rider passing at 21:42; whether it is the reported motorcycle is not established.",
+          "finding_ids": [
+            "00000000000000000000000000000091",
+            "000000000000000000000000000000e3"
+          ],
+          "citations": [
+            {
+              "finding_id": "00000000000000000000000000000091",
+              "citation_id": "00000000000000000000000000000098",
+              "file_id": "0000000000000000000000000000000e",
+              "filename": "cctv_market_road.mp4",
+              "file_type": "video",
+              "location": "video 00:03-00:04",
+              "locator": {
+                "kind": "media",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": 3.0,
+                "end_seconds": 4.0,
+                "region": null
+              },
+              "quoted_snippet": "10-12-2026 21:42:05",
+              "verification_status": "unverified",
+              "verification_note": "Footage not re-checked in code; verify by watching the cited time"
+            },
+            {
+              "finding_id": "000000000000000000000000000000e3",
+              "citation_id": "000000000000000000000000000000ed",
+              "file_id": "0000000000000000000000000000000e",
+              "filename": "cctv_market_road.mp4",
+              "file_type": "video",
+              "location": "video 00:00-00:07",
+              "locator": {
+                "kind": "media",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": 0.0,
+                "end_seconds": 7.0,
+                "region": null
+              },
+              "quoted_snippet": "",
+              "verification_status": "unverified",
+              "verification_note": "Media not re-checked; verify by viewing the cited position"
+            },
+            {
+              "finding_id": "000000000000000000000000000000e3",
+              "citation_id": "000000000000000000000000000000ee",
+              "file_id": "00000000000000000000000000000008",
+              "filename": "fir.pdf",
+              "file_type": "document",
+              "location": "p1 L14",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 14,
+                "line_end": 14,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "Registration No.: UP16 AB 4521",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "000000000000000000000000000000e3",
+              "citation_id": "000000000000000000000000000000ef",
+              "file_id": "0000000000000000000000000000000d",
+              "filename": "call_recording.mp3",
+              "file_type": "audio",
+              "location": "audio 00:11-00:15",
+              "locator": {
+                "kind": "media",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": 11.0,
+                "end_seconds": 15.0,
+                "region": null
+              },
+              "quoted_snippet": "Hero Splendor, काले रंग की। नंबर है UP16 AB 4521।",
+              "verification_status": "unverified",
+              "verification_note": "Quote matches the transcript at 00:11 [exact]; the audio itself has not been re-checked"
+            }
+          ],
+          "pending_review": true,
+          "inference": true,
+          "verification_status": "unverified",
+          "labels": [
+            "pending officer review",
+            "inference",
+            "unverified"
+          ],
+          "checks": []
+        }
+      ]
+    },
+    {
+      "key": "timeline",
+      "title": "Timeline of key events",
+      "claims": [
+        {
+          "id": "timeline-1",
+          "text": "~21:00 (±15 min): the complainant parks the motorcycle outside Sharma General Store.",
+          "finding_ids": [
+            "0000000000000000000000000000001b",
+            "00000000000000000000000000000076"
+          ],
+          "citations": [
+            {
+              "finding_id": "0000000000000000000000000000001b",
+              "citation_id": "00000000000000000000000000000025",
+              "file_id": "00000000000000000000000000000008",
+              "filename": "fir.pdf",
+              "file_type": "document",
+              "location": "p1 L18",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 18,
+                "line_end": 18,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "on 10/12/2026 at about 9:00 PM I parked my black",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "00000000000000000000000000000076",
+              "citation_id": "00000000000000000000000000000083",
+              "file_id": "0000000000000000000000000000000d",
+              "filename": "call_recording.mp3",
+              "file_type": "audio",
+              "location": "audio 00:17-00:19",
+              "locator": {
+                "kind": "media",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": 17.0,
+                "end_seconds": 19.0,
+                "region": null
+              },
+              "quoted_snippet": "लगभग नौ बजे, Sharma General Store के बाहर।",
+              "verification_status": "unverified",
+              "verification_note": "Quote matches the transcript at 00:17 [exact]; the audio itself has not been re-checked"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "unverified",
+          "labels": [
+            "pending officer review",
+            "unverified"
+          ],
+          "checks": []
+        },
+        {
+          "id": "timeline-2",
+          "text": "~21:10 (±15 min): witness 1 sees a man in a dark jacket and helmet near the motorcycle, who then rides it away.",
+          "finding_ids": [
+            "0000000000000000000000000000002f",
+            "00000000000000000000000000000031"
+          ],
+          "citations": [
+            {
+              "finding_id": "0000000000000000000000000000002f",
+              "citation_id": "00000000000000000000000000000038",
+              "file_id": "00000000000000000000000000000009",
+              "filename": "witness_1_statement_en.txt",
+              "file_type": "document",
+              "location": "p1 L12-13",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 12,
+                "line_end": 13,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "At around 9:10 PM I saw a man in a dark jacket wearing a helmet near the black motorcycle",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "00000000000000000000000000000031",
+              "citation_id": "0000000000000000000000000000003a",
+              "file_id": "00000000000000000000000000000009",
+              "filename": "witness_1_statement_en.txt",
+              "file_type": "document",
+              "location": "p1 L14-15",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 14,
+                "line_end": 15,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "Then he started the bike and rode it away towards the main crossing",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "verified",
+          "labels": [
+            "pending officer review"
+          ],
+          "checks": []
+        },
+        {
+          "id": "timeline-3",
+          "text": "21:30 (AM/PM inferred): the shopkeeper closes his shop and says a black motorcycle was still parked in front.",
+          "finding_ids": [
+            "00000000000000000000000000000041",
+            "00000000000000000000000000000042"
+          ],
+          "citations": [
+            {
+              "finding_id": "00000000000000000000000000000041",
+              "citation_id": "00000000000000000000000000000048",
+              "file_id": "0000000000000000000000000000000a",
+              "filename": "witness_2_shopkeeper_hi.txt",
+              "file_type": "document",
+              "location": "p1 L11",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 11,
+                "line_end": 11,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "मैंने अपनी दुकान रात 9:30 बजे बंद की।",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "00000000000000000000000000000042",
+              "citation_id": "00000000000000000000000000000049",
+              "file_id": "0000000000000000000000000000000a",
+              "filename": "witness_2_shopkeeper_hi.txt",
+              "file_type": "document",
+              "location": "p1 L11-12",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 11,
+                "line_end": 12,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "तब दुकान के सामने एक काली मोटरसाइकिल खड़ी थी।",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "verified",
+          "labels": [
+            "pending officer review"
+          ],
+          "checks": []
+        },
+        {
+          "id": "timeline-4",
+          "text": "21:42:05: a dark motorcycle with a white panel with a red edge at its front passes the Gupta Electronics camera.",
+          "finding_ids": [
+            "00000000000000000000000000000091"
+          ],
+          "citations": [
+            {
+              "finding_id": "00000000000000000000000000000091",
+              "citation_id": "00000000000000000000000000000098",
+              "file_id": "0000000000000000000000000000000e",
+              "filename": "cctv_market_road.mp4",
+              "file_type": "video",
+              "location": "video 00:03-00:04",
+              "locator": {
+                "kind": "media",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": 3.0,
+                "end_seconds": 4.0,
+                "region": null
+              },
+              "quoted_snippet": "10-12-2026 21:42:05",
+              "verification_status": "unverified",
+              "verification_note": "Footage not re-checked in code; verify by watching the cited time"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "unverified",
+          "labels": [
+            "pending officer review",
+            "unverified"
+          ],
+          "checks": []
+        },
+        {
+          "id": "timeline-5",
+          "text": "~22:15 (±15 min): the complainant returns and finds the motorcycle missing.",
+          "finding_ids": [
+            "0000000000000000000000000000001d",
+            "00000000000000000000000000000078"
+          ],
+          "citations": [
+            {
+              "finding_id": "0000000000000000000000000000001d",
+              "citation_id": "00000000000000000000000000000027",
+              "file_id": "00000000000000000000000000000008",
+              "filename": "fir.pdf",
+              "file_type": "document",
+              "location": "p1 L21-22",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 21,
+                "line_end": 22,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "When I returned at about 10:15 PM the motorcycle was not there.",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "00000000000000000000000000000078",
+              "citation_id": "00000000000000000000000000000085",
+              "file_id": "0000000000000000000000000000000d",
+              "filename": "call_recording.mp3",
+              "file_type": "audio",
+              "location": "audio 00:20-00:24",
+              "locator": {
+                "kind": "media",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": 20.0,
+                "end_seconds": 24.0,
+                "region": null
+              },
+              "quoted_snippet": "मैं सवा दस बजे वापस आया तो bike नहीं थी।",
+              "verification_status": "unverified",
+              "verification_note": "Quote matches the transcript at 00:20 [exact]; the audio itself has not been re-checked"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "unverified",
+          "labels": [
+            "pending officer review",
+            "unverified"
+          ],
+          "checks": []
+        },
+        {
+          "id": "timeline-6",
+          "text": "22:35: the FIR is registered at PS Sector 20.",
+          "finding_ids": [
+            "0000000000000000000000000000001f"
+          ],
+          "citations": [
+            {
+              "finding_id": "0000000000000000000000000000001f",
+              "citation_id": "00000000000000000000000000000029",
+              "file_id": "00000000000000000000000000000008",
+              "filename": "fir.pdf",
+              "file_type": "document",
+              "location": "p1 L4",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 4,
+                "line_end": 4,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "Date and time of FIR: 10/12/2026, 22:35",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "verified",
+          "labels": [
+            "pending officer review"
+          ],
+          "checks": []
+        }
+      ]
+    },
+    {
+      "key": "contradictions",
+      "title": "Contradictions",
+      "claims": [
+        {
+          "id": "contradictions-1",
+          "text": "Witness 1 says the motorcycle was ridden away at around 9:10 PM; the shopkeeper says a black motorcycle was still parked at 9:30 PM. The shopkeeper's PM is inferred and witness 1's time is approximate.",
+          "finding_ids": [
+            "000000000000000000000000000000df"
+          ],
+          "citations": [
+            {
+              "finding_id": "000000000000000000000000000000df",
+              "citation_id": "000000000000000000000000000000e6",
+              "file_id": "00000000000000000000000000000009",
+              "filename": "witness_1_statement_en.txt",
+              "file_type": "document",
+              "location": "p1 L14-15",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 14,
+                "line_end": 15,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "Then he started the bike and rode it away towards the main crossing",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "000000000000000000000000000000df",
+              "citation_id": "000000000000000000000000000000e7",
+              "file_id": "0000000000000000000000000000000a",
+              "filename": "witness_2_shopkeeper_hi.txt",
+              "file_type": "document",
+              "location": "p1 L11-12",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 11,
+                "line_end": 12,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "तब दुकान के सामने एक काली मोटरसाइकिल खड़ी थी।",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            }
+          ],
+          "pending_review": false,
+          "inference": false,
+          "verification_status": "verified",
+          "labels": [],
+          "checks": []
+        }
+      ]
+    },
+    {
+      "key": "gaps",
+      "title": "Gaps: evidence mentioned but not uploaded",
+      "claims": [
+        {
+          "id": "gaps-1",
+          "text": "Footage from the petrol pump camera, mentioned by witness 1 and the caller, has not been uploaded.",
+          "finding_ids": [
+            "000000000000000000000000000000e0"
+          ],
+          "citations": [
+            {
+              "finding_id": "000000000000000000000000000000e0",
+              "citation_id": "000000000000000000000000000000e8",
+              "file_id": "0000000000000000000000000000000d",
+              "filename": "call_recording.mp3",
+              "file_type": "audio",
+              "location": "audio 00:26-00:30",
+              "locator": {
+                "kind": "media",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": 26.0,
+                "end_seconds": 30.0,
+                "region": null
+              },
+              "quoted_snippet": "पर वहाँ पास में petrol pump है, उसका camera शायद सड़क की तरफ है।",
+              "verification_status": "verified",
+              "verification_note": "Re-checked with the audio (supported): The caller says there is a petrol pump nearby and its camera may face the road."
+            },
+            {
+              "finding_id": "000000000000000000000000000000e0",
+              "citation_id": "000000000000000000000000000000e9",
+              "file_id": "00000000000000000000000000000009",
+              "filename": "witness_1_statement_en.txt",
+              "file_type": "document",
+              "location": "p1 L21-22",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 21,
+                "line_end": 22,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "The petrol pump camera at the corner of Market Road faces the road, so it may have recorded him going past.",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "verified",
+          "labels": [
+            "pending officer review"
+          ],
+          "checks": []
+        },
+        {
+          "id": "gaps-2",
+          "text": "The Forensic Science Laboratory report on Exhibits A and B has not been uploaded.",
+          "finding_ids": [
+            "000000000000000000000000000000e1"
+          ],
+          "citations": [
+            {
+              "finding_id": "000000000000000000000000000000e1",
+              "citation_id": "000000000000000000000000000000ea",
+              "file_id": "0000000000000000000000000000000b",
+              "filename": "inspection_report.txt",
+              "file_type": "document",
+              "location": "p1 L22",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 22,
+                "line_end": 22,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "Exhibits A and B were sent to the Forensic Science Laboratory for examination.",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "verified",
+          "labels": [
+            "pending officer review"
+          ],
+          "checks": []
+        }
+      ]
+    },
+    {
+      "key": "possible_links",
+      "title": "Possible links (for officer verification)",
+      "claims": [
+        {
+          "id": "possible_links-1",
+          "text": "The red fabric found on the shutter railing (Exhibit B) is possibly from the red cloth tied to the handlebar in the owner's photo; the photo cannot show whether that cloth is synthetic.",
+          "finding_ids": [
+            "000000000000000000000000000000e2"
+          ],
+          "citations": [
+            {
+              "finding_id": "000000000000000000000000000000e2",
+              "citation_id": "000000000000000000000000000000eb",
+              "file_id": "0000000000000000000000000000000b",
+              "filename": "inspection_report.txt",
+              "file_type": "document",
+              "location": "p1 L17",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 17,
+                "line_end": 17,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "and marked as Exhibit B.",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "000000000000000000000000000000e2",
+              "citation_id": "000000000000000000000000000000ec",
+              "file_id": "0000000000000000000000000000000c",
+              "filename": "owner_photo_motorcycle.jpg",
+              "file_type": "image",
+              "location": "image: centre-right",
+              "locator": {
+                "kind": "image",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": "centre-right"
+              },
+              "quoted_snippet": "",
+              "verification_status": "unverified",
+              "verification_note": "Media not re-checked; verify by viewing the cited position"
+            }
+          ],
+          "pending_review": true,
+          "inference": true,
+          "verification_status": "unverified",
+          "labels": [
+            "pending officer review",
+            "inference",
+            "unverified"
+          ],
+          "checks": []
+        },
+        {
+          "id": "possible_links-2",
+          "text": "The dark motorcycle on the Gupta Electronics camera is possibly the reported motorcycle, but it shows a white panel with a red edge at the front, which the owner's photo of an all-black motorcycle does not show, and no plate is readable.",
+          "finding_ids": [
+            "000000000000000000000000000000e3",
+            "00000000000000000000000000000091",
+            "00000000000000000000000000000065"
+          ],
+          "citations": [
+            {
+              "finding_id": "000000000000000000000000000000e3",
+              "citation_id": "000000000000000000000000000000ed",
+              "file_id": "0000000000000000000000000000000e",
+              "filename": "cctv_market_road.mp4",
+              "file_type": "video",
+              "location": "video 00:00-00:07",
+              "locator": {
+                "kind": "media",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": 0.0,
+                "end_seconds": 7.0,
+                "region": null
+              },
+              "quoted_snippet": "",
+              "verification_status": "unverified",
+              "verification_note": "Media not re-checked; verify by viewing the cited position"
+            },
+            {
+              "finding_id": "000000000000000000000000000000e3",
+              "citation_id": "000000000000000000000000000000ee",
+              "file_id": "00000000000000000000000000000008",
+              "filename": "fir.pdf",
+              "file_type": "document",
+              "location": "p1 L14",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 14,
+                "line_end": 14,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "Registration No.: UP16 AB 4521",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "000000000000000000000000000000e3",
+              "citation_id": "000000000000000000000000000000ef",
+              "file_id": "0000000000000000000000000000000d",
+              "filename": "call_recording.mp3",
+              "file_type": "audio",
+              "location": "audio 00:11-00:15",
+              "locator": {
+                "kind": "media",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": 11.0,
+                "end_seconds": 15.0,
+                "region": null
+              },
+              "quoted_snippet": "Hero Splendor, काले रंग की। नंबर है UP16 AB 4521।",
+              "verification_status": "unverified",
+              "verification_note": "Quote matches the transcript at 00:11 [exact]; the audio itself has not been re-checked"
+            },
+            {
+              "finding_id": "00000000000000000000000000000091",
+              "citation_id": "00000000000000000000000000000098",
+              "file_id": "0000000000000000000000000000000e",
+              "filename": "cctv_market_road.mp4",
+              "file_type": "video",
+              "location": "video 00:03-00:04",
+              "locator": {
+                "kind": "media",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": 3.0,
+                "end_seconds": 4.0,
+                "region": null
+              },
+              "quoted_snippet": "10-12-2026 21:42:05",
+              "verification_status": "unverified",
+              "verification_note": "Footage not re-checked in code; verify by watching the cited time"
+            },
+            {
+              "finding_id": "00000000000000000000000000000065",
+              "citation_id": "0000000000000000000000000000006d",
+              "file_id": "0000000000000000000000000000000c",
+              "filename": "owner_photo_motorcycle.jpg",
+              "file_type": "image",
+              "location": "image: centre",
+              "locator": {
+                "kind": "image",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": "centre"
+              },
+              "quoted_snippet": "",
+              "verification_status": "unverified",
+              "verification_note": "Photo not re-checked in code; verify by looking at the cited region"
+            }
+          ],
+          "pending_review": true,
+          "inference": true,
+          "verification_status": "unverified",
+          "labels": [
+            "pending officer review",
+            "inference",
+            "unverified"
+          ],
+          "checks": []
+        }
+      ]
+    },
+    {
+      "key": "follow_ups",
+      "title": "Suggested follow-ups",
+      "claims": [
+        {
+          "id": "follow_ups-1",
+          "text": "Obtain the petrol pump camera footage for around 9:00 PM to 9:45 PM.",
+          "finding_ids": [
+            "000000000000000000000000000000e0"
+          ],
+          "citations": [
+            {
+              "finding_id": "000000000000000000000000000000e0",
+              "citation_id": "000000000000000000000000000000e8",
+              "file_id": "0000000000000000000000000000000d",
+              "filename": "call_recording.mp3",
+              "file_type": "audio",
+              "location": "audio 00:26-00:30",
+              "locator": {
+                "kind": "media",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": 26.0,
+                "end_seconds": 30.0,
+                "region": null
+              },
+              "quoted_snippet": "पर वहाँ पास में petrol pump है, उसका camera शायद सड़क की तरफ है।",
+              "verification_status": "verified",
+              "verification_note": "Re-checked with the audio (supported): The caller says there is a petrol pump nearby and its camera may face the road."
+            },
+            {
+              "finding_id": "000000000000000000000000000000e0",
+              "citation_id": "000000000000000000000000000000e9",
+              "file_id": "00000000000000000000000000000009",
+              "filename": "witness_1_statement_en.txt",
+              "file_type": "document",
+              "location": "p1 L21-22",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 21,
+                "line_end": 22,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "The petrol pump camera at the corner of Market Road faces the road, so it may have recorded him going past.",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            }
+          ],
+          "pending_review": true,
+          "inference": false,
+          "verification_status": "verified",
+          "labels": [
+            "pending officer review"
+          ],
+          "checks": [
+            "time not found in the cited findings: 9:00, 9:45"
+          ]
+        },
+        {
+          "id": "follow_ups-2",
+          "text": "Ask the shopkeeper and witness 1 to confirm the times they gave, and whether the motorcycle the shopkeeper saw was the complainant's.",
+          "finding_ids": [
+            "000000000000000000000000000000df"
+          ],
+          "citations": [
+            {
+              "finding_id": "000000000000000000000000000000df",
+              "citation_id": "000000000000000000000000000000e6",
+              "file_id": "00000000000000000000000000000009",
+              "filename": "witness_1_statement_en.txt",
+              "file_type": "document",
+              "location": "p1 L14-15",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 14,
+                "line_end": 15,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "Then he started the bike and rode it away towards the main crossing",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "000000000000000000000000000000df",
+              "citation_id": "000000000000000000000000000000e7",
+              "file_id": "0000000000000000000000000000000a",
+              "filename": "witness_2_shopkeeper_hi.txt",
+              "file_type": "document",
+              "location": "p1 L11-12",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 11,
+                "line_end": 12,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "तब दुकान के सामने एक काली मोटरसाइकिल खड़ी थी।",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            }
+          ],
+          "pending_review": false,
+          "inference": false,
+          "verification_status": "verified",
+          "labels": [],
+          "checks": []
+        },
+        {
+          "id": "follow_ups-3",
+          "text": "Compare Exhibit B with the cloth in the owner's photo.",
+          "finding_ids": [
+            "000000000000000000000000000000e2"
+          ],
+          "citations": [
+            {
+              "finding_id": "000000000000000000000000000000e2",
+              "citation_id": "000000000000000000000000000000eb",
+              "file_id": "0000000000000000000000000000000b",
+              "filename": "inspection_report.txt",
+              "file_type": "document",
+              "location": "p1 L17",
+              "locator": {
+                "kind": "text",
+                "page": 1,
+                "line_start": 17,
+                "line_end": 17,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": null
+              },
+              "quoted_snippet": "and marked as Exhibit B.",
+              "verification_status": "verified",
+              "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+            },
+            {
+              "finding_id": "000000000000000000000000000000e2",
+              "citation_id": "000000000000000000000000000000ec",
+              "file_id": "0000000000000000000000000000000c",
+              "filename": "owner_photo_motorcycle.jpg",
+              "file_type": "image",
+              "location": "image: centre-right",
+              "locator": {
+                "kind": "image",
+                "page": null,
+                "line_start": null,
+                "line_end": null,
+                "start_seconds": null,
+                "end_seconds": null,
+                "region": "centre-right"
+              },
+              "quoted_snippet": "",
+              "verification_status": "unverified",
+              "verification_note": "Media not re-checked; verify by viewing the cited position"
+            }
+          ],
+          "pending_review": true,
+          "inference": true,
+          "verification_status": "unverified",
+          "labels": [
+            "pending officer review",
+            "inference",
+            "unverified"
+          ],
+          "checks": []
+        }
+      ]
+    }
+  ],
+  "dropped": [
+    {
+      "section": "follow_ups",
+      "text": "Check with neighbouring shops whether anyone else saw the motorcycle being taken.",
+      "reason": "no valid finding id ([])"
+    }
+  ],
+  "dropped_count": 1,
+  "excluded_rejected": 0,
+  "pending_review_count": 19
+}

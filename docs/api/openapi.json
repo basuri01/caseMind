@@ -3,7 +3,7 @@
   "info": {
     "title": "CaseMind AI",
     "description": "Investigative assistance only. Findings require officer verification.",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "paths": {
     "/health": {
@@ -1527,10 +1527,392 @@
           }
         }
       }
+    },
+    "/cases/{case_id}/report": {
+      "post": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Generate Report",
+        "description": "Generate a new cited report (1 heavy-model request; can take a minute in real mode). Rejected findings are\nleft out; uncited claims are dropped. force=true bypasses the Gemini cache.",
+        "operationId": "generate_report_cases__case_id__report_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Force"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Get Report",
+        "description": "The latest report, with every claim's citations.",
+        "operationId": "get_report_cases__case_id__report_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/report/markdown": {
+      "get": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Report Markdown",
+        "description": "Download the latest report as a Markdown file. Audited as an export.",
+        "operationId": "report_markdown_cases__case_id__report_markdown_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest report as Markdown (UTF-8)",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/ask": {
+      "post": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Ask",
+        "description": "Ask a question (Hindi or English) about the case. The answer uses only this case's findings and processed\ntext, and every answer is checked for citations (1 standard-model request).",
+        "operationId": "ask_cases__case_id__ask_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Ask History",
+        "description": "Questions asked about this case and their answers, oldest first (for the chat view).",
+        "operationId": "ask_history_cases__case_id__ask_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AskOut"
+                  },
+                  "title": "Response Ask History Cases  Case Id  Ask Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error (see API_NOTES.md for codes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server or Gemini error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AskIn": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "description": "Hindi or English"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AskIn"
+      },
+      "AskOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer",
+            "description": "In the language of the question"
+          },
+          "answerable": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "partly",
+              "no"
+            ],
+            "title": "Answerable",
+            "description": "no = the evidence does not answer the question (the answer says so)"
+          },
+          "cited": {
+            "type": "boolean",
+            "title": "Cited",
+            "description": "At least one citation backs the answer"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "Show prominently, e.g. 'uncited answer'"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimCitation"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "created_at",
+          "question",
+          "answer",
+          "answerable",
+          "cited",
+          "warnings",
+          "citations",
+          "model"
+        ],
+        "title": "AskOut"
+      },
       "AuditOut": {
         "properties": {
           "id": {
@@ -1855,6 +2237,98 @@
           "verification_note"
         ],
         "title": "CitationOut"
+      },
+      "ClaimCitation": {
+        "properties": {
+          "finding_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finding Id",
+            "description": "The finding this citation came from (null for a direct quote of the source text cited by the Ask agent)"
+          },
+          "citation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation Id",
+            "description": "The finding citation's id, when it came from a finding"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "file_type": {
+            "type": "string",
+            "enum": [
+              "document",
+              "image",
+              "audio",
+              "video"
+            ],
+            "title": "File Type"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          },
+          "locator": {
+            "$ref": "#/components/schemas/Locator"
+          },
+          "quoted_snippet": {
+            "type": "string",
+            "title": "Quoted Snippet"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "unverified",
+              "failed"
+            ],
+            "title": "Verification Status"
+          },
+          "verification_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finding_id",
+          "citation_id",
+          "file_id",
+          "filename",
+          "file_type",
+          "location",
+          "locator",
+          "quoted_snippet",
+          "verification_status"
+        ],
+        "title": "ClaimCitation",
+        "description": "A source behind a report claim or an Ask answer."
       },
       "ClockOffsetUpdate": {
         "properties": {
@@ -2266,6 +2740,29 @@
           "decided_at"
         ],
         "title": "DecisionInfo"
+      },
+      "DroppedClaim": {
+        "properties": {
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "section",
+          "text",
+          "reason"
+        ],
+        "title": "DroppedClaim"
       },
       "EntityGraph": {
         "properties": {
@@ -3784,6 +4281,261 @@
           "files"
         ],
         "title": "PipelineStatus"
+      },
+      "ReportClaim": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Stable within one report, e.g. 'summary-1'"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "finding_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Finding Ids",
+            "description": "Findings this claim rests on (open them in the traceability panel)"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimCitation"
+            },
+            "type": "array",
+            "title": "Citations",
+            "description": "All citations of those findings, attached in code"
+          },
+          "pending_review": {
+            "type": "boolean",
+            "title": "Pending Review",
+            "description": "At least one cited finding is still pending officer review"
+          },
+          "inference": {
+            "type": "boolean",
+            "title": "Inference",
+            "description": "At least one cited finding is an inference"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "unverified",
+              "failed"
+            ],
+            "title": "Verification Status",
+            "description": "Worst verification status of the cited findings"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Labels",
+            "description": "Ready-made badges: 'pending officer review', 'inference', 'unverified', 'citation failed'"
+          },
+          "checks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Checks",
+            "description": "Warnings from code checks, e.g. a time not found in the cited findings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "finding_ids",
+          "citations",
+          "pending_review",
+          "inference",
+          "verification_status",
+          "labels",
+          "checks"
+        ],
+        "title": "ReportClaim"
+      },
+      "ReportFile": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "document",
+              "image",
+              "audio",
+              "video"
+            ],
+            "title": "Type"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_id",
+          "filename",
+          "type",
+          "sha256"
+        ],
+        "title": "ReportFile"
+      },
+      "ReportOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "case_title": {
+            "type": "string",
+            "title": "Case Title"
+          },
+          "incident_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Date"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "Model that wrote it ('mock' in mock mode)"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFile"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ReportSection"
+            },
+            "type": "array",
+            "title": "Sections",
+            "description": "Always the six sections, in report order (may be empty)"
+          },
+          "dropped": {
+            "items": {
+              "$ref": "#/components/schemas/DroppedClaim"
+            },
+            "type": "array",
+            "title": "Dropped",
+            "description": "Claims removed by code checks (no valid citation, guilt...)"
+          },
+          "dropped_count": {
+            "type": "integer",
+            "title": "Dropped Count"
+          },
+          "excluded_rejected": {
+            "type": "integer",
+            "title": "Excluded Rejected",
+            "description": "Findings left out because the officer rejected them"
+          },
+          "pending_review_count": {
+            "type": "integer",
+            "title": "Pending Review Count",
+            "description": "Cited findings still pending officer review"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "case_title",
+          "incident_date",
+          "timezone",
+          "created_at",
+          "model",
+          "disclaimer",
+          "files",
+          "sections",
+          "dropped",
+          "dropped_count",
+          "excluded_rejected",
+          "pending_review_count"
+        ],
+        "title": "ReportOut"
+      },
+      "ReportSection": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "timeline",
+              "contradictions",
+              "gaps",
+              "possible_links",
+              "follow_ups"
+            ],
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ReportClaim"
+            },
+            "type": "array",
+            "title": "Claims"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "claims"
+        ],
+        "title": "ReportSection"
       },
       "RunStarted": {
         "properties": {

@@ -11,7 +11,7 @@ from pydantic import BaseModel
 import errors
 from config import settings
 from db import init_db
-from routers import cases, evidence, findings, graph, pipeline, system
+from routers import cases, evidence, findings, graph, pipeline, report, system
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("casemind")
@@ -28,7 +28,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title="CaseMind AI",
     description="Investigative assistance only. Findings require officer verification.",
-    version="0.5.0",
+    version="0.6.0",
     lifespan=lifespan,
 )
 
@@ -54,5 +54,6 @@ def health():
     return Health(ok=True, mock_gemini=settings.mock_gemini)
 
 
-for r in (system.router, cases.router, evidence.router, findings.router, graph.router, pipeline.router):
+for r in (system.router, cases.router, evidence.router, findings.router, graph.router, pipeline.router,
+          report.router):
     app.include_router(r, responses=errors.ERROR_RESPONSES)

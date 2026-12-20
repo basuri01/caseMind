@@ -1,0 +1,8 @@
+{
+  "error": {
+    "status": 409,
+    "code": "not_ready",
+    "message": "This case has no analysis yet: run the analysis first.",
+    "details": null
+  }
+}

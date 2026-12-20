@@ -1,0 +1,53 @@
+{
+  "id": "000000000000000000000000000000f8",
+  "case_id": "00000000000000000000000000000007",
+  "created_at": "2026-12-19T19:34:21.181116Z",
+  "question": "मोटरसाइकिल का नंबर क्या है?",
+  "answer": "मोटरसाइकिल का रजिस्ट्रेशन नंबर UP16 AB 4521 है (FIR और कॉल रिकॉर्डिंग के अनुसार)।",
+  "answerable": "yes",
+  "cited": true,
+  "warnings": [],
+  "citations": [
+    {
+      "finding_id": "00000000000000000000000000000022",
+      "citation_id": "0000000000000000000000000000002c",
+      "file_id": "00000000000000000000000000000008",
+      "filename": "fir.pdf",
+      "file_type": "document",
+      "location": "p1 L14",
+      "locator": {
+        "kind": "text",
+        "page": 1,
+        "line_start": 14,
+        "line_end": 14,
+        "start_seconds": null,
+        "end_seconds": null,
+        "region": null
+      },
+      "quoted_snippet": "Registration No.: UP16 AB 4521",
+      "verification_status": "verified",
+      "verification_note": "Snippet found verbatim (after normalisation) [exact]"
+    },
+    {
+      "finding_id": "0000000000000000000000000000007c",
+      "citation_id": "00000000000000000000000000000089",
+      "file_id": "0000000000000000000000000000000d",
+      "filename": "call_recording.mp3",
+      "file_type": "audio",
+      "location": "audio 00:11-00:15",
+      "locator": {
+        "kind": "media",
+        "page": null,
+        "line_start": null,
+        "line_end": null,
+        "start_seconds": 11.0,
+        "end_seconds": 15.0,
+        "region": null
+      },
+      "quoted_snippet": "Hero Splendor, काले रंग की। नंबर है UP16 AB 4521।",
+      "verification_status": "unverified",
+      "verification_note": "Quote matches the transcript at 00:11 [exact]; the audio itself has not been re-checked"
+    }
+  ],
+  "model": "mock"
+}

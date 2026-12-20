@@ -95,6 +95,22 @@ def main() -> int:
         g("graph", "/cases/{case_id}/graph", f"/cases/{cid}/graph", "Graph nodes and edges")
         g("entities", "/cases/{case_id}/entities", f"/cases/{cid}/entities", "Merged entities and their links")
 
+        # --- report and ask ---
+        save("error_404_no_report", c.get(f"/cases/{cid}/report"), "get", "/cases/{case_id}/report",
+             "Error: no report generated yet", expect=404)
+        save("report_generate", c.post(f"/cases/{cid}/report"), "post", "/cases/{case_id}/report",
+             "Generate a cited report (one uncited draft claim dropped)", expect=201)
+        g("report", "/cases/{case_id}/report", f"/cases/{cid}/report", "Latest report with citations")
+        md = c.get(f"/cases/{cid}/report/markdown")
+        assert md.status_code == 200
+        (OUT / "report_markdown.md").write_text(md.text, encoding="utf-8", newline="\n")
+        for name, q in (("ask_answer_en", "When was the motorcycle last seen parked?"),
+                        ("ask_answer_hi", "मोटरसाइकिल का नंबर क्या है?"),
+                        ("ask_not_answerable", "What colour was the thief's shoes?")):
+            save(name, c.post(f"/cases/{cid}/ask", json={"question": q}), "post", "/cases/{case_id}/ask",
+                 f"Ask: {q}", expect=200)
+        g("ask_history", "/cases/{case_id}/ask", f"/cases/{cid}/ask", "Questions and answers, oldest first")
+
         save("verify_integrity", c.post(f"/cases/{cid}/verify-integrity"), "post", "/cases/{case_id}/verify-integrity",
              "Re-hash every original", expect=200)
         link = next(f for f in findings if f["finding_type"] == "link")
@@ -127,6 +143,8 @@ def main() -> int:
         save("error_409_pipeline_running", c.post(f"/cases/{cid2}/pipeline/run"), "post",
              "/cases/{case_id}/pipeline/run", "Error: a run is already in progress", expect=409)
         orchestrator._running.discard(cid2)
+        save("error_409_not_ready", c.post(f"/cases/{cid2}/ask", json={"question": "What happened?"}), "post",
+             "/cases/{case_id}/ask", "Error: the case has not been analysed yet", expect=409)
         save("pipeline_run", c.post(f"/cases/{cid2}/pipeline/run", params={"force": "false"}), "post",
              "/cases/{case_id}/pipeline/run", "Start a run (202; then poll status)", expect=202)
 

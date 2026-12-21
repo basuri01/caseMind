@@ -1,4 +1,5 @@
 import type {
+  AskOut,
   AuditOut,
   CaseCreate,
   CaseOut,
@@ -16,7 +17,11 @@ import type {
   IntegrityReport,
   NumberedTextOut,
   PipelineStatus,
+  ReportOut,
   RunStarted,
+  SnapshotLoadIn,
+  SnapshotLoadOut,
+  SnapshotOut,
   SystemStatus,
   TimelineOut,
   TranscriptOut,
@@ -409,4 +414,73 @@ export async function listEntities(caseId: string): Promise<EntityGraph> {
     return withFixtures(() => fixturesApi.listEntities(caseId));
   }
   return request<EntityGraph>(`/cases/${encodeURIComponent(caseId)}/entities`);
+}
+
+export async function getReport(caseId: string): Promise<ReportOut> {
+  if (USE_FIXTURES) {
+    return withFixtures(() => fixturesApi.getReport(caseId));
+  }
+  return request<ReportOut>(`/cases/${encodeURIComponent(caseId)}/report`);
+}
+
+export async function generateReport(
+  caseId: string,
+  force = false,
+): Promise<ReportOut> {
+  if (USE_FIXTURES) {
+    return withFixtures(() => fixturesApi.generateReport(caseId, force));
+  }
+  return request<ReportOut>(
+    `/cases/${encodeURIComponent(caseId)}/report?force=${force}`,
+    { method: "POST" },
+  );
+}
+
+export function getReportMarkdownUrl(caseId: string): string {
+  if (USE_FIXTURES) {
+    return "/api/fixtures/report-markdown";
+  }
+  return `${API_BASE_URL}/cases/${encodeURIComponent(caseId)}/report/markdown`;
+}
+
+export async function getAskHistory(caseId: string): Promise<AskOut[]> {
+  if (USE_FIXTURES) {
+    return withFixtures(() => fixturesApi.getAskHistory(caseId));
+  }
+  return request<AskOut[]>(`/cases/${encodeURIComponent(caseId)}/ask`);
+}
+
+export async function askQuestion(
+  caseId: string,
+  question: string,
+): Promise<AskOut> {
+  if (USE_FIXTURES) {
+    return withFixtures(() => fixturesApi.askQuestion(caseId, question));
+  }
+  return request<AskOut>(`/cases/${encodeURIComponent(caseId)}/ask`, {
+    method: "POST",
+    body: JSON.stringify({ question }),
+  });
+}
+
+export async function listSnapshots(): Promise<SnapshotOut[]> {
+  if (USE_FIXTURES) {
+    return withFixtures(() => fixturesApi.listSnapshots());
+  }
+  return request<SnapshotOut[]>("/snapshots");
+}
+
+export async function loadSnapshot(
+  payload?: Partial<SnapshotLoadIn>,
+): Promise<SnapshotLoadOut> {
+  if (USE_FIXTURES) {
+    return withFixtures(() => fixturesApi.loadSnapshot(payload));
+  }
+  return request<SnapshotLoadOut>("/snapshots/load", {
+    method: "POST",
+    body: JSON.stringify({
+      name: payload?.name ?? null,
+      reset: payload?.reset ?? false,
+    }),
+  });
 }

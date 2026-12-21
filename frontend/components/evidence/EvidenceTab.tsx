@@ -94,6 +94,10 @@ function formatUploadError(err: ApiError): string {
     return err.message;
   }
 
+  if (err.status === 400 && err.code === "empty_file") {
+    return `File is empty (0 bytes): ${err.message}`;
+  }
+
   return err.message;
 }
 

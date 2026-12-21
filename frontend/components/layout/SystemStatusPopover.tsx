@@ -206,11 +206,18 @@ export function SystemStatusPopover({
                     {status.gemini_model_heavy ?? "—"}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#71717A]">Orchestrator</dt>
-                  <dd className="font-mono text-[#F4F4F6]">
-                    {status.orchestrator}
-                  </dd>
+                <div className="space-y-0.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-[#71717A]">Orchestrator</dt>
+                    <dd className="font-mono text-[#F4F4F6]">
+                      {status.orchestrator}
+                    </dd>
+                  </div>
+                  {status.orchestrator_detail && (
+                    <p className="text-[11px] text-[#71717A]">
+                      {status.orchestrator_detail}
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <dt className="text-[#71717A]">Disk cache</dt>

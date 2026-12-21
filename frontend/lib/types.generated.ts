@@ -448,10 +448,199 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cases/{case_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Report
+         * @description The latest report, with every claim's citations.
+         */
+        get: operations["get_report_cases__case_id__report_get"];
+        put?: never;
+        /**
+         * Generate Report
+         * @description Generate a new cited report (1 heavy-model request; can take a minute in real mode). Rejected findings are
+         *     left out; uncited claims are dropped. force=true bypasses the Gemini cache.
+         */
+        post: operations["generate_report_cases__case_id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/report/markdown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Report Markdown
+         * @description Download the latest report as a Markdown file. Audited as an export.
+         */
+        get: operations["report_markdown_cases__case_id__report_markdown_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ask History
+         * @description Questions asked about this case and their answers, oldest first (for the chat view).
+         */
+        get: operations["ask_history_cases__case_id__ask_get"];
+        put?: never;
+        /**
+         * Ask
+         * @description Ask a question (Hindi or English) about the case. The answer uses only this case's findings and processed
+         *     text, and every answer is checked for citations (1 standard-model request).
+         */
+        post: operations["ask_cases__case_id__ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Snapshots
+         * @description Saved snapshots (alphabetical). Unreadable ones are listed with ok=false.
+         */
+        get: operations["list_snapshots_snapshots_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/snapshots/load": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Load Snapshot
+         * @description Import a snapshot as a new case, instantly and with no Gemini call. Every original is checked against
+         *     the snapshot's hashes before import and re-hashed after copying. reset=true deletes earlier copies of the
+         *     same snapshot first (only cases loaded from it).
+         */
+        post: operations["load_snapshot_snapshots_load_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AskConflict */
+        AskConflict: {
+            /**
+             * Finding Id
+             * @description The contradiction finding
+             */
+            finding_id: string;
+            /** Text */
+            text: string;
+            /**
+             * Both Sides Cited
+             * @description false = the model cited one side only; code added the other side's citations and a warning
+             */
+            both_sides_cited: boolean;
+        };
+        /** AskIn */
+        AskIn: {
+            /**
+             * Question
+             * @description Hindi or English
+             */
+            question: string;
+        };
+        /** AskOut */
+        AskOut: {
+            /** Id */
+            id: string;
+            /** Case Id */
+            case_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Question */
+            question: string;
+            /**
+             * Answer
+             * @description In the language of the question
+             */
+            answer: string;
+            /**
+             * Answerable
+             * @description no = the evidence does not answer the question (the answer says so)
+             * @enum {string}
+             */
+            answerable: "yes" | "partly" | "no";
+            /**
+             * Cited
+             * @description At least one citation backs the answer
+             */
+            cited: boolean;
+            /**
+             * Uncited
+             * @description true = the answer claims to answer (yes/partly) but no valid citation supports it: never present it as fact
+             */
+            uncited: boolean;
+            /**
+             * Warnings
+             * @description Show prominently, e.g. 'uncited answer'
+             */
+            warnings: string[];
+            /**
+             * Finding Ids
+             * @description Findings the answer rests on (open them in the traceability panel)
+             */
+            finding_ids: string[];
+            /** Citations */
+            citations: components["schemas"]["ClaimCitation"][];
+            /**
+             * Conflicts
+             * @description Recorded contradictions the answer touches, and whether it cites every side
+             */
+            conflicts: components["schemas"]["AskConflict"][];
+            /** Model */
+            model: string | null;
+        };
         /** AuditOut */
         AuditOut: {
             /** Id */
@@ -568,6 +757,57 @@ export interface components {
              * @description For contradictions/gaps/links: what this source says
              */
             claim?: string | null;
+        };
+        /**
+         * ClaimCitation
+         * @description A source behind a report claim or an Ask answer: every CitationOut field (same names and types) plus the
+         *     finding it came from. For a citation of a finding, id = citation_id (the finding citation's id).
+         */
+        ClaimCitation: {
+            /** Id */
+            id: string;
+            /** File Id */
+            file_id: string;
+            /** Filename */
+            filename: string;
+            /**
+             * File Type
+             * @enum {string}
+             */
+            file_type: "document" | "image" | "audio" | "video";
+            /**
+             * Location
+             * @description Human-readable location: 'p1 L12-13', 'audio 00:17-00:19', 'video 00:03-00:04', 'image: centre'
+             */
+            location: string;
+            locator: components["schemas"]["Locator"];
+            /**
+             * Quoted Snippet
+             * @description Exact quote from the source (empty for images and video)
+             */
+            quoted_snippet: string;
+            /**
+             * Verification Status
+             * @enum {string}
+             */
+            verification_status: "pending" | "verified" | "unverified" | "failed";
+            /** Verification Note */
+            verification_note: string | null;
+            /**
+             * Claim
+             * @description For contradictions/gaps/links: what this source says
+             */
+            claim?: string | null;
+            /**
+             * Finding Id
+             * @description The finding this citation came from (null for a direct quote of the source text cited by the Ask agent)
+             */
+            finding_id: string | null;
+            /**
+             * Citation Id
+             * @description The finding citation's id, when it came from a finding (null for a direct quote)
+             */
+            citation_id: string | null;
         };
         /** ClockOffsetUpdate */
         ClockOffsetUpdate: {
@@ -712,6 +952,15 @@ export interface components {
             decided_at: string;
             /** Note */
             note?: string | null;
+        };
+        /** DroppedClaim */
+        DroppedClaim: {
+            /** Section */
+            section: string;
+            /** Text */
+            text: string;
+            /** Reason */
+            reason: string;
         };
         /** EntityGraph */
         EntityGraph: {
@@ -1272,6 +1521,127 @@ export interface components {
             /** Files */
             files: components["schemas"]["EvidenceFileOut"][];
         };
+        /** ReportClaim */
+        ReportClaim: {
+            /**
+             * Id
+             * @description Stable within one report, e.g. 'summary-1'
+             */
+            id: string;
+            /** Text */
+            text: string;
+            /**
+             * Finding Ids
+             * @description Findings this claim rests on (open them in the traceability panel)
+             */
+            finding_ids: string[];
+            /**
+             * Citations
+             * @description All citations of those findings, attached in code
+             */
+            citations: components["schemas"]["ClaimCitation"][];
+            /**
+             * Pending Review
+             * @description At least one cited finding is still pending officer review
+             */
+            pending_review: boolean;
+            /**
+             * Inference
+             * @description At least one cited finding is an inference
+             */
+            inference: boolean;
+            /**
+             * Verification Status
+             * @description Worst verification status of the cited findings
+             * @enum {string}
+             */
+            verification_status: "pending" | "verified" | "unverified" | "failed";
+            /**
+             * Labels
+             * @description Ready-made badges: 'pending officer review', 'inference', 'unverified', 'citation failed'
+             */
+            labels: string[];
+            /**
+             * Checks
+             * @description Warnings from code checks, e.g. a time not found in the cited findings
+             */
+            checks: string[];
+        };
+        /** ReportFile */
+        ReportFile: {
+            /** File Id */
+            file_id: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "document" | "image" | "audio" | "video";
+            /** Sha256 */
+            sha256: string;
+        };
+        /** ReportOut */
+        ReportOut: {
+            /** Id */
+            id: string;
+            /** Case Id */
+            case_id: string;
+            /** Case Title */
+            case_title: string;
+            /** Incident Date */
+            incident_date: string | null;
+            /** Timezone */
+            timezone: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Model
+             * @description Model that wrote it ('mock' in mock mode)
+             */
+            model: string | null;
+            /** Disclaimer */
+            disclaimer: string;
+            /** Files */
+            files: components["schemas"]["ReportFile"][];
+            /**
+             * Sections
+             * @description Always the six sections, in report order (may be empty)
+             */
+            sections: components["schemas"]["ReportSection"][];
+            /**
+             * Dropped
+             * @description Claims removed by code checks (no valid citation, guilt...)
+             */
+            dropped: components["schemas"]["DroppedClaim"][];
+            /** Dropped Count */
+            dropped_count: number;
+            /**
+             * Excluded Rejected
+             * @description Findings left out because the officer rejected them
+             */
+            excluded_rejected: number;
+            /**
+             * Pending Review Count
+             * @description Cited findings still pending officer review
+             */
+            pending_review_count: number;
+        };
+        /** ReportSection */
+        ReportSection: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "summary" | "timeline" | "contradictions" | "gaps" | "possible_links" | "follow_ups";
+            /** Title */
+            title: string;
+            /** Claims */
+            claims: components["schemas"]["ReportClaim"][];
+        };
         /** RunStarted */
         RunStarted: {
             /** Case Id */
@@ -1280,6 +1650,104 @@ export interface components {
             run_id: string;
             /** Force */
             force: boolean;
+        };
+        /** SnapshotLoadIn */
+        SnapshotLoadIn: {
+            /**
+             * Name
+             * @description Snapshot name; empty = the demo snapshot (DEMO_SNAPSHOT)
+             */
+            name?: string | null;
+            /**
+             * Reset
+             * @description Delete the cases loaded earlier from this snapshot first (demo reset). Other cases are never touched.
+             * @default false
+             */
+            reset: boolean;
+        };
+        /** SnapshotLoadOut */
+        SnapshotLoadOut: {
+            /** @description The new case (new ids); refresh the cases list and highlight it */
+            case: components["schemas"]["CaseOut"];
+            /** Snapshot */
+            snapshot: string;
+            /** Source Case Id */
+            source_case_id: string | null;
+            /**
+             * Removed Case Ids
+             * @description Earlier copies deleted because reset was true
+             */
+            removed_case_ids: string[];
+            /** @description Every imported original re-hashed after copying */
+            integrity: components["schemas"]["IntegrityReport"];
+        };
+        /**
+         * SnapshotOut
+         * @description A snapshot on disk, shaped like a row of the cases list.
+         */
+        SnapshotOut: {
+            /**
+             * Name
+             * @description Folder name under snapshots/; pass it to POST /snapshots/load
+             */
+            name: string;
+            /**
+             * Ok
+             * @description false = the folder is unreadable; error says why (it cannot be loaded)
+             */
+            ok: boolean;
+            /** Error */
+            error?: string | null;
+            /**
+             * Is Default
+             * @description The demo snapshot (DEMO_SNAPSHOT); the 'Load demo snapshot' button loads it
+             */
+            is_default: boolean;
+            /** Title */
+            title?: string | null;
+            /** Incident Date */
+            incident_date?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            /**
+             * Created At
+             * @description When the snapshot was saved
+             */
+            created_at?: string | null;
+            /** Source Case Id */
+            source_case_id?: string | null;
+            /** Pipeline Status */
+            pipeline_status?: ("not_run" | "running" | "done" | "done_with_errors" | "failed") | null;
+            /**
+             * File Count
+             * @default 0
+             */
+            file_count: number;
+            /**
+             * Finding Count
+             * @default 0
+             */
+            finding_count: number;
+            /**
+             * Has Report
+             * @default false
+             */
+            has_report: boolean;
+            /**
+             * Ask Count
+             * @default 0
+             */
+            ask_count: number;
+            /**
+             * Size Bytes
+             * @default 0
+             */
+            size_bytes: number;
+            /**
+             * Loaded Case Ids
+             * @description Existing cases loaded from this snapshot (oldest first)
+             */
+            loaded_case_ids?: string[];
         };
         /** SpokenValueOut */
         SpokenValueOut: {
@@ -1349,8 +1817,17 @@ export interface components {
             gemini_cache_enabled: boolean;
             /** Gemini Cache Entries */
             gemini_cache_entries: number;
-            /** Orchestrator */
-            orchestrator: string;
+            /**
+             * Orchestrator
+             * @description Orchestrator that runs the pipeline: ORCHESTRATOR from .env, or python when adk cannot be used
+             * @enum {string}
+             */
+            orchestrator: "python" | "adk";
+            /**
+             * Orchestrator Detail
+             * @description What the active orchestrator is, or why adk fell back to python
+             */
+            orchestrator_detail: string;
             /** Gemini Concurrency */
             gemini_concurrency: number;
             /**
@@ -2003,6 +2480,15 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description The original is missing from evidence storage (code file_missing) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Client error (see API_NOTES.md for codes) */
             "4XX": {
                 headers: {
@@ -2584,6 +3070,292 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TranscriptOut"];
+                };
+            };
+            /** @description Client error (see API_NOTES.md for codes) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server or Gemini error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_report_cases__case_id__report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Client error (see API_NOTES.md for codes) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server or Gemini error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    generate_report_cases__case_id__report_post: {
+        parameters: {
+            query?: {
+                force?: boolean;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Client error (see API_NOTES.md for codes) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server or Gemini error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    report_markdown_cases__case_id__report_markdown_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The latest report as Markdown (UTF-8) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/markdown": string;
+                };
+            };
+            /** @description Client error (see API_NOTES.md for codes) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server or Gemini error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ask_history_cases__case_id__ask_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskOut"][];
+                };
+            };
+            /** @description Client error (see API_NOTES.md for codes) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server or Gemini error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ask_cases__case_id__ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskOut"];
+                };
+            };
+            /** @description Client error (see API_NOTES.md for codes) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server or Gemini error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_snapshots_snapshots_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotOut"][];
+                };
+            };
+            /** @description Client error (see API_NOTES.md for codes) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server or Gemini error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    load_snapshot_snapshots_load_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SnapshotLoadIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotLoadOut"];
                 };
             };
             /** @description Client error (see API_NOTES.md for codes) */

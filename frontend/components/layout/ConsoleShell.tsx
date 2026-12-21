@@ -271,7 +271,7 @@ export function ConsoleShell({
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 px-5 py-5 md:px-7">
+        <main id="main-content" className="flex-1 scroll-mt-16 px-5 pt-7 pb-6 md:px-7 md:py-7">
           {children}
         </main>
       </div>

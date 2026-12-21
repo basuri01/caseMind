@@ -62,6 +62,21 @@ export type EntityOut = Schemas["EntityOut"];
 export type EntityLinkOut = Schemas["EntityLinkOut"];
 export type EntityGraph = Schemas["EntityGraph"];
 
+export type ClaimCitation = Schemas["ClaimCitation"];
+export type ReportFile = Schemas["ReportFile"];
+export type ReportClaim = Schemas["ReportClaim"];
+export type ReportSection = Schemas["ReportSection"];
+export type DroppedClaim = Schemas["DroppedClaim"];
+export type ReportOut = Schemas["ReportOut"];
+
+export type AskIn = Schemas["AskIn"];
+export type AskOut = Schemas["AskOut"];
+export type AskConflict = Schemas["AskConflict"];
+
+export type SnapshotOut = Schemas["SnapshotOut"];
+export type SnapshotLoadIn = Schemas["SnapshotLoadIn"];
+export type SnapshotLoadOut = Schemas["SnapshotLoadOut"];
+
 export type ErrorBody = Schemas["ErrorBody"];
 export type ErrorResponse = Schemas["ErrorResponse"];
 

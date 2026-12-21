@@ -1,18 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Calendar,
+  CheckCircle2,
+  ChevronDown,
+  Database,
   FileText,
   FolderPlus,
   Layers,
   Plus,
   RefreshCw,
+  RotateCcw,
 } from "lucide-react";
-import type { CaseOut, PipelineStatusCode } from "@/lib/api-types";
-import { ApiError, listCases } from "@/lib/api";
+import type {
+  CaseOut,
+  PipelineStatusCode,
+  SnapshotLoadOut,
+  SnapshotOut,
+} from "@/lib/api-types";
+import { ApiError, listCases, listSnapshots, loadSnapshot } from "@/lib/api";
 import {
   formatIncidentDate,
   formatIsoTimestamp,
@@ -48,12 +57,31 @@ export function CasesListView() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [modalOpen, setModalOpen] = useState(false);
 
+  const [snapshots, setSnapshots] = useState<SnapshotOut[]>([]);
+  const [loadingSnapshot, setLoadingSnapshot] = useState(false);
+  const [snapshotMenuOpen, setSnapshotMenuOpen] = useState(false);
+  const snapshotMenuRef = useRef<HTMLDivElement | null>(null);
+  const [loadedSnapshotInfo, setLoadedSnapshotInfo] =
+    useState<SnapshotLoadOut | null>(null);
+  const [highlightedCaseId, setHighlightedCaseId] = useState<string | null>(
+    null,
+  );
+  const [snapshotError, setSnapshotError] = useState<{
+    message: string;
+    code?: string;
+    status?: number;
+  } | null>(null);
+
   const loadCases = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await listCases();
+      const [data, snaps] = await Promise.all([
+        listCases(),
+        listSnapshots().catch(() => []),
+      ]);
       setCases(data);
+      setSnapshots(snaps);
     } catch (err) {
       if (err instanceof ApiError) {
         setError({
@@ -74,10 +102,11 @@ export function CasesListView() {
 
   useEffect(() => {
     let active = true;
-    listCases()
-      .then((data) => {
+    Promise.all([listCases(), listSnapshots().catch(() => [])])
+      .then(([data, snaps]) => {
         if (!active) return;
         setCases(data);
+        setSnapshots(snaps);
         setError(null);
       })
       .catch((err) => {
@@ -102,6 +131,67 @@ export function CasesListView() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!snapshotMenuOpen) return;
+    function onPointerDown(e: PointerEvent) {
+      if (!snapshotMenuRef.current?.contains(e.target as Node)) {
+        setSnapshotMenuOpen(false);
+      }
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setSnapshotMenuOpen(false);
+    }
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [snapshotMenuOpen]);
+
+  async function handleLoadDemoSnapshot(reset: boolean) {
+    if (loadingSnapshot) return;
+    setSnapshotMenuOpen(false);
+    setLoadingSnapshot(true);
+    setSnapshotError(null);
+
+    const defaultSnap =
+      snapshots.find((s) => s.is_default && s.ok) ??
+      snapshots.find((s) => s.ok);
+
+    try {
+      const result = await loadSnapshot({
+        name: defaultSnap?.name ?? null,
+        reset,
+      });
+      const [nextCases, nextSnaps] = await Promise.all([
+        listCases(),
+        listSnapshots().catch(() => []),
+      ]);
+      setCases(nextCases);
+      setSnapshots(nextSnaps);
+      setLoadedSnapshotInfo(result);
+      setHighlightedCaseId(result.case.id);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setSnapshotError({
+          message: err.message,
+          code: err.code,
+          status: err.status || undefined,
+        });
+      } else {
+        setSnapshotError({
+          message:
+            err instanceof Error
+              ? err.message
+              : "Could not load demo snapshot.",
+        });
+      }
+    } finally {
+      setLoadingSnapshot(false);
+    }
+  }
 
   const metrics = useMemo(() => {
     let totalFiles = 0;
@@ -173,7 +263,65 @@ export function CasesListView() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div ref={snapshotMenuRef} className="relative inline-flex">
+              <button
+                type="button"
+                disabled={loadingSnapshot}
+                onClick={() => handleLoadDemoSnapshot(false)}
+                title="Load a ready-analysed demo case snapshot (no AI call)"
+                className="inline-flex items-center gap-2 rounded-l-xl border border-[#2E2E38] bg-[#1C1C23] px-3.5 py-2 text-sm font-medium text-[#F4F4F6] transition-colors hover:bg-[#24242D] disabled:opacity-60"
+              >
+                {loadingSnapshot ? (
+                  <Spinner size="sm" label="Loading snapshot…" />
+                ) : (
+                  <>
+                    <Database className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
+                    <span>Load demo snapshot</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                disabled={loadingSnapshot}
+                aria-label="More snapshot options"
+                aria-haspopup="menu"
+                aria-expanded={snapshotMenuOpen}
+                onClick={() => setSnapshotMenuOpen((v) => !v)}
+                className="inline-flex items-center justify-center rounded-r-xl border border-l-0 border-[#2E2E38] bg-[#1C1C23] px-2 py-2 text-[#A1A1AA] transition-colors hover:bg-[#24242D] hover:text-[#F4F4F6] disabled:opacity-60"
+              >
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              {snapshotMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Demo snapshot options"
+                  className="absolute right-0 top-full z-30 mt-2 w-64 rounded-xl border border-[#2E2E38] bg-[#1C1C23] p-1.5 shadow-xl"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleLoadDemoSnapshot(true)}
+                    className="flex w-full items-start gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-[#F4F4F6] hover:bg-[#24242D]"
+                  >
+                    <RotateCcw
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5B942]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <span className="block font-semibold">
+                        Reset demo snapshot
+                      </span>
+                      <span className="mt-0.5 block text-[11px] text-[#A1A1AA]">
+                        Removes prior copies loaded from this snapshot and loads a clean copy.
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={loadCases}
@@ -198,6 +346,55 @@ export function CasesListView() {
         </div>
 
         <DisclaimerBanner />
+
+        {snapshotError && (
+          <ErrorBox
+            title="Could not load demo snapshot"
+            message={snapshotError.message}
+            code={snapshotError.code}
+            status={snapshotError.status}
+            onRetry={() => handleLoadDemoSnapshot(false)}
+          />
+        )}
+
+        {loadedSnapshotInfo && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(34,197,94,0.35)] bg-[rgba(34,197,94,0.10)] px-4 py-3 text-xs"
+          >
+            <div className="flex items-center gap-2.5 text-[#F4F4F6]">
+              <CheckCircle2
+                className="h-4 w-4 shrink-0 text-[#4ADE80]"
+                aria-hidden="true"
+              />
+              <span>
+                Loaded snapshot{" "}
+                <span className="font-mono font-semibold">
+                  {loadedSnapshotInfo.snapshot}
+                </span>{" "}
+                ({loadedSnapshotInfo.integrity.files.length} files{" "}
+                {loadedSnapshotInfo.integrity.all_ok
+                  ? "verified OK"
+                  : "checked"}
+                ).
+                {loadedSnapshotInfo.removed_case_ids.length > 0
+                  ? ` Replaced ${loadedSnapshotInfo.removed_case_ids.length} earlier demo cop${
+                      loadedSnapshotInfo.removed_case_ids.length === 1
+                        ? "y"
+                        : "ies"
+                    }.`
+                  : ""}
+              </span>
+            </div>
+            <Link
+              href={`/cases/${loadedSnapshotInfo.case.id}`}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#22C55E]/20 px-3 py-1 font-semibold text-[#4ADE80] hover:bg-[#22C55E]/30"
+            >
+              <span>Open demo case</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
 
         {/* Summary Bento Strip */}
         <section
@@ -350,18 +547,31 @@ export function CasesListView() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#22222A] text-sm">
-                  {filteredCases.map((c) => (
+                  {filteredCases.map((c) => {
+                    const isHighlighted = highlightedCaseId === c.id;
+                    return (
                     <tr
                       key={c.id}
-                      className="transition-colors hover:bg-[#191920]"
+                      className={`transition-colors hover:bg-[#191920] ${
+                        isHighlighted
+                          ? "bg-[rgba(34,197,94,0.08)]"
+                          : ""
+                      }`}
                     >
                       <td className="px-5 py-4">
-                        <Link
-                          href={`/cases/${c.id}`}
-                          className="devanagari-text font-medium text-[#F4F4F6] hover:text-white hover:underline"
-                        >
-                          {c.title}
-                        </Link>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            href={`/cases/${c.id}`}
+                            className="devanagari-text font-medium text-[#F4F4F6] hover:text-white hover:underline"
+                          >
+                            {c.title}
+                          </Link>
+                          {isHighlighted && (
+                            <span className="rounded-full border border-[rgba(34,197,94,0.35)] bg-[rgba(34,197,94,0.14)] px-2 py-0.5 text-[10px] font-semibold text-[#4ADE80]">
+                              Just loaded
+                            </span>
+                          )}
+                        </div>
                         <div className="mt-1 flex items-center gap-2 font-mono text-xs text-[#71717A] tabular-nums">
                           <span>ID {shortenId(c.id)}</span>
                           <span aria-hidden="true">·</span>
@@ -420,7 +630,8 @@ export function CasesListView() {
                         </Link>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

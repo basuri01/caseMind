@@ -23,6 +23,7 @@ import {
 import type {
   CaseOut,
   CitationOut,
+  ClaimCitation,
   DecisionIn,
   EvidenceFileOut,
   FindingOut,
@@ -47,15 +48,16 @@ import {
   type WorkspaceSection,
 } from "@/components/layout/ConsoleShell";
 import { DisclaimerBanner } from "@/components/layout/DisclaimerBanner";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorBox } from "@/components/ui/ErrorBox";
 import { Spinner } from "@/components/ui/Spinner";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { AskTab } from "@/components/ask/AskTab";
 import { EvidenceTab } from "@/components/evidence/EvidenceTab";
 import { FileViewerDrawer } from "@/components/evidence/FileViewerDrawer";
 import { TraceabilityPanel } from "@/components/findings/TraceabilityPanel";
 import { CorrelationTab } from "@/components/correlation/CorrelationTab";
 import { GraphTab } from "@/components/graph/GraphTab";
+import { ReportTab } from "@/components/report/ReportTab";
 import { TimelineTab } from "@/components/timeline/TimelineTab";
 import { AuditLogDrawer } from "@/components/workspace/AuditLogDrawer";
 import { EditCaseModal } from "@/components/workspace/EditCaseModal";
@@ -65,7 +67,6 @@ type WorkspaceTab = Exclude<WorkspaceSection, "cases">;
 interface TabDef {
   id: WorkspaceTab;
   label: string;
-  phase?: string;
   icon: typeof FileSearch;
 }
 
@@ -78,8 +79,8 @@ const TABS: TabDef[] = [
     label: "Contradictions & Gaps",
     icon: AlertTriangle,
   },
-  { id: "report", label: "Report", phase: "F5", icon: FileSpreadsheet },
-  { id: "ask", label: "Ask", phase: "F5", icon: MessageSquare },
+  { id: "report", label: "Report", icon: FileSpreadsheet },
+  { id: "ask", label: "Ask", icon: MessageSquare },
 ];
 
 function parseTab(raw: string | null): WorkspaceTab {
@@ -395,7 +396,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
     setViewerFile(target);
   }
 
-  function handleOpenCitationSource(citation: CitationOut) {
+  function handleOpenCitationSource(citation: CitationOut | ClaimCitation) {
     openFileByIdAndLocator(citation.file_id, citation.locator);
   }
 
@@ -625,11 +626,6 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                     <span>{tab.label}</span>
-                    {tab.phase && (
-                      <span className="rounded bg-[#1C1C23] px-1.5 py-0.5 font-mono text-[10px] text-[#71717A]">
-                        {tab.phase}
-                      </span>
-                    )}
                   </button>
                 );
               })}
@@ -679,19 +675,22 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                 onDecide={handleDecideFinding}
                 onOpenSource={handleOpenCitationSource}
               />
+            ) : activeTab === "report" ? (
+              <ReportTab
+                caseId={caseId}
+                pipelineStatus={currentPipelineStatus}
+                onSelectFinding={openFindingTraceability}
+                onOpenCitation={handleOpenCitationSource}
+                onGoToEvidence={() => handleSelectTab("evidence")}
+              />
             ) : (
-              <EmptyState
-                title={`${TABS.find((t) => t.id === activeTab)?.label} tab awaiting backend Phase 6`}
-                description="This tab requires the Phase 6 Report / Ask endpoints not yet published in docs/api/openapi.json (v0.5.0). Requested contract shapes are documented in frontend/API_REQUESTS.md."
-                action={
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab("correlation")}
-                    className="rounded-xl border border-[#2E2E38] bg-[#1C1C23] px-4 py-2 text-xs font-medium text-[#F4F4F6] hover:bg-[#24242D]"
-                  >
-                    Go to Contradictions &amp; Gaps
-                  </button>
-                }
+              <AskTab
+                caseId={caseId}
+                timezone={caseData.timezone}
+                pipelineStatus={currentPipelineStatus}
+                onSelectFinding={openFindingTraceability}
+                onOpenCitation={handleOpenCitationSource}
+                onGoToEvidence={() => handleSelectTab("evidence")}
               />
             )}
           </>

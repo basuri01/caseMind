@@ -1,4 +1,5 @@
 import type {
+  AskOut,
   AuditOut,
   CaseCreate,
   CaseOut,
@@ -14,18 +15,28 @@ import type {
   IntegrityReport,
   NumberedTextOut,
   PipelineStatus,
+  ReportOut,
   RunStarted,
+  SnapshotLoadIn,
+  SnapshotLoadOut,
+  SnapshotOut,
   SystemStatus,
   TimelineOut,
   TranscriptOut,
 } from "./api-types";
 
+import askAnswerEnJson from "../../docs/api/examples/ask_answer_en.json";
+import askAnswerHiJson from "../../docs/api/examples/ask_answer_hi.json";
+import askHistoryJson from "../../docs/api/examples/ask_history.json";
+import askNotAnswerableJson from "../../docs/api/examples/ask_not_answerable.json";
 import casesListJson from "../../docs/api/examples/cases_list.json";
 import caseCreateJson from "../../docs/api/examples/case_create.json";
 import caseAuditJson from "../../docs/api/examples/case_audit.json";
 import correlationJson from "../../docs/api/examples/correlation.json";
 import entitiesJson from "../../docs/api/examples/entities.json";
 import error400WrongFileTypeJson from "../../docs/api/examples/error_400_wrong_file_type.json";
+import error404NoReportJson from "../../docs/api/examples/error_404_no_report.json";
+import error409NotReadyJson from "../../docs/api/examples/error_409_not_ready.json";
 import error409PipelineRunningJson from "../../docs/api/examples/error_409_pipeline_running.json";
 import fileTextJson from "../../docs/api/examples/file_text.json";
 import fileTranscriptJson from "../../docs/api/examples/file_transcript.json";
@@ -38,6 +49,10 @@ import healthJson from "../../docs/api/examples/health.json";
 import pipelineRunJson from "../../docs/api/examples/pipeline_run.json";
 import pipelineStatusJson from "../../docs/api/examples/pipeline_status.json";
 import pipelineStatusRunningJson from "../../docs/api/examples/pipeline_status_running.json";
+import reportGenerateJson from "../../docs/api/examples/report_generate.json";
+import reportJson from "../../docs/api/examples/report.json";
+import snapshotLoadJson from "../../docs/api/examples/snapshot_load.json";
+import snapshotsListJson from "../../docs/api/examples/snapshots_list.json";
 import systemStatusJson from "../../docs/api/examples/system_status.json";
 import timelineJson from "../../docs/api/examples/timeline.json";
 import timelineWithProceduralJson from "../../docs/api/examples/timeline_with_procedural.json";
@@ -60,9 +75,11 @@ function makeHexId(): string {
 }
 
 const SAMPLE_CASE_ID = "00000000000000000000000000000007";
+const sampleBasedCaseIds = new Set<string>([SAMPLE_CASE_ID]);
+const loadedSnapshotCaseIds = new Set<string>();
 
 // In-memory session store seeded from docs/api/examples/ so fixtures mode
-// supports interactive creation, clock offsets, simulated polling, and decisions.
+// supports interactive creation, clock offsets, simulated polling, decisions, report, ask, and snapshots.
 let fixtureCases: CaseOut[] = clone(casesListJson as CaseOut[]);
 const fixtureFindingsMap = new Map<string, FindingOut>(
   clone(findingsListJson as FindingOut[]).map((f) => [f.id, f]),
@@ -74,6 +91,14 @@ if (!fixtureFindingsMap.has(seededFinding.id)) {
 
 const fixtureFilesByCase = new Map<string, EvidenceFileOut[]>([
   [SAMPLE_CASE_ID, clone(filesListJson as EvidenceFileOut[])],
+]);
+
+const fixtureReportByCase = new Map<string, ReportOut>([
+  [SAMPLE_CASE_ID, clone(reportJson as ReportOut)],
+]);
+
+const fixtureAskHistoryByCase = new Map<string, AskOut[]>([
+  [SAMPLE_CASE_ID, clone(askHistoryJson as AskOut[])],
 ]);
 
 // Tracks active simulated pipeline runs in fixtures mode (caseId -> remaining running polls)
@@ -338,8 +363,9 @@ export const fixturesApi = {
 
   async verifyIntegrity(caseId: string): Promise<IntegrityReport> {
     await this.getCase(caseId);
-    if (caseId === SAMPLE_CASE_ID) {
-      return clone(verifyIntegrityJson as IntegrityReport);
+    if (sampleBasedCaseIds.has(caseId)) {
+      const rep = clone(verifyIntegrityJson as IntegrityReport);
+      return { ...rep, case_id: caseId, checked_at: new Date().toISOString() };
     }
     const files = getCaseFiles(caseId);
     return {
@@ -564,7 +590,7 @@ export const fixturesApi = {
 
   async getTimeline(caseId: string, includeProcedural = false): Promise<TimelineOut> {
     const c = await this.getCase(caseId);
-    if (caseId !== SAMPLE_CASE_ID) {
+    if (!sampleBasedCaseIds.has(caseId)) {
       return {
         case_id: caseId,
         timezone: c.timezone,
@@ -592,6 +618,7 @@ export const fixturesApi = {
 
     return {
       ...source,
+      case_id: caseId,
       timezone: c.timezone,
       incident_date: c.incident_date,
       events: source.events.map(applyFindingState),
@@ -601,7 +628,7 @@ export const fixturesApi = {
 
   async getCorrelation(caseId: string): Promise<CorrelationOut> {
     await this.getCase(caseId);
-    if (caseId !== SAMPLE_CASE_ID) {
+    if (!sampleBasedCaseIds.has(caseId)) {
       return {
         case_id: caseId,
         contradictions: [],
@@ -627,6 +654,7 @@ export const fixturesApi = {
 
     return {
       ...data,
+      case_id: caseId,
       contradictions: data.contradictions.map(syncItem),
       gaps: data.gaps.map(syncItem),
       links: data.links.map(syncItem),
@@ -635,7 +663,7 @@ export const fixturesApi = {
 
   async getGraph(caseId: string): Promise<GraphOut> {
     await this.getCase(caseId);
-    if (caseId !== SAMPLE_CASE_ID) {
+    if (!sampleBasedCaseIds.has(caseId)) {
       return {
         case_id: caseId,
         nodes: [],
@@ -646,6 +674,7 @@ export const fixturesApi = {
     const graph = clone(graphJson as GraphOut);
     return {
       ...graph,
+      case_id: caseId,
       edges: graph.edges.map((edge) => {
         if (!edge.finding_id) return edge;
         const f = fixtureFindingsMap.get(edge.finding_id);
@@ -660,9 +689,205 @@ export const fixturesApi = {
 
   async listEntities(caseId: string): Promise<EntityGraph> {
     await this.getCase(caseId);
-    if (caseId !== SAMPLE_CASE_ID) {
+    if (!sampleBasedCaseIds.has(caseId)) {
       return { entities: [], links: [] };
     }
     return clone(entitiesJson as EntityGraph);
+  },
+
+  async getReport(caseId: string): Promise<ReportOut> {
+    const c = await this.getCase(caseId);
+    if (c.pipeline_status === "not_run") {
+      throw clone(error409NotReadyJson.error);
+    }
+    const existing = fixtureReportByCase.get(caseId);
+    if (!existing) {
+      throw clone(error404NoReportJson.error);
+    }
+    return clone(existing);
+  },
+
+  async generateReport(caseId: string, force = false): Promise<ReportOut> {
+    const c = await this.getCase(caseId);
+    if (c.pipeline_status === "not_run") {
+      throw clone(error409NotReadyJson.error);
+    }
+    const template = clone(reportGenerateJson as ReportOut);
+    const generated: ReportOut = {
+      ...template,
+      id: makeHexId(),
+      case_id: caseId,
+      case_title: c.title,
+      incident_date: c.incident_date,
+      timezone: c.timezone,
+      created_at: new Date().toISOString(),
+    };
+    fixtureReportByCase.set(caseId, generated);
+    appendFixtureAudit(caseId, {
+      actor: "officer",
+      action: "report_generate",
+      target_type: "report",
+      target_id: generated.id,
+      details: { force, model: generated.model },
+    });
+    return clone(generated);
+  },
+
+  async getAskHistory(caseId: string): Promise<AskOut[]> {
+    await this.getCase(caseId);
+    return clone(fixtureAskHistoryByCase.get(caseId) ?? []);
+  },
+
+  async askQuestion(caseId: string, question: string): Promise<AskOut> {
+    const c = await this.getCase(caseId);
+    const trimmed = question.trim();
+    if (!trimmed) {
+      throw {
+        status: 422,
+        code: "validation_error",
+        message: "body.question: String should have at least 1 character",
+        details: [
+          {
+            location: "body.question",
+            message: "String should have at least 1 character",
+            type: "string_too_short",
+          },
+        ],
+      };
+    }
+    if (c.pipeline_status === "not_run") {
+      throw clone(error409NotReadyJson.error);
+    }
+
+    const hasDevanagari = /[\u0900-\u097F]/.test(trimmed);
+    const looksUnanswerable =
+      /shoe|address|home|father|mother|salary|shoes/i.test(trimmed);
+
+    const template = clone(
+      (hasDevanagari
+        ? askAnswerHiJson
+        : looksUnanswerable
+          ? askNotAnswerableJson
+          : askAnswerEnJson) as AskOut,
+    );
+
+    const answer: AskOut = {
+      ...template,
+      id: makeHexId(),
+      case_id: caseId,
+      created_at: new Date().toISOString(),
+      question: trimmed,
+    };
+
+    const existing = fixtureAskHistoryByCase.get(caseId) ?? [];
+    fixtureAskHistoryByCase.set(caseId, [...existing, answer]);
+    appendFixtureAudit(caseId, {
+      actor: "officer",
+      action: "ask",
+      target_type: "case",
+      target_id: caseId,
+      details: { answerable: answer.answerable, cited: answer.cited },
+    });
+    return clone(answer);
+  },
+
+  async listSnapshots(): Promise<SnapshotOut[]> {
+    const list = clone(snapshotsListJson as SnapshotOut[]);
+    return list.map((s) =>
+      s.is_default
+        ? { ...s, loaded_case_ids: Array.from(loadedSnapshotCaseIds) }
+        : s,
+    );
+  },
+
+  async loadSnapshot(
+    payload?: Partial<SnapshotLoadIn>,
+  ): Promise<SnapshotLoadOut> {
+    const reset = payload?.reset ?? false;
+    const requestedName = payload?.name ?? "market-road-demo";
+    const snapshots = snapshotsListJson as SnapshotOut[];
+    const match = snapshots.find((s) => s.name === requestedName);
+    if (!match) {
+      throw {
+        status: 404,
+        code: "not_found",
+        message: `Snapshot '${requestedName}' not found`,
+        details: null,
+      };
+    }
+
+    const removedCaseIds: string[] = [];
+    if (reset && loadedSnapshotCaseIds.size > 0) {
+      for (const oldId of loadedSnapshotCaseIds) {
+        removedCaseIds.push(oldId);
+        sampleBasedCaseIds.delete(oldId);
+        fixtureFilesByCase.delete(oldId);
+        fixtureReportByCase.delete(oldId);
+        fixtureAskHistoryByCase.delete(oldId);
+        fixtureAuditByCase.delete(oldId);
+      }
+      fixtureCases = fixtureCases.filter(
+        (c) => !loadedSnapshotCaseIds.has(c.id),
+      );
+      loadedSnapshotCaseIds.clear();
+    }
+
+    const template = clone(snapshotLoadJson as SnapshotLoadOut);
+    const newCaseId = makeHexId();
+    const nowIso = new Date().toISOString();
+    const loadedCase: CaseOut = {
+      ...template.case,
+      id: newCaseId,
+      created_at: nowIso,
+    };
+
+    fixtureCases = [loadedCase, ...fixtureCases];
+    sampleBasedCaseIds.add(newCaseId);
+    loadedSnapshotCaseIds.add(newCaseId);
+    fixtureFilesByCase.set(
+      newCaseId,
+      clone(filesListJson as EvidenceFileOut[]).map((f) => ({
+        ...f,
+        case_id: newCaseId,
+      })),
+    );
+    fixtureReportByCase.set(newCaseId, {
+      ...clone(reportJson as ReportOut),
+      case_id: newCaseId,
+    });
+    fixtureAskHistoryByCase.set(
+      newCaseId,
+      clone(askHistoryJson as AskOut[]).map((a) => ({
+        ...a,
+        case_id: newCaseId,
+      })),
+    );
+    fixtureAuditByCase.set(newCaseId, [
+      {
+        id: nextAuditId++,
+        timestamp: nowIso,
+        case_id: newCaseId,
+        actor: "officer",
+        action: "snapshot_import",
+        target_type: "case",
+        target_id: newCaseId,
+        details: { snapshot: match.name, reset },
+      },
+      ...clone(caseAuditJson as AuditOut[])
+        .filter((e) => e.case_id === SAMPLE_CASE_ID)
+        .map((e) => ({ ...e, case_id: newCaseId })),
+    ]);
+
+    return {
+      ...template,
+      case: clone(loadedCase),
+      snapshot: match.name,
+      removed_case_ids: removedCaseIds,
+      integrity: {
+        ...template.integrity,
+        case_id: newCaseId,
+        checked_at: nowIso,
+      },
+    };
   },
 };

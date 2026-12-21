@@ -93,6 +93,7 @@ export function FileViewerDrawer({
   const [showTranslations, setShowTranslations] = useState(true);
   const [currentMediaTime, setCurrentMediaTime] = useState(0);
   const [actualImageSize, setActualImageSize] = useState(false);
+  const [mediaMissingError, setMediaMissingError] = useState(false);
 
   const seekMediaElement = useCallback(
     (el: HTMLMediaElement | null, seconds: number) => {
@@ -146,6 +147,7 @@ export function FileViewerDrawer({
       setActivePage(targetPage);
       setCurrentMediaTime(initialSeek ?? 0);
       setActualImageSize(false);
+      setMediaMissingError(false);
       setDocViewMode("text");
     });
 
@@ -491,6 +493,13 @@ export function FileViewerDrawer({
 
               {USE_FIXTURES ? (
                 <FixturesBinaryNotice label="image preview" />
+              ) : mediaMissingError ? (
+                <ErrorBox
+                  title="Original file missing (410)"
+                  code="file_missing"
+                  status={410}
+                  message="The stored original image could not be loaded from evidence storage."
+                />
               ) : (
                 <div className="space-y-2">
                   <div className="flex justify-end">
@@ -517,6 +526,7 @@ export function FileViewerDrawer({
                     <img
                       src={contentUrl}
                       alt={file.filename}
+                      onError={() => setMediaMissingError(true)}
                       className={
                         actualImageSize
                           ? "max-w-none"
@@ -534,6 +544,13 @@ export function FileViewerDrawer({
             <div className="space-y-4">
               {USE_FIXTURES ? (
                 <FixturesBinaryNotice label="audio playback" />
+              ) : mediaMissingError ? (
+                <ErrorBox
+                  title="Original audio missing (410)"
+                  code="file_missing"
+                  status={410}
+                  message="The stored original audio file could not be streamed from evidence storage."
+                />
               ) : (
                 <div className="rounded-xl border border-[#24242C] bg-[#0E0E12] p-4">
                   <audio
@@ -541,6 +558,7 @@ export function FileViewerDrawer({
                     controls
                     preload="metadata"
                     src={contentUrl}
+                    onError={() => setMediaMissingError(true)}
                     onLoadedMetadata={(e) => {
                       if (pendingSeekRef.current !== null) {
                         e.currentTarget.currentTime = pendingSeekRef.current;
@@ -704,6 +722,13 @@ export function FileViewerDrawer({
 
               {USE_FIXTURES ? (
                 <FixturesBinaryNotice label="video streaming" />
+              ) : mediaMissingError ? (
+                <ErrorBox
+                  title="Original video missing (410)"
+                  code="file_missing"
+                  status={410}
+                  message="The stored original video file could not be streamed from evidence storage."
+                />
               ) : (
                 <div className="overflow-hidden rounded-xl border border-[#24242C] bg-[#0E0E12]">
                   <video
@@ -711,6 +736,7 @@ export function FileViewerDrawer({
                     controls
                     preload="metadata"
                     src={contentUrl}
+                    onError={() => setMediaMissingError(true)}
                     onLoadedMetadata={(e) => {
                       if (pendingSeekRef.current !== null) {
                         e.currentTarget.currentTime = pendingSeekRef.current;
